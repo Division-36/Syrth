@@ -26,10 +26,10 @@ scan time.
 ## Supply chain
 
 The default install has two runtime dependencies: `tree-sitter` and
-`tree-sitter-python`. Version 1.1 is tested with 0.26.0 and 0.25.0;
-`pip-audit` reports no known vulnerabilities for those two pins (checked
-2026-11-24). Optional extras (`ml`, `explain`, `benchmark`) are not needed for
-scanning.
+`tree-sitter-python`. SYRTH 1.2.0 is tested with 0.26.0 and 0.25.0;
+`pip-audit` reports no known vulnerabilities for those two runtime dependency
+pins (checked 2026-11-24). Optional extras (`ml`, `explain`, `benchmark`) are
+not needed for scanning.
 
 Verify a local build as a standalone install:
 

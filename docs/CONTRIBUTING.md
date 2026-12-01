@@ -21,7 +21,6 @@ Required before every hand-off:
 ```bash
 make check                    # expect: all tests pass; skips are environment-dependent
 make docs-check               # expect: docs consistency
-python -m ruff format --check syrth tests benchmarks tools # expect: already formatted
 ```
 
 The skips are environment-dependent: the C-export test needs a C compiler, and

@@ -89,8 +89,10 @@ against an **independent AST scan** that shares no code with the analyser:
 | patch kill rate | **89.0%** (89/100) |
 | determinism | **100%** (350/350) |
 
-Against the same corpus, the same ground truth, and six instruments. **Sink
-coverage** is the stronger axis: it asks only whether each tool looked at the same
+Against the same corpus, the same ground truth, and six instruments. This table
+is the frozen **v1 measurement at SYRTH 1.1**; the package is now **1.2.0** and
+the expanded **v1.1 corpus** figures are published separately. **Sink coverage**
+is the stronger axis: it asks only whether each tool looked at the same
 dangerous call the AST scan proves is present, so it scores tools that publish no
 CWE metadata.
 
