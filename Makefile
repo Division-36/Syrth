@@ -99,6 +99,11 @@ patch-study:
 	$(PYTHON) -m benchmarks.patch_study --dataset $(DATASET) \
 		--json data/patch_study.json
 
+# Evidence audit on v1.1: class gaps and spurious class labels, with denominators.
+evidence-audit:
+	$(PYTHON) -m benchmarks.evidence_audit --dataset data/corpus-v1.1.jsonl \
+		--json data/evidence_audit-v1.1.json
+
 # Which analysis decision each published number depends on.
 ablation:
 	$(PYTHON) -m benchmarks.ablation --dataset $(DATASET) \

@@ -132,6 +132,12 @@ CHECKS: tuple[Check, ...] = (
         "benchmarks.patch_author_comparison",
         ("--dataset", "{dataset}"),
     ),
+    Check(
+        "evidence audit",
+        "data/evidence_audit-v1.1.json",
+        "benchmarks.evidence_audit",
+        ("--dataset", "data/corpus-v1.1.jsonl"),
+    ),
     # The whole-repository tool comparison is deliberately not re-derived
     # here: it rescans all 24 worktrees, taking ~25 minutes. Its published
     # file is instead checked in `_verify_published_files` (keys, fields and
@@ -594,6 +600,14 @@ EXPECTED_KEYS: dict[str, tuple[str, ...]] = {
         "kill_rate",
         "determinism",
         "support",
+    ),
+    "data/evidence_audit-v1.1.json": (
+        "dataset",
+        "threshold",
+        "records",
+        "class_gaps",
+        "spurious_class_labels",
+        "no_new_claim",
     ),
     "data/competitor_benchmark-v1.1.json": ("corpus", "records", "pairs", "tools"),
     "data/tool_comparison-v1.1.json": (

@@ -86,8 +86,8 @@ data/*.json
 !data/patch_study-v1.1.json
 !data/risk_benchmark-v1.1.json
 !data/ablation-v1.1.json
-# Expanded tool comparison: six instruments on 700 records / 350 pairs, and
-# whole-worktree co-location on 43 repositories.
+# Expanded tool comparison: nine snippet instruments on 700 records / 350
+# pairs, and four whole-worktree instruments over 43 repositories.
 !data/competitor_benchmark-v1.1.json
 !data/tool_comparison-v1.1.json
 !data/tool_capability-v1.1.json
@@ -95,6 +95,8 @@ data/*.json
 # The raw per-finding lists stay in experiments/scratch and are reproducible
 # with `make tool-comparison`.
 !data/tool_comparison.json
+# Evidence audit: class gaps and spurious class labels on v1.1.
+!data/evidence_audit-v1.1.json
 
 # Deliberately NOT published: data/benchmark.json. It reports precision, recall,
 # f1, false_positive_rate and abstention_rate, which are the measurements of the
