@@ -40,9 +40,7 @@ def markdown_files() -> list[Path]:
 
 
 class TestInternalLinks:
-    @pytest.mark.parametrize(
-        "path", markdown_files(), ids=lambda p: p.name
-    )
+    @pytest.mark.parametrize("path", markdown_files(), ids=lambda p: p.name)
     def test_every_link_resolves(self, path: Path):
         text = path.read_text(encoding="utf-8", errors="replace")
         broken = []
@@ -62,7 +60,10 @@ class TestDocumentedFlagsExist:
     def help_text(self) -> str:
         result = subprocess.run(
             [sys.executable, "-m", "syrth.scan", "--help"],
-            cwd=ROOT, capture_output=True, text=True, timeout=300,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=300,
         )
         return result.stdout + result.stderr
 
@@ -83,8 +84,14 @@ class TestTestCountClaims:
     """
 
     #: Files whose counts must match today.
-    CURRENT = ("README.md", "CONTRIBUTING.md", "usage.md", "benchmark.md",
-               "risk-model.md", "limitations.md")
+    CURRENT = (
+        "README.md",
+        "CONTRIBUTING.md",
+        "usage.md",
+        "benchmark.md",
+        "risk-model.md",
+        "limitations.md",
+    )
 
     def test_claimed_count_matches_collection(self):
         collected = _collected_count()
@@ -97,15 +104,13 @@ class TestTestCountClaims:
             for match in TESTS_CLAIM.finditer(text):
                 checked += 1
                 assert int(match.group(1)) == collected, (
-                    f"{name} claims {match.group(1)} tests, "
-                    f"pytest collects {collected}"
+                    f"{name} claims {match.group(1)} tests, pytest collects {collected}"
                 )
             for match in PASSED_CLAIM.finditer(text):
                 # "N passed" is legitimately total or total - 1 when one skips.
                 checked += 1
                 assert int(match.group(1)) in (collected, collected - 1), (
-                    f"{name} claims {match.group(1)} passed, "
-                    f"pytest collects {collected}"
+                    f"{name} claims {match.group(1)} passed, pytest collects {collected}"
                 )
         assert checked, "no test-count claim was found to check"
 
@@ -139,20 +144,18 @@ class TestMeasurementTables:
         for name in MEASUREMENT_DOCS:
             text = (DOCS / name).read_text(encoding="utf-8", errors="replace")
             for key in ("covered", "invariance_n", "kill_n"):
-                assert live[key] in text, (
-                    f"{name} does not show the current {key} ({live[key]})"
-                )
+                assert live[key] in text, f"{name} does not show the current {key} ({live[key]})"
             for key in ("coverage", "invariance"):
-                assert live[key] in text, (
-                    f"{name} does not show the current {key} ({live[key]})"
-                )
+                assert live[key] in text, f"{name} does not show the current {key} ({live[key]})"
 
 
 def _collected_count() -> int:
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "tests", "--co", "-q",
-         "-p", "no:cacheprovider"],
-        cwd=ROOT, capture_output=True, text=True, timeout=900,
+        [sys.executable, "-m", "pytest", "tests", "--co", "-q", "-p", "no:cacheprovider"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=900,
     )
     total = 0
     for line in result.stdout.splitlines():
@@ -225,7 +228,12 @@ class TestPublishedMeasurementsMatchTheDocs:
         assert report["records"] == 350
         assert report["pairs"] == 175
         assert set(report["tools"]) == {
-            "syrth", "bandit", "semgrep", "semgrep-owasp", "semgrep-python", "ruff",
+            "syrth",
+            "bandit",
+            "semgrep",
+            "semgrep-owasp",
+            "semgrep-python",
+            "ruff",
         }
 
     def test_every_published_tool_reports_its_own_population(self):
@@ -237,8 +245,7 @@ class TestPublishedMeasurementsMatchTheDocs:
         for name, tool in report["tools"].items():
             assert "measurable_pairs" in tool, f"{name} published without a population"
             assert (
-                tool["fix_noticed"] + tool["still_flagged_after_fix"]
-                == tool["measurable_pairs"]
+                tool["fix_noticed"] + tool["still_flagged_after_fix"] == tool["measurable_pairs"]
             ), f"{name}: the mitigation columns do not partition its population"
 
 

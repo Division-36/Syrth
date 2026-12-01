@@ -27,12 +27,7 @@ from benchmarks.patch_verification import (
 ROOT = Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "data" / "corpus.jsonl"
 
-VULNERABLE = (
-    "import os\n"
-    "\n"
-    "def join(root, name):\n"
-    "    return os.path.join(root, name)\n"
-)
+VULNERABLE = "import os\n\ndef join(root, name):\n    return os.path.join(root, name)\n"
 
 PATCHED = (
     "import os\n"

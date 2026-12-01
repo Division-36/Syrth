@@ -9,6 +9,7 @@ confident wrong numbers.
 None of these tests touch the network or a git clone. Network-dependent coverage
 would be flaky and would not protect the logic that actually went wrong.
 """
+
 from __future__ import annotations
 
 import ast
@@ -48,7 +49,7 @@ CORPUS_PATH = Path("data/corpus.jsonl")
 # ---------------------------------------------------------------------------
 
 
-DUPLICATE_METHOD_NAMES = '''
+DUPLICATE_METHOD_NAMES = """
 import os
 
 
@@ -67,7 +68,7 @@ class FileSystemStorage(Storage):
         target = self.path(name)
         with open(target, "wb") as handle:
             handle.write(content)
-'''
+"""
 
 
 def test_function_bodies_keeps_same_named_methods_of_different_classes():
@@ -98,13 +99,13 @@ def test_function_bodies_does_not_truncate_at_a_nested_definition():
     Deriving the end of a function from the start of the next one cut the body
     at the nested definition, which reduced a function to its own ``def`` line.
     """
-    source = '''
+    source = """
 def outer(value):
     total = 0
     def helper(x):
         return x + 1
     return helper(value) + total
-'''
+"""
     bodies = function_bodies(source)
 
     assert "return helper(value) + total" in bodies["outer"]
@@ -112,14 +113,14 @@ def outer(value):
 
 
 def test_function_bodies_includes_decorators():
-    source = '''
+    source = """
 import functools
 
 
 @functools.wraps
 def decorated(a):
     return a
-'''
+"""
     bodies = function_bodies(source)
 
     assert "@functools.wraps" in bodies["decorated"]
@@ -161,8 +162,7 @@ def test_class_evidence_requires_a_value_for_deserialisation():
     from the network or from disk is.
     """
     assert class_evidence("def f():\n    pickle.loads(b'')\n", "CWE-502")[0] is False
-    assert class_evidence("def f(blob):\n    pickle.loads(blob)\n",
-                          "CWE-502")[0] is True
+    assert class_evidence("def f(blob):\n    pickle.loads(blob)\n", "CWE-502")[0] is True
 
 
 def test_class_evidence_rejects_numpy_load_as_deserialisation():
@@ -173,11 +173,7 @@ def test_class_evidence_rejects_numpy_load_as_deserialisation():
     a dataset file, and were therefore labelled CWE-502. Evidence now resolves
     through ``syrth.registry``, which binds a bare name by its import.
     """
-    numpy_source = (
-        "import numpy as np\n"
-        "def load_data(path):\n"
-        "    return np.load(path)\n"
-    )
+    numpy_source = "import numpy as np\ndef load_data(path):\n    return np.load(path)\n"
 
     assert class_evidence(numpy_source, "CWE-502") == (False, "")
 
@@ -205,10 +201,11 @@ def test_class_evidence_follows_import_bindings_for_bare_names():
 
 
 def test_class_evidence_ignores_a_constant_argument():
-    assert class_evidence("import pickle\ndef f():\n    return pickle.loads(b'')\n",
-                          "CWE-502")[0] is False
-    assert class_evidence("def f(cur):\n    return cur.execute('SELECT 1')\n",
-                          "CWE-89")[0] is False
+    assert (
+        class_evidence("import pickle\ndef f():\n    return pickle.loads(b'')\n", "CWE-502")[0]
+        is False
+    )
+    assert class_evidence("def f(cur):\n    return cur.execute('SELECT 1')\n", "CWE-89")[0] is False
 
 
 def test_class_evidence_uses_the_sink_argument_schema():
@@ -218,8 +215,7 @@ def test_class_evidence_uses_the_sink_argument_schema():
 
     assert class_evidence(parameterised, "CWE-89")[0] is True
     assert class_evidence(literal, "CWE-89")[0] is True
-    assert class_evidence("def f(cur):\n    return cur.execute('SELECT 1')\n",
-                          "CWE-89")[0] is False
+    assert class_evidence("def f(cur):\n    return cur.execute('SELECT 1')\n", "CWE-89")[0] is False
 
 
 def test_class_evidence_accepts_an_amplifier_as_evidence():
@@ -261,10 +257,6 @@ def test_class_evidence_returns_false_for_unparseable_source():
     assert class_evidence("def broken(:", "CWE-22") == (False, "")
 
 
-
-
-
-
 def test_matches_class_is_false_for_unknown_class():
     assert matches_class(["open"], "CWE-9999") is False
 
@@ -279,7 +271,7 @@ def test_sink_calls_reads_attribute_and_bare_calls():
 # ---------------------------------------------------------------------------
 
 
-BEFORE = '''
+BEFORE = """
 import os
 
 
@@ -287,9 +279,9 @@ def handler(request, name):
     target = os.path.join(base, name)
     with open(target, "rb") as handle:
         return handle.read()
-'''
+"""
 
-AFTER = '''
+AFTER = """
 import os
 from os.path import commonpath
 
@@ -300,7 +292,7 @@ def handler(request, name):
         raise ValueError("outside base")
     with open(target, "rb") as handle:
         return handle.read()
-'''
+"""
 
 
 def test_candidate_functions_pairs_the_changed_function():
@@ -349,14 +341,14 @@ def test_build_record_source_requires_the_snippet_to_parse():
 
 
 def test_module_context_keeps_imports_and_uppercase_constants_only():
-    context = module_context('''
+    context = module_context("""
 import os
 from sys import argv
 lowercase = 1
 UPPER = 2
 def f():
     return 1
-''')
+""")
     assert "import os" in context
     assert "from sys import argv" in context
     assert "UPPER = 2" in context
@@ -377,7 +369,7 @@ def test_textwrap_dedent_removes_common_leading_space():
 # ---------------------------------------------------------------------------
 
 
-DJANGO_SQL_BEFORE = '''
+DJANGO_SQL_BEFORE = """
 class PostGISOperator:
     def as_sql(self, compiler, connection):
         template = "ST_AsGeoJSON(ST_Transform(%s, %s))"
@@ -388,9 +380,9 @@ class SQLInsertCompiler:
     def execute_sql(self, result_type=None):
         sql, params = self.ops.as_sql(self, self.connection)
         return self.connection.cursor().execute(sql, params)
-'''
+"""
 
-DJANGO_SQL_AFTER = '''
+DJANGO_SQL_AFTER = """
 class PostGISOperator:
     def as_sql(self, compiler, connection):
         template = "ST_AsGeoJSON(ST_Transform(%s, %s))"
@@ -403,7 +395,7 @@ class SQLInsertCompiler:
     def execute_sql(self, result_type=None):
         sql, params = self.ops.as_sql(self, self.connection)
         return self.connection.cursor().execute(sql, params)
-'''
+"""
 
 
 def test_module_proximity_captures_a_sink_in_another_function():
@@ -429,7 +421,7 @@ def test_module_proximity_captures_a_sink_in_another_function():
 
 
 def test_direct_sink_takes_precedence_over_module_proximity():
-    source = '''
+    source = """
 def handler(path):
     target = os.path.join(base, path)
     return open(target)
@@ -437,9 +429,9 @@ def handler(path):
 
 def other():
     return 1
-'''
+"""
     changed_before, _after, _rejected, _evidence, tier_of, _sinks = candidate_functions(
-        source, source.replace('open(target)', 'open(target, "rb")'), "CWE-22"
+        source, source.replace("open(target)", 'open(target, "rb")'), "CWE-22"
     )
 
     assert "handler" in changed_before
@@ -454,14 +446,14 @@ def test_the_tier_is_per_function_not_per_file():
     decided it, so a direct-sink record could be filed as module-proximity --
     a false description of its own evidence.
     """
-    before = '''
+    before = """
 def builder(name):
     return "SELECT " + name
 
 
 def writer(cur, sql):
     return cur.execute(sql)
-'''
+"""
     after = before.replace('"SELECT " + name', '"SELECT " + name + " "')
     changed, _after, _rejected, _evidence, tier_of, _sinks = candidate_functions(
         before, after, "CWE-89"
@@ -473,7 +465,7 @@ def writer(cur, sql):
 
 def test_module_proximity_requires_the_function_to_produce_a_value():
     """A function that only consumes, or returns a constant, is not a candidate."""
-    module = '''
+    module = """
 def writer(path, data):
     with open(path, "wb") as handle:
         handle.write(data)
@@ -481,35 +473,35 @@ def writer(path, data):
 
 def cursor(cur, sql):
     return cur.execute(sql)
-'''
-    writer = module[module.index("def writer"):module.index("def cursor")]
+"""
+    writer = module[module.index("def writer") : module.index("def cursor")]
     constant_only = "def writer(path):\n    return 1\n"
 
     # The module has a SQL sink, but ``writer`` produces nothing for it.
     assert module_proximity_evidence(module, writer, "CWE-89") is False
     assert module_proximity_evidence(module, constant_only, "CWE-89") is False
     # ``cursor`` does return into the sink, so it qualifies.
-    cursor = module[module.index("def cursor"):]
+    cursor = module[module.index("def cursor") :]
     assert module_proximity_evidence(module, cursor, "CWE-89") is True
 
 
 def test_module_proximity_is_false_without_a_sink_in_the_module():
-    module = '''
+    module = """
 def builder(name):
     return "SELECT " + name
-'''
+"""
     assert module_proximity_evidence(module, module, "CWE-89") is False
 
 
 def test_module_proximity_needs_a_real_sink_not_just_a_name():
     """A module that mentions ``execute`` without calling a SQL sink."""
-    module = '''
+    module = """
 SQL_EXECUTE = "execute"
 
 
 def builder(name):
     return "SELECT " + name
-'''
+"""
     assert module_proximity_evidence(module, module, "CWE-89") is False
 
 
@@ -518,14 +510,17 @@ def builder(name):
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("url,expected", [
-    ("https://github.com/pallets/flask/commit/abc1234", "abc1234"),
-    ("https://github.com/pallets/flask/commit/abc1234?w=1", "abc1234"),
-    ("https://github.com/pallets/flask/pull/1", ""),
-    ("https://github.com/pallets/flask/issues/1", ""),
-    ("not a url", ""),
-    ("https://github.com/pallets/flask/commit/zzzz", ""),
-])
+@pytest.mark.parametrize(
+    "url,expected",
+    [
+        ("https://github.com/pallets/flask/commit/abc1234", "abc1234"),
+        ("https://github.com/pallets/flask/commit/abc1234?w=1", "abc1234"),
+        ("https://github.com/pallets/flask/pull/1", ""),
+        ("https://github.com/pallets/flask/issues/1", ""),
+        ("not a url", ""),
+        ("https://github.com/pallets/flask/commit/zzzz", ""),
+    ],
+)
 def test_commit_from_url(url, expected):
     assert _commit_from_url(url) == expected
 
@@ -540,8 +535,9 @@ def test_fingerprint_ignores_formatting_but_not_code():
 
 
 def test_advisory_in_scope_only_reports_supported_classes():
-    assert Advisory("G-1", "ghsa", ("CWE-89", "CWE-9999"), "", "", (), "x").in_scope() \
-        == ("CWE-89",)
+    assert Advisory("G-1", "ghsa", ("CWE-89", "CWE-9999"), "", "", (), "x").in_scope() == (
+        "CWE-89",
+    )
     assert Advisory("G-2", "ghsa", ("CWE-9999",), "", "", (), "x").in_scope() == ()
 
 
@@ -579,8 +575,11 @@ def test_select_repos_by_density_prefers_value_per_megabyte():
 
 def test_select_repos_by_density_reports_unknown_sizes():
     chosen, skipped = select_repos_by_density(
-        ["known", "unknown"], {"known": 1, "unknown": 1},
-        {"known": 10}, limit=5, max_mb=300,
+        ["known", "unknown"],
+        {"known": 1, "unknown": 1},
+        {"known": 10},
+        limit=5,
+        max_mb=300,
     )
 
     assert chosen == ["known"]
@@ -627,8 +626,9 @@ def pairs(corpus) -> dict[str, list[dict]]:
 def test_every_pair_has_exactly_one_vulnerable_and_one_patched(pairs):
     assert pairs, "corpus is empty"
     assert all(len(sides) == 2 for sides in pairs.values())
-    assert all(sorted(s["kind"] for s in sides) == ["patched", "vulnerable"]
-               for sides in pairs.values())
+    assert all(
+        sorted(s["kind"] for s in sides) == ["patched", "vulnerable"] for sides in pairs.values()
+    )
 
 
 def test_a_pair_comes_from_one_function_and_one_fix(pairs):
@@ -709,16 +709,14 @@ def test_module_proximity_records_name_the_sink_they_rely_on(corpus):
             f"{record['cwe']} but does not name the sink it relied on"
         )
         assert record["repo"] and record["commit"] and record["file"], (
-            "a module-proximity record must be traceable to the module it "
-            "was judged against"
+            "a module-proximity record must be traceable to the module it was judged against"
         )
         checked += 1
     assert checked >= 0
 
 
 def test_patched_records_are_unlabelled(corpus):
-    assert all(not r["label"] and not r["cwe"]
-               for r in corpus if r["kind"] == "patched")
+    assert all(not r["label"] and not r["cwe"] for r in corpus if r["kind"] == "patched")
 
 
 def test_records_carry_provenance(corpus):

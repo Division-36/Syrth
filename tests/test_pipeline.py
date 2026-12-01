@@ -61,9 +61,7 @@ class TestCallGraph:
     def test_helper_only_called_with_a_constant_is_not_reported(self):
         traces = [
             analyse("def run_query(q):\n    cur.execute(q)\n", "db.py"),
-            analyse(
-                "import db\ndef view():\n    db.run_query('SELECT 1')\n", "app.py"
-            ),
+            analyse("import db\ndef view():\n    db.run_query('SELECT 1')\n", "app.py"),
         ]
         graph = CallGraph.build(traces)
         assert graph.resolve_traces() == [], (
@@ -75,8 +73,7 @@ class TestCallGraph:
             analyse("def sink_fn(q):\n    cur.execute(q)\n", "a.py"),
             analyse("def mid(q):\n    return sink_fn(q)\n", "b.py"),
             analyse(
-                "import b\ndef entry(request):\n"
-                "    return b.mid('SELECT ' + request.GET['x'])\n",
+                "import b\ndef entry(request):\n    return b.mid('SELECT ' + request.GET['x'])\n",
                 "c.py",
             ),
         ]
@@ -123,9 +120,7 @@ class TestCallGraph:
     def test_splatted_argument_taints_every_callee_parameter(self):
         traces = [
             analyse("def sink_fn(a, b):\n    cur.execute(a + b)\n", "s.py"),
-            analyse(
-                "import s\ndef entry(request):\n    s.sink_fn(*request.args)\n", "e.py"
-            ),
+            analyse("import s\ndef entry(request):\n    s.sink_fn(*request.args)\n", "e.py"),
         ]
         graph = CallGraph.build(traces)
         assert graph.propagate()["sink_fn"] == {0, 1}
@@ -165,21 +160,12 @@ class TestFeatureVector:
 
     def test_vector_is_rename_invariant(self):
         extractor = FeatureExtractor()
-        renamed = (
-            "def handle(user_id):\n"
-            '    q = "SELECT " + user_id\n'
-            "    cur.execute(q)\n"
-        )
-        original = (
-            "def handle(zzz):\n"
-            '    q = "SELECT " + zzz\n'
-            "    cur.execute(q)\n"
-        )
+        renamed = 'def handle(user_id):\n    q = "SELECT " + user_id\n    cur.execute(q)\n'
+        original = 'def handle(zzz):\n    q = "SELECT " + zzz\n    cur.execute(q)\n'
         trace = analyse(renamed, "a.py")
         other = analyse(original, "a.py")
-        assert (
-            extractor.extract_function(trace.functions[0], trace)
-            == extractor.extract_function(other.functions[0], other)
+        assert extractor.extract_function(trace.functions[0], trace) == extractor.extract_function(
+            other.functions[0], other
         )
 
     def test_flow_features_are_set_for_a_confirmed_flow(self):
@@ -198,7 +184,7 @@ class TestFeatureVector:
         assert vector[FEATURE_NAMES.index("kill_shell_quote")] == 1.0
 
     def test_module_scope_record_is_emitted(self):
-        trace = analyse('import os\nos.system(input())\n')
+        trace = analyse("import os\nos.system(input())\n")
         records = FeatureExtractor().extract_file(trace)
         assert any(record["name"] == "<module>" for record in records)
 
@@ -234,7 +220,7 @@ REGRESSED = (
     '    return os.system("ls " + cmd)\n'
     "def extra(request):\n"
     '    name = request.GET.get("n")\n'
-    "    cur.execute(\"SELECT \" + name)\n"
+    '    cur.execute("SELECT " + name)\n'
 )
 
 
@@ -272,7 +258,7 @@ class TestDiff:
         """
         scanner = SyrthScanner()
         before = 'import os\ndef h(x):\n    os.system("ls " + x)\n'
-        after = 'import os\ndef h(x):\n    eval(x)\n'
+        after = "import os\ndef h(x):\n    eval(x)\n"
         result = diff_sources(scanner, before, after)
         assert result.fixed == 1
         assert result.net_new == 1
@@ -334,9 +320,7 @@ class TestScannerPolicy:
 
     def test_safe_code_reports_a_weak_pattern_risk_not_nothing(self):
         """A literal-only sink call is still named, with a low likelihood."""
-        report = SyrthScanner().scan_source(
-            'import os\ndef v():\n    os.system("ls")\n', "a.py"
-        )
+        report = SyrthScanner().scan_source('import os\ndef v():\n    os.system("ls")\n', "a.py")
         assert report.findings
         assert report.findings[0].detector == "pattern"
         assert report.findings[0].confidence < 0.5
@@ -355,10 +339,7 @@ class TestScannerPolicy:
 
     def test_every_touched_sink_is_named_even_without_a_flow(self):
         report = SyrthScanner().scan_source(
-            "import os\n"
-            "def v(cur):\n"
-            "    os.system('ls')\n"
-            "    cur.execute('SELECT 1')\n",
+            "import os\ndef v(cur):\n    os.system('ls')\n    cur.execute('SELECT 1')\n",
             "a.py",
         )
         cwes = {f.cwe for f in report.findings}
@@ -366,7 +347,7 @@ class TestScannerPolicy:
         assert all(f.detector == "pattern" for f in report.findings)
 
     def test_module_level_flow_is_reported(self):
-        report = SyrthScanner().scan_source('import os\nos.system(input())\n', "a.py")
+        report = SyrthScanner().scan_source("import os\nos.system(input())\n", "a.py")
         assert report.findings
         assert report.findings[0].function == "<module>"
 
@@ -388,9 +369,7 @@ class TestScannerPolicy:
         baseline = scanner.scan_source(VULNERABLE, "a.py")
         scanner.classifier = BrokenClassifier()
         degraded = scanner.scan_source(VULNERABLE, "a.py")
-        assert [f.trace_id for f in degraded.findings] == [
-            f.trace_id for f in baseline.findings
-        ]
+        assert [f.trace_id for f in degraded.findings] == [f.trace_id for f in baseline.findings]
         assert degraded.findings[0].model == "rule"
         assert any("ML scoring unavailable" in r for r in degraded.findings[0].reasons)
 
@@ -495,9 +474,11 @@ class TestSerialisation:
         assert restored[0].trace_id == report.traces[0].trace_id
 
     def test_trace_schema_mismatch_is_refused(self):
-        payload = json.loads(traces_to_json([])) if False else [
-            {"schema": 1, "function": "f", "cwe": "CWE-89"}
-        ]
+        payload = (
+            json.loads(traces_to_json([]))
+            if False
+            else [{"schema": 1, "function": "f", "cwe": "CWE-89"}]
+        )
         with pytest.raises(ValueError):
             Trace.from_dict(payload[0])
 

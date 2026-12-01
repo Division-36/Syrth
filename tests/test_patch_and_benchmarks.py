@@ -61,7 +61,7 @@ class TestSpanLocation:
         assert RCE[start:end] == '"ls " + x'
 
     def test_second_line_offsets_are_absolute(self, scanner):
-        source = 'import os\n\n\ndef h(x):\n    os.system(x)\n'
+        source = "import os\n\n\ndef h(x):\n    os.system(x)\n"
         _report, finding = first_finding(source, scanner)
         span = _sink_argument_span(source, finding)
         assert span is not None
@@ -72,10 +72,10 @@ class TestSpanLocation:
         source = 'def h(n):\n    cur.execute(query="SELECT " + n)\n'
         _report, finding = first_finding(source, scanner)
         span = _sink_argument_span(source, finding)
-        assert source[span[0]:span[1]] == '"SELECT " + n'
+        assert source[span[0] : span[1]] == '"SELECT " + n'
 
     def test_splat_is_refused(self, scanner):
-        source = 'def h(a):\n    cur.execute(*a)\n'
+        source = "def h(a):\n    cur.execute(*a)\n"
         _report, finding = first_finding(source, scanner)
         assert _sink_argument_span(source, finding) is None
 
@@ -181,7 +181,7 @@ class TestVerificationRejections:
             category=finding.category,
             backend="fake",
             rationale="trades one vulnerability for another",
-            patched_source='import os\ndef h(x):\n    eval(x)\n',
+            patched_source="import os\ndef h(x):\n    eval(x)\n",
         )
         result = verify(proposal, source, finding, report.traces[0], scanner)
         assert not result.accepted
@@ -214,9 +214,7 @@ class TestProposeAndVerify:
 
     def test_second_patch_is_verified_against_patched_state(self, scanner):
         source = (
-            'import os\n'
-            'def a(x):\n    os.system("ls " + x)\n'
-            'def b(fn):\n    open("/u/" + fn)\n'
+            'import os\ndef a(x):\n    os.system("ls " + x)\ndef b(fn):\n    open("/u/" + fn)\n'
         )
         report = scanner.scan_source(source, "app.py")
         results, final = propose_and_verify(source, report, None, scanner, apply=True)
@@ -307,18 +305,11 @@ class TestAlphaRenaming:
         collapsed = renamed.replace(" ", "")
         assert "url=zz" in collapsed
         assert not any(
-            part.split("=")[0].startswith("zz")
-            for part in collapsed.split(",")
-            if "=" in part
+            part.split("=")[0].startswith("zz") for part in collapsed.split(",") if "=" in part
         )
 
     def test_imported_names_are_never_renamed_at_their_use_site(self):
-        source = (
-            "import os\n"
-            "import subprocess as sp\n"
-            "def f(x):\n"
-            "    return os.path.join(sp, x)\n"
-        )
+        source = "import os\nimport subprocess as sp\ndef f(x):\n    return os.path.join(sp, x)\n"
         renamed = alpha_rename(source, 1)
         collapsed = renamed.replace(" ", "")
         # The module path and the attribute are part of the program's meaning.
@@ -373,12 +364,13 @@ class TestHarness:
     def records(self):
         return [
             Record(RCE, "CWE-94", "adv-1"),
-            Record('import os\ndef v(x):\n    os.system(x)\n', "CWE-94", "adv-2"),
+            Record("import os\ndef v(x):\n    os.system(x)\n", "CWE-94", "adv-2"),
             Record('import os\ndef v():\n    os.system("ls")\n', "", "adv-3"),
             Record(SQL, "CWE-89", "adv-4"),
             Record(
                 'def v(uid):\n    cur.execute("SELECT * FROM t WHERE id=%s", (uid,))\n',
-                "", "adv-5",
+                "",
+                "adv-5",
             ),
             Record('def v(n):\n    open("/u/" + n)\n', "CWE-22", "adv-6"),
         ]
@@ -439,7 +431,7 @@ class TestHarness:
 
     def test_label_ties_are_counted(self):
         # Two records with identical code and different labels.
-        source = 'def v(x):\n    os.system(x)\n'
+        source = "def v(x):\n    os.system(x)\n"
         records = [Record(source, "CWE-94", "a"), Record(source, "CWE-79", "b")]
         assert label_ties(records) == 1
         assert label_ties([Record(source, "CWE-94", "a")]) == 0

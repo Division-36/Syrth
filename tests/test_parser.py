@@ -86,11 +86,12 @@ class TestFunctionTrace:
 
     def test_every_sink_token_is_a_known_sink(self):
         trace = FunctionTrace(
-            name="f", sinks=["SQL_EXECUTE", "EXEC_COMMAND", "FILE_OPEN"],
+            name="f",
+            sinks=["SQL_EXECUTE", "EXEC_COMMAND", "FILE_OPEN"],
         )
         for token in trace.to_token_sequence():
             if token.startswith("sink:"):
-                assert sink_spec_for(token[len("sink:"):]) is not None
+                assert sink_spec_for(token[len("sink:") :]) is not None
 
     def test_name_hints_are_separate_from_the_token_stream(self):
         trace = FunctionTrace(name="f", args=["user_id", "zzz"])
@@ -143,7 +144,7 @@ class TestStructureExtraction:
     def test_decorators(self, parser):
         trace = parse(
             parser,
-            '@login_required\n@require_POST\ndef admin(request):\n    return request\n',
+            "@login_required\n@require_POST\ndef admin(request):\n    return request\n",
         )
         func = trace.functions[0]
         assert set(func.decorators) == {"login_required", "require_POST"}
@@ -167,9 +168,7 @@ class TestStructureExtraction:
     def test_class_methods_are_analysed(self, parser):
         trace = parse(
             parser,
-            "class A:\n"
-            "    def m(self, x):\n"
-            "        os.system(x)\n",
+            "class A:\n    def m(self, x):\n        os.system(x)\n",
         )
         assert [f.name for f in trace.functions] == ["m"]
         assert any(t.sink == "EXEC_COMMAND" for t in trace.functions[0].traces)
@@ -257,9 +256,7 @@ class TestSinkCanonicalisation:
         assert trace.functions[0].sinks == ["SQL_EXECUTE"]
 
     def test_sql_literal_is_recorded(self, parser):
-        trace = parse(
-            parser, "def f():\n    cur.execute('SELECT * FROM t WHERE a=1')\n"
-        )
+        trace = parse(parser, "def f():\n    cur.execute('SELECT * FROM t WHERE a=1')\n")
         assert trace.functions[0].has_sql_string is True
 
 

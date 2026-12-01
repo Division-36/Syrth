@@ -80,8 +80,9 @@ class TestTraining:
         as_strings.train(X, y)
         as_indices = XGBoostClassifier()
         as_indices.train(X, [CWE_CLASSES.index(label) for label in y])
-        assert as_strings.predict_single(X[0])["predicted_cwe"] == (
-            as_indices.predict_single(X[0])["predicted_cwe"]
+        assert (
+            as_strings.predict_single(X[0])["predicted_cwe"]
+            == (as_indices.predict_single(X[0])["predicted_cwe"])
         )
 
 

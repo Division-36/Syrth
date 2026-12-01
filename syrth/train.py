@@ -177,14 +177,14 @@ def extract(records: Sequence[Record]) -> list[Extracted]:
     for record in records:
         file_trace = parser.parse(record.source, record.path or record.group)
         if file_trace.parse_errors:
-            results.append(Extracted(record=record, parse_error=True,
-                                     notes=["parse produced error nodes"]))
+            results.append(
+                Extracted(record=record, parse_error=True, notes=["parse produced error nodes"])
+            )
             continue
         functions = [f for f in file_trace.functions if f.sinks]
         module_flows = file_trace.module_traces
         if not functions and not module_flows:
-            results.append(Extracted(record=record,
-                                     notes=["no sink reached; nothing to learn"]))
+            results.append(Extracted(record=record, notes=["no sink reached; nothing to learn"]))
             continue
         from .features import FeatureExtractor
 
@@ -238,9 +238,7 @@ class Split:
         }
 
 
-def grouped_split(
-    data: Sequence[Extracted], test_fraction: float = 0.25, seed: int = 42
-) -> Split:
+def grouped_split(data: Sequence[Extracted], test_fraction: float = 0.25, seed: int = 42) -> Split:
     """Split by group identity, stratified by label.
 
     Groups are assigned to sides wholesale and the assignment is driven by a
@@ -444,14 +442,13 @@ def build_parser() -> argparse.ArgumentParser:
         prog="syrth.train",
         description="Train the SYRTH ML ranker on the rename-invariant feature vector",
     )
-    parser.add_argument("--dataset", required=True,
-                        help="JSONL or JSON array of labelled records")
-    parser.add_argument("--output", default="models/syrth_xgboost.joblib",
-                        help="Destination bundle path")
+    parser.add_argument("--dataset", required=True, help="JSONL or JSON array of labelled records")
+    parser.add_argument(
+        "--output", default="models/syrth_xgboost.joblib", help="Destination bundle path"
+    )
     parser.add_argument("--test-fraction", type=float, default=0.25)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--metrics", default=None,
-                        help="Optional path to write the metrics JSON")
+    parser.add_argument("--metrics", default=None, help="Optional path to write the metrics JSON")
     return parser
 
 

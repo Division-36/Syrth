@@ -73,8 +73,7 @@ def _rewrite(source: str, table: dict[str, str]) -> str:
         return source
     tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
     pieces = [
-        (token.type, by_offset.get(token.start, token.string), token.start,
-         token.end, token.line)
+        (token.type, by_offset.get(token.start, token.string), token.start, token.end, token.line)
         for token in tokens
     ]
     try:
@@ -86,7 +85,7 @@ def _rewrite(source: str, table: dict[str, str]) -> str:
 def _fresh_table(names: Iterable[str], seed: int) -> dict[str, str]:
     unique = sorted(set(names))
     rng = random.Random(seed)
-    return {name: f"zz{i}_{rng.randrange(16 ** 6):06x}" for i, name in enumerate(unique)}
+    return {name: f"zz{i}_{rng.randrange(16**6):06x}" for i, name in enumerate(unique)}
 
 
 def _parameter_names(source: str) -> set[str]:
@@ -94,9 +93,7 @@ def _parameter_names(source: str) -> set[str]:
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
             args = node.args
-            for arg in (
-                list(args.posonlyargs) + list(args.args) + list(args.kwonlyargs)
-            ):
+            for arg in list(args.posonlyargs) + list(args.args) + list(args.kwonlyargs):
                 found.add(arg.arg)
     return found - {"self", "cls"}
 
@@ -203,9 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     print(_render(result))
 
     if args.json:
-        pathlib.Path(args.json).write_text(
-            json.dumps(result, indent=2), encoding="utf-8"
-        )
+        pathlib.Path(args.json).write_text(json.dumps(result, indent=2), encoding="utf-8")
     return 0
 
 

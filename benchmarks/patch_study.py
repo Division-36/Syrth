@@ -118,9 +118,7 @@ def measure(dataset: str, threshold: float = 0.5) -> dict[str, Any]:
         target_ids = {t.trace_id for t in before.traces if t.cwe == vulnerable.label}
         after_ids = {t.trace_id for t in after.traces}
         same_cwe_introduced = {
-            entry.trace.trace_id
-            for entry in diff.introduced
-            if entry.trace.cwe == vulnerable.label
+            entry.trace.trace_id for entry in diff.introduced if entry.trace.cwe == vulnerable.label
         }
         killed = target_ids - after_ids
         survived = target_ids & after_ids
@@ -178,20 +176,26 @@ def measure(dataset: str, threshold: float = 0.5) -> dict[str, Any]:
     result: dict[str, Any] = {
         "dataset": dataset,
         "threshold": threshold,
-        **{key: stats[key] for key in (
-            "pairs", "examined", "unparseable", "flow_traced", "flow_persists",
-            "flow_persists_partial", "flow_persists_new", "flow_removed",
-            "flow_traded", "any_killed", "killed_pairs_all", "regression_any",
-        )},
+        **{
+            key: stats[key]
+            for key in (
+                "pairs",
+                "examined",
+                "unparseable",
+                "flow_traced",
+                "flow_persists",
+                "flow_persists_partial",
+                "flow_persists_new",
+                "flow_removed",
+                "flow_traded",
+                "any_killed",
+                "killed_pairs_all",
+                "regression_any",
+            )
+        },
         "introduced_by_cwe": dict(stats["introduced_by_cwe"]),
-        "by_cwe": {
-            cwe: dict(row)
-            for cwe, row in sorted(stats["by_cwe"].items())
-        },
-        "by_tier": {
-            tier: dict(row)
-            for tier, row in sorted(stats["by_tier"].items())
-        },
+        "by_cwe": {cwe: dict(row) for cwe, row in sorted(stats["by_cwe"].items())},
+        "by_tier": {tier: dict(row) for tier, row in sorted(stats["by_tier"].items())},
         "unnoticed": len(notes),
         "notes": notes,
     }
@@ -205,28 +209,17 @@ def _render(result: dict[str, Any]) -> str:
         f"pairs in the corpus                         : {result['pairs']}",
         f"both sides parse                            : {examined}/{result['pairs']}",
         f"labelled flow traced on the vulnerable side : {traced}/{examined}",
-        f"  labelled certificate persists             : "
-        f"{result['flow_persists']}/{traced}",
-        f"    of which lost part of the flow          : "
-        f"{result['flow_persists_partial']}/{traced}",
-        f"    of which gained a new labelled flow     : "
-        f"{result['flow_persists_new']}/{traced}",
-        f"  labelled flow fully removed               : "
-        f"{result['flow_removed']}/{traced}",
-        f"  labelled flow traded for a new one        : "
-        f"{result['flow_traded']}/{traced}",
-        f"pairs where a labelled trace was killed     : "
-        f"{result['any_killed']}/{traced}",
-        f"pairs where any trace of any class was kld  : "
-        f"{result['killed_pairs_all']}/{examined}",
-        f"pairs where the fix introduced any flow     : "
-        f"{result['regression_any']}/{examined}",
+        f"  labelled certificate persists             : {result['flow_persists']}/{traced}",
+        f"    of which lost part of the flow          : {result['flow_persists_partial']}/{traced}",
+        f"    of which gained a new labelled flow     : {result['flow_persists_new']}/{traced}",
+        f"  labelled flow fully removed               : {result['flow_removed']}/{traced}",
+        f"  labelled flow traded for a new one        : {result['flow_traded']}/{traced}",
+        f"pairs where a labelled trace was killed     : {result['any_killed']}/{traced}",
+        f"pairs where any trace of any class was kld  : {result['killed_pairs_all']}/{examined}",
+        f"pairs where the fix introduced any flow     : {result['regression_any']}/{examined}",
         "",
         "introduced flows by class: "
-        + ", ".join(
-            f"{cwe}={count}"
-            for cwe, count in sorted(result["introduced_by_cwe"].items())
-        ),
+        + ", ".join(f"{cwe}={count}" for cwe, count in sorted(result["introduced_by_cwe"].items())),
         "",
         "per class (traced / persists / removed / traded):",
     ]

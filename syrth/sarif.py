@@ -93,9 +93,7 @@ def _result(finding: Finding, level: str) -> dict[str, Any]:
                     "artifactLocation": {"uri": finding.file or "unknown"},
                     "region": _region(finding),
                 },
-                "logicalLocations": [
-                    {"name": finding.function, "kind": "function"}
-                ],
+                "logicalLocations": [{"name": finding.function, "kind": "function"}],
             }
         ],
         "partialFingerprints": {"syrthTraceId/v1": finding.trace_id},
@@ -131,18 +129,13 @@ def _rules(findings: Sequence[Finding]) -> list[dict[str, Any]]:
                 "name": cwe.replace("CWE-", "Cwe"),
                 "shortDescription": {"text": group[0].category},
                 "fullDescription": {
-                    "text": f"Untrusted data reaches a {group[0].category} sink "
-                            f"({group[0].sink})."
+                    "text": f"Untrusted data reaches a {group[0].category} sink ({group[0].sink})."
                 },
                 "help": {
                     "text": _help_for(group[0].category),
                 },
-                "defaultConfiguration": {
-                    "level": _SARIF_LEVEL.get(group[0].severity, "warning")
-                },
-                "properties": {
-                    "tags": ["security", "static-analysis", "syrth", group[0].category]
-                },
+                "defaultConfiguration": {"level": _SARIF_LEVEL.get(group[0].severity, "warning")},
+                "properties": {"tags": ["security", "static-analysis", "syrth", group[0].category]},
             }
         )
     return rules
@@ -200,10 +193,7 @@ def to_sarif(report: ScanReport) -> str:
                     _result(finding, _SARIF_LEVEL.get(finding.severity, "warning"))
                     for finding in findings
                 ]
-                + [
-                    _result(finding, "note")
-                    for finding in report.suppressed
-                ],
+                + [_result(finding, "note") for finding in report.suppressed],
                 "invocations": [
                     {
                         "executionSuccessful": not bool(report.errors),

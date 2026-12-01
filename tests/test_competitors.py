@@ -66,8 +66,9 @@ class TestPairValidation:
 
     def test_vulnerable_record_without_a_mate_refuses_to_measure(self):
         with pytest.raises(SystemExit, match="no patched mate"):
-            assert_pairs_are_distinct([{"pair_id": "lonely", "kind": "vulnerable",
-                                        "source": VULNERABLE}])
+            assert_pairs_are_distinct(
+                [{"pair_id": "lonely", "kind": "vulnerable", "source": VULNERABLE}]
+            )
 
 
 class TestMitigationCounts:
@@ -76,18 +77,22 @@ class TestMitigationCounts:
 
     def test_a_tool_that_notices_the_fix_is_counted_as_noticed(self):
         records = _records(VULNERABLE, PATCHED)
-        result = self._result({
-            record_id(records[0]): {"CWE-22"},
-            record_id(records[1]): set(),
-        })
+        result = self._result(
+            {
+                record_id(records[0]): {"CWE-22"},
+                record_id(records[1]): set(),
+            }
+        )
         assert mitigation_counts(records, result, {}) == (1, 0, 1)
 
     def test_a_tool_that_keeps_reporting_is_counted_as_missed(self):
         records = _records(VULNERABLE, PATCHED)
-        result = self._result({
-            record_id(records[0]): {"CWE-22"},
-            record_id(records[1]): {"CWE-22"},
-        })
+        result = self._result(
+            {
+                record_id(records[0]): {"CWE-22"},
+                record_id(records[1]): {"CWE-22"},
+            }
+        )
         assert mitigation_counts(records, result, {}) == (1, 1, 0)
 
     def test_a_tool_that_never_fired_is_out_of_the_population_not_a_pass(self):
@@ -100,10 +105,12 @@ class TestMitigationCounts:
         # A tool naming a different class on the patched side has still stopped
         # reporting *this* class, which is what the column measures.
         records = _records(VULNERABLE, PATCHED)
-        result = self._result({
-            record_id(records[0]): {"CWE-22"},
-            record_id(records[1]): {"CWE-89"},
-        })
+        result = self._result(
+            {
+                record_id(records[0]): {"CWE-22"},
+                record_id(records[1]): {"CWE-89"},
+            }
+        )
         assert mitigation_counts(records, result, {}) == (1, 0, 1)
 
 
@@ -116,6 +123,7 @@ class TestMitigationPercent:
             name="t", measurable_pairs=10, noticed_mitigation=5, missed_mitigations=5
         )
         assert coverage.mitigation_percent == 50.0
+
 
 class TestPublishedComparisonIsComplete:
     """Every instrument that ran must be documented, and its figures must match.

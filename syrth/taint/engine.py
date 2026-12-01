@@ -296,7 +296,9 @@ class TaintEngine:
         """Bind ``target`` to ``value`` in ``state``."""
         state.bindings[target] = value
 
-    def propagate_through_binop(self, *operands: TaintValue, step: TraceStep | None = None) -> TaintValue:
+    def propagate_through_binop(
+        self, *operands: TaintValue, step: TraceStep | None = None
+    ) -> TaintValue:
         """Union the taint of several operands of one operation."""
         return self.merge(operands, step=step)
 
@@ -326,8 +328,7 @@ class TaintEngine:
         if not tainted:
             return TaintValue(
                 constant=all(v.constant for v in values),
-                partial=frozenset().union(*(v.partial for v in values)) if values
-                else frozenset(),
+                partial=frozenset().union(*(v.partial for v in values)) if values else frozenset(),
             )
 
         origins: frozenset = frozenset().union(*(v.origins for v in tainted))
@@ -360,9 +361,7 @@ class TaintEngine:
         return value.with_kill(spec, step)
 
     # ---------------------------------------------------------------- sinks
-    def is_dangerous_argument(
-        self, canonical: str, index: int | None, keyword: str | None
-    ) -> bool:
+    def is_dangerous_argument(self, canonical: str, index: int | None, keyword: str | None) -> bool:
         """True when the given argument position is dangerous for a sink."""
         spec = sink_spec_for(canonical)
         if spec is None:

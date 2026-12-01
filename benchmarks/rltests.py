@@ -173,9 +173,10 @@ def main(argv: list[str] | None = None) -> int:
     print("=" * 62)
     print(metrics.render())
     if metrics.detected_cwes:
-        print("detected by CWE  : " + ", ".join(
-            f"{cwe}={count}" for cwe, count in sorted(metrics.detected_cwes.items())
-        ))
+        print(
+            "detected by CWE  : "
+            + ", ".join(f"{cwe}={count}" for cwe, count in sorted(metrics.detected_cwes.items()))
+        )
     if metrics.missed:
         print("missed           : " + ", ".join(metrics.missed))
     if metrics.false_alarms:

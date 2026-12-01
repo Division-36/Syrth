@@ -105,9 +105,7 @@ CWE_TO_CATEGORY: dict[str, str] = {v: k for k, v in CATEGORY_CWE.items()}
 
 #: Categories whose confirmed flow implies code execution or credential
 #: compromise. Used for severity ordering, never for classification.
-HIGH_RISK_CATEGORIES: frozenset[str] = frozenset(
-    {Category.EXEC, Category.DESER, Category.CRED}
-)
+HIGH_RISK_CATEGORIES: frozenset[str] = frozenset({Category.EXEC, Category.DESER, Category.CRED})
 
 
 # ---------------------------------------------------------------------------
@@ -412,26 +410,50 @@ _SINK_SUFFIX_ORDER: tuple[str, ...] = ()
 #: deserialisers. Exact and dotted-suffix matching only.
 _SAFE_EXACT: frozenset[str] = frozenset(
     {
-        "json.loads", "json.load", "json.JSONDecoder.decode",
+        "json.loads",
+        "json.load",
+        "json.JSONDecoder.decode",
         "json.JSONDecoder.raw_decode",
-        "yaml.safe_load", "yaml.safe_load_all",
-        "yaml.CSafeLoader", "yaml.FullLoader",
-        "defusedxml.fromstring", "defusedxml.parse", "defusedxml.iterparse",
-        "defusedxml.ElementTree.fromstring", "defusedxml.ElementTree.parse",
-        "defusedxml.xmlrpc.fromstring", "defusedxml.lxml.fromstring",
+        "yaml.safe_load",
+        "yaml.safe_load_all",
+        "yaml.CSafeLoader",
+        "yaml.FullLoader",
+        "defusedxml.fromstring",
+        "defusedxml.parse",
+        "defusedxml.iterparse",
+        "defusedxml.ElementTree.fromstring",
+        "defusedxml.ElementTree.parse",
+        "defusedxml.xmlrpc.fromstring",
+        "defusedxml.lxml.fromstring",
         "defusedxml.lxml.parse",
-        "xml.sax.parse", "xml.sax.parseString", "xml.sax.make_parser",
-        "markupsafe.escape", "markupsafe.escape_silent", "html.escape",
-        "django.utils.html.format_html", "format_html", "conditional_escape",
-        "strip_tags", "flask.escape", "werkzeug.utils.escape",
-        "bleach.clean", "nh3.clean", "lxml.html.cleanup", "lxml.html.sanitize",
-        "shlex.quote", "shlex.quote_plus", "pipes.quote",
+        "xml.sax.parse",
+        "xml.sax.parseString",
+        "xml.sax.make_parser",
+        "markupsafe.escape",
+        "markupsafe.escape_silent",
+        "html.escape",
+        "django.utils.html.format_html",
+        "format_html",
+        "conditional_escape",
+        "strip_tags",
+        "flask.escape",
+        "werkzeug.utils.escape",
+        "bleach.clean",
+        "nh3.clean",
+        "lxml.html.cleanup",
+        "lxml.html.sanitize",
+        "shlex.quote",
+        "shlex.quote_plus",
+        "pipes.quote",
         "jsonpickle.decode",
         "configparser.ConfigParser.read",
         "ast.literal_eval",
         # ``re.compile`` builds a pattern, never code. It shares a base name with
         # the ``compile`` RCE sink, so it must be excluded explicitly.
-        "re.compile", "re.purge", "regex.compile", "sre_compile.compile",
+        "re.compile",
+        "re.purge",
+        "regex.compile",
+        "sre_compile.compile",
     }
 )
 
@@ -458,8 +480,17 @@ def _register_unambiguous(names: Iterable[str], canonical: str) -> None:
 
 
 _DB_MODULES = (
-    "sqlite3", "psycopg2", "psycopg", "pymysql", "MySQLdb", "sqlalchemy",
-    "django", "cx_Oracle", "pyodbc", "asyncpg", "databases",
+    "sqlite3",
+    "psycopg2",
+    "psycopg",
+    "pymysql",
+    "MySQLdb",
+    "sqlalchemy",
+    "django",
+    "cx_Oracle",
+    "pyodbc",
+    "asyncpg",
+    "databases",
 )
 _DESER_MODULES = ("pickle", "cPickle", "jsonpickle", "marshal", "yaml", "dill", "shelve", "joblib")
 _XML_MODULES = ("lxml", "xml", "xmlrpc", "defusedxml")
@@ -478,17 +509,34 @@ def _register_all_sinks() -> None:
     # ---- SQL ------------------------------------------------------------
     _register_qualified(
         (
-            "cursor.execute", "cursor.executemany", "cursor.executescript",
-            "connection.execute", "conn.execute", "db.execute",
-            "session.execute", "engine.execute", "Model.objects.raw",
-            "cursor.execute_sql", "connection.cursor",
-            "sqlite3.Connection.execute", "sqlalchemy.text",
+            "cursor.execute",
+            "cursor.executemany",
+            "cursor.executescript",
+            "connection.execute",
+            "conn.execute",
+            "db.execute",
+            "session.execute",
+            "engine.execute",
+            "Model.objects.raw",
+            "cursor.execute_sql",
+            "connection.cursor",
+            "sqlite3.Connection.execute",
+            "sqlalchemy.text",
         ),
         "SQL_EXECUTE",
     )
     _register_unambiguous(
-        ("execute", "executemany", "executescript", "execute_sql", "exec_sql",
-         "execute_query", "executeUpdate", "executeQuery", "raw"),
+        (
+            "execute",
+            "executemany",
+            "executescript",
+            "execute_sql",
+            "exec_sql",
+            "execute_query",
+            "executeUpdate",
+            "executeQuery",
+            "raw",
+        ),
         "SQL_EXECUTE",
     )
     _register_importable("execute", "SQL_EXECUTE", _DB_MODULES)
@@ -499,26 +547,43 @@ def _register_all_sinks() -> None:
     # Response body constructors.
     _register_qualified(
         (
-            "HttpResponse", "JsonResponse", "HTMLResponse", "StreamingHttpResponse",
-            "SimpleTemplateResponse", "TemplateResponse",
-            "flask.Response", "fastapi.responses.JSONResponse",
-            "fastapi.responses.HTMLResponse", "make_response", "jsonify",
+            "HttpResponse",
+            "JsonResponse",
+            "HTMLResponse",
+            "StreamingHttpResponse",
+            "SimpleTemplateResponse",
+            "TemplateResponse",
+            "flask.Response",
+            "fastapi.responses.JSONResponse",
+            "fastapi.responses.HTMLResponse",
+            "make_response",
+            "jsonify",
         ),
         "XSS_RESPONSE_BODY",
     )
     _register_unambiguous(
-        ("HttpResponse", "JsonResponse", "HTMLResponse", "StreamingHttpResponse",
-         "make_response", "jsonify"),
+        (
+            "HttpResponse",
+            "JsonResponse",
+            "HTMLResponse",
+            "StreamingHttpResponse",
+            "make_response",
+            "jsonify",
+        ),
         "XSS_RESPONSE_BODY",
     )
-    _register_importable("Response", "XSS_RESPONSE_BODY",
-                          ("flask", "django", "fastapi", "aiohttp", "starlette"))
+    _register_importable(
+        "Response", "XSS_RESPONSE_BODY", ("flask", "django", "fastapi", "aiohttp", "starlette")
+    )
 
     # Template-source sinks: the template text itself is the injection vector.
     _register_qualified(
         (
-            "render_template_string", "format_html", "Template",
-            "django.template.Template", "django.template.base.Template",
+            "render_template_string",
+            "format_html",
+            "Template",
+            "django.template.Template",
+            "django.template.base.Template",
         ),
         "XSS_TEMPLATE_BODY",
     )
@@ -538,52 +603,71 @@ def _register_all_sinks() -> None:
         ("render_to_string", "get_template", "select_template", "render_to_response"),
         "XSS_TEMPLATE_PATH",
     )
-    _register_unambiguous(
-        ("render_to_string", "render_to_response"), "XSS_TEMPLATE_PATH"
-    )
+    _register_unambiguous(("render_to_string", "render_to_response"), "XSS_TEMPLATE_PATH")
     # Pin Flask/Jinja to the argument-0 spec; an exact name outranks the suffix
     # table, so this wins over the Django entry above.
-    for _flask in ("flask.render_template", "jinja2.render_template",
-                   "render_template_string"):
+    for _flask in ("flask.render_template", "jinja2.render_template", "render_template_string"):
         _SINK_EXACT[_flask] = (
-            "XSS_TEMPLATE_BODY" if _flask == "render_template_string"
-            else "XSS_TEMPLATE_PATH"
+            "XSS_TEMPLATE_BODY" if _flask == "render_template_string" else "XSS_TEMPLATE_PATH"
         )
 
     # Mail sinks.
-    _register_qualified(("send_mail", "send_mail_subject", "mail_admins"),
-                        "XSS_MAIL_BODY")
-    _register_importable("send_mail", "XSS_MAIL_BODY",
-                         ("django.core.mail", "django", "flask_mail"))
+    _register_qualified(("send_mail", "send_mail_subject", "mail_admins"), "XSS_MAIL_BODY")
+    _register_importable("send_mail", "XSS_MAIL_BODY", ("django.core.mail", "django", "flask_mail"))
 
     # ---- Redirect ---------------------------------------------------------
     _register_qualified(
         (
-            "redirect", "HttpResponseRedirect", "HttpResponsePermanentRedirect",
-            "RedirectResponse", "flask.redirect", "django.shortcuts.redirect",
+            "redirect",
+            "HttpResponseRedirect",
+            "HttpResponsePermanentRedirect",
+            "RedirectResponse",
+            "flask.redirect",
+            "django.shortcuts.redirect",
             "django.http.HttpResponseRedirect",
         ),
         "REDIRECT_NAV",
     )
     _register_unambiguous(
-        ("redirect", "HttpResponseRedirect", "HttpResponsePermanentRedirect",
-         "RedirectResponse"),
+        ("redirect", "HttpResponseRedirect", "HttpResponsePermanentRedirect", "RedirectResponse"),
         "REDIRECT_NAV",
     )
 
     # ---- File system ---------------------------------------------------------
     _register_qualified(
         (
-            "send_file", "send_from_directory", "FileResponse",
-            "os.remove", "os.unlink", "os.rename", "os.removedirs", "os.rmdir",
-            "shutil.copy", "shutil.copyfile", "shutil.copy2", "shutil.move",
-            "shutil.rmtree", "io.open", "codecs.open", "os.open",
+            "send_file",
+            "send_from_directory",
+            "FileResponse",
+            "os.remove",
+            "os.unlink",
+            "os.rename",
+            "os.removedirs",
+            "os.rmdir",
+            "shutil.copy",
+            "shutil.copyfile",
+            "shutil.copy2",
+            "shutil.move",
+            "shutil.rmtree",
+            "io.open",
+            "codecs.open",
+            "os.open",
         ),
         "FILE_OPEN",
     )
     _register_unambiguous(
-        ("open", "openat", "creat", "send_file", "send_from_directory",
-         "FileResponse", "remove", "unlink", "rmdir", "removedirs"),
+        (
+            "open",
+            "openat",
+            "creat",
+            "send_file",
+            "send_from_directory",
+            "FileResponse",
+            "remove",
+            "unlink",
+            "rmdir",
+            "removedirs",
+        ),
         "FILE_OPEN",
     )
     _register_qualified(("os.path.join", "os.path.abspath"), "FILE_OPEN")
@@ -591,20 +675,49 @@ def _register_all_sinks() -> None:
     # ---- Command execution ------------------------------------------------------
     _register_qualified(
         (
-            "os.system", "os.popen", "os.execv", "os.execve", "os.execvp",
-            "os.execvpe", "os.execl", "os.execlp", "os.execle", "os.spawnl",
-            "os.spawnv", "os.spawnve", "os.posix_spawn",
-            "subprocess.run", "subprocess.call", "subprocess.Popen",
-            "subprocess.check_call", "subprocess.check_output",
-            "subprocess.getoutput", "subprocess.getstatusoutput",
-            "commands.getoutput", "commands.getstatusoutput",
-            "popen2", "popen3", "popen4", "pty.spawn",
+            "os.system",
+            "os.popen",
+            "os.execv",
+            "os.execve",
+            "os.execvp",
+            "os.execvpe",
+            "os.execl",
+            "os.execlp",
+            "os.execle",
+            "os.spawnl",
+            "os.spawnv",
+            "os.spawnve",
+            "os.posix_spawn",
+            "subprocess.run",
+            "subprocess.call",
+            "subprocess.Popen",
+            "subprocess.check_call",
+            "subprocess.check_output",
+            "subprocess.getoutput",
+            "subprocess.getstatusoutput",
+            "commands.getoutput",
+            "commands.getstatusoutput",
+            "popen2",
+            "popen3",
+            "popen4",
+            "pty.spawn",
         ),
         "EXEC_COMMAND",
     )
     _register_unambiguous(
-        ("system", "popen", "execv", "execve", "execvp", "execl", "spawnl",
-         "spawnv", "getoutput", "getstatusoutput", "spawn"),
+        (
+            "system",
+            "popen",
+            "execv",
+            "execve",
+            "execvp",
+            "execl",
+            "spawnl",
+            "spawnv",
+            "getoutput",
+            "getstatusoutput",
+            "spawn",
+        ),
         "EXEC_COMMAND",
     )
     # Builtins that construct or execute code. These are the highest-signal RCE
@@ -623,15 +736,18 @@ def _register_all_sinks() -> None:
 
     # ---- Outbound network ------------------------------------------------------------
     for package in ("requests", "httpx", "aiohttp", "urllib3"):
-        for verb in ("get", "post", "put", "patch", "delete", "head",
-                     "options", "request", "open"):
+        for verb in ("get", "post", "put", "patch", "delete", "head", "options", "request", "open"):
             _register_sink(f"{package}.{verb}", "NET_REQUEST")
     _register_qualified(
         (
-            "urllib.request.urlopen", "urllib.request.Request",
-            "urllib.request.urlretrieve", "urllib.request.OpenerDirector.open",
-            "socket.create_connection", "http.client.HTTPSConnection",
-            "http.client.HTTPConnection", "ftplib.FTP",
+            "urllib.request.urlopen",
+            "urllib.request.Request",
+            "urllib.request.urlretrieve",
+            "urllib.request.OpenerDirector.open",
+            "socket.create_connection",
+            "http.client.HTTPSConnection",
+            "http.client.HTTPConnection",
+            "ftplib.FTP",
         ),
         "NET_REQUEST",
     )
@@ -642,14 +758,26 @@ def _register_all_sinks() -> None:
     # ---- Unsafe deserialisation ---------------------------------------------------------
     _register_qualified(
         (
-            "pickle.loads", "pickle.load", "pickle.Unpickler",
-            "cPickle.loads", "cPickle.load",
-            "jsonpickle.decode", "jsonpickle.unpickler.decode",
+            "pickle.loads",
+            "pickle.load",
+            "pickle.Unpickler",
+            "cPickle.loads",
+            "cPickle.load",
+            "jsonpickle.decode",
+            "jsonpickle.unpickler.decode",
             "jsonpickle.unpickler.Unpickler",
-            "marshal.loads", "marshal.load",
-            "numpy.load", "torch.load", "joblib.load", "shelve.open",
-            "dill.loads", "dill.load", "yaml.load", "yaml.full_load",
-            "yaml.unsafe_load", "yaml.load_all",
+            "marshal.loads",
+            "marshal.load",
+            "numpy.load",
+            "torch.load",
+            "joblib.load",
+            "shelve.open",
+            "dill.loads",
+            "dill.load",
+            "yaml.load",
+            "yaml.full_load",
+            "yaml.unsafe_load",
+            "yaml.load_all",
         ),
         "DESER_UNSAFE",
     )
@@ -660,11 +788,20 @@ def _register_all_sinks() -> None:
     # ---- Weak cryptography ----------------------------------------------------------------
     _register_qualified(
         (
-            "hashlib.md5", "hashlib.sha1", "hashlib.new", "hashlib.pbkdf2_hmac",
-            "hashlib.shake_128", "hashlib.shake_256",
-            "Crypto.Cipher.DES.new", "Crypto.Cipher.ARC2.new",
-            "Crypto.Random.new", "random.random", "random.getrandbits",
-            "random.choice", "random.randrange", "random.randint",
+            "hashlib.md5",
+            "hashlib.sha1",
+            "hashlib.new",
+            "hashlib.pbkdf2_hmac",
+            "hashlib.shake_128",
+            "hashlib.shake_256",
+            "Crypto.Cipher.DES.new",
+            "Crypto.Cipher.ARC2.new",
+            "Crypto.Random.new",
+            "random.random",
+            "random.getrandbits",
+            "random.choice",
+            "random.randrange",
+            "random.randint",
             "cryptography.hazmat.primitives.ciphers",
         ),
         "CRYPTO_WEAK",
@@ -681,9 +818,14 @@ def _register_all_sinks() -> None:
     # ---- Unrestricted upload ------------------------------------------------------------------
     _register_qualified(
         (
-            "FileSystemStorage.save", "default_storage.save",
-            "Storage.save", "FileStorage.save", "form.save",
-            "UploadFile", "save_upload", "store_file",
+            "FileSystemStorage.save",
+            "default_storage.save",
+            "Storage.save",
+            "FileStorage.save",
+            "form.save",
+            "UploadFile",
+            "save_upload",
+            "store_file",
         ),
         "UPLOAD_WRITE",
     )
@@ -692,12 +834,21 @@ def _register_all_sinks() -> None:
     # ---- XXE -------------------------------------------------------------------------------
     _register_qualified(
         (
-            "etree.parse", "etree.fromstring", "etree.iterparse",
-            "xml.etree.ElementTree.parse", "xml.etree.ElementTree.fromstring",
-            "xml.etree.ElementTree.iterparse", "xml.etree.ElementTree.XMLParser",
-            "lxml.etree.parse", "lxml.etree.fromstring", "lxml.etree.iterparse",
-            "lxml.etree.XMLParser", "minidom.parse", "minidom.parseString",
-            "xml.dom.pulldom.parse", "xmlrpc.server.loads",
+            "etree.parse",
+            "etree.fromstring",
+            "etree.iterparse",
+            "xml.etree.ElementTree.parse",
+            "xml.etree.ElementTree.fromstring",
+            "xml.etree.ElementTree.iterparse",
+            "xml.etree.ElementTree.XMLParser",
+            "lxml.etree.parse",
+            "lxml.etree.fromstring",
+            "lxml.etree.iterparse",
+            "lxml.etree.XMLParser",
+            "minidom.parse",
+            "minidom.parseString",
+            "xml.dom.pulldom.parse",
+            "xmlrpc.server.loads",
         ),
         "XXE_PARSE",
     )
@@ -827,11 +978,15 @@ def _register_all_kills() -> None:
     )
     _KILL_EXACT["html.escape"] = html_escape
     _KILL_EXACT["markupsafe.escape"] = _kill(
-        "markupsafe.escape", kills=[Category.XSS],
+        "markupsafe.escape",
+        kills=[Category.XSS],
         description="Context-aware HTML output encoding",
     )
     _KILL_SUFFIX["escape"] = html_escape
-    _KILL_IMPORT["escape"] = (frozenset({"html", "markupsafe", "cgi", "html_escapers"}), html_escape)
+    _KILL_IMPORT["escape"] = (
+        frozenset({"html", "markupsafe", "cgi", "html_escapers"}),
+        html_escape,
+    )
     # ``format_html(fmt, *args)`` escapes every substituted argument and returns
     # a SafeString, so it neutralises XSS exactly as ``escape`` does. Without
     # this, idiomatic Django template code -- the framework's *recommended* way
@@ -848,11 +1003,13 @@ def _register_all_kills() -> None:
     # Framework wrappers around escaping that are easy to miss.
     _KILL_SUFFIX["conditional_escape"] = html_escape
     _KILL_SUFFIX["strip_tags"] = _kill(
-        "strip_tags", kills=[Category.XSS],
+        "strip_tags",
+        kills=[Category.XSS],
         description="Removes HTML tags from a string",
     )
     html_clean = _kill(
-        "bleach.clean", kills=[Category.XSS],
+        "bleach.clean",
+        kills=[Category.XSS],
         description="HTML sanitiser allow-list",
     )
     _KILL_EXACT["bleach.clean"] = html_clean
@@ -862,8 +1019,12 @@ def _register_all_kills() -> None:
     _KILL_SUFFIX["clean"] = html_clean
     _KILL_IMPORT["sanitize"] = (
         frozenset({"bleach", "nh3", "lxml", "html_sanitizer"}),
-        _kill("sanitize", kills=[Category.XSS], full=False,
-              description="Generic sanitiser, assumed HTML-oriented"),
+        _kill(
+            "sanitize",
+            kills=[Category.XSS],
+            full=False,
+            description="Generic sanitiser, assumed HTML-oriented",
+        ),
     )
 
     # ---- Structural decoders ---------------------------------------------------------
@@ -872,8 +1033,14 @@ def _register_all_kills() -> None:
     for coerce in ("int", "float", "bool"):
         spec = _kill(
             coerce,
-            kills=[Category.SQL, Category.EXEC, Category.FILE, Category.XSS,
-                   Category.REDIRECT, Category.NET],
+            kills=[
+                Category.SQL,
+                Category.EXEC,
+                Category.FILE,
+                Category.XSS,
+                Category.REDIRECT,
+                Category.NET,
+            ],
             description="Numeric/boolean coercion yields a literal value",
         )
         _KILL_SUFFIX[coerce] = spec
@@ -889,53 +1056,74 @@ def _register_all_kills() -> None:
     _KILL_IMPORT["quote_plus"] = (frozenset({"urllib.parse", "urllib"}), url_quote)
 
     _KILL_SUFFIX["urlencode"] = _kill(
-        "urlencode", kills=[Category.SQL, Category.XSS],
+        "urlencode",
+        kills=[Category.SQL, Category.XSS],
         description="Form encoding",
     )
     _KILL_SUFFIX["literal_eval"] = _kill(
-        "ast.literal_eval", kills=[Category.DESER],
+        "ast.literal_eval",
+        kills=[Category.DESER],
         description="Parses literals only; no code construction",
     )
     # ---- SQL ------------------------------------------------------------------------------
     _KILL_EXACT["re.escape"] = _kill(
-        "re.escape", kills=[Category.SQL, Category.EXEC],
+        "re.escape",
+        kills=[Category.SQL, Category.EXEC],
         description="Regex metacharacter escaping",
     )
     _KILL_EXACT["sqlalchemy.sql.text"] = _kill(
-        "sqlalchemy.sql.text", kills=[Category.SQL], full=False,
+        "sqlalchemy.sql.text",
+        kills=[Category.SQL],
+        full=False,
         description="Binds parameters; unsafe when concatenated with a percent sign",
     )
     _KILL_IMPORT["sql_text"] = (frozenset({"sqlalchemy"}), _KILL_EXACT["sqlalchemy.sql.text"])
     _KILL_SUFFIX["mogrify"] = _kill(
-        "cursor.mogrify", kills=[Category.SQL],
+        "cursor.mogrify",
+        kills=[Category.SQL],
         description="Client-side parameter substitution",
     )
 
     # ---- Redirect -----------------------------------------------------------------------------
     _KILL_IMPORT["urlparse"] = (
         frozenset({"urllib.parse", "urllib", "urlparse"}),
-        _kill("urllib.parse.urlparse", kills=[Category.REDIRECT], full=False,
-              description="URL parsing; must be followed by an allow-list check"),
+        _kill(
+            "urllib.parse.urlparse",
+            kills=[Category.REDIRECT],
+            full=False,
+            description="URL parsing; must be followed by an allow-list check",
+        ),
     )
 
     # ---- XXE -------------------------------------------------------------------------------
-    for name in ("defusedxml.fromstring", "defusedxml.parse", "defusedxml.iterparse",
-                 "defusedxml.ElementTree.fromstring", "defusedxml.ElementTree.parse",
-                 "defusedxml.lxml.fromstring", "defusedxml.lxml.parse",
-                 "defusedxml.xmlrpc.fromstring"):
+    for name in (
+        "defusedxml.fromstring",
+        "defusedxml.parse",
+        "defusedxml.iterparse",
+        "defusedxml.ElementTree.fromstring",
+        "defusedxml.ElementTree.parse",
+        "defusedxml.lxml.fromstring",
+        "defusedxml.lxml.parse",
+        "defusedxml.xmlrpc.fromstring",
+    ):
         _KILL_EXACT[name] = _kill(
-            "defusedxml", kills=[Category.XXE],
+            "defusedxml",
+            kills=[Category.XXE],
             description="Hardened XML parser",
         )
 
     # ---- Deserialisation -------------------------------------------------------------------
     _KILL_IMPORT["safe_load"] = (
         frozenset({"yaml"}),
-        _kill("yaml.safe_load", kills=[Category.DESER],
-              description="Safe YAML loader (no object construction)"),
+        _kill(
+            "yaml.safe_load",
+            kills=[Category.DESER],
+            description="Safe YAML loader (no object construction)",
+        ),
     )
     json_loads = _kill(
-        "json.loads", kills=[Category.DESER],
+        "json.loads",
+        kills=[Category.DESER],
         description="Data-only deserialiser",
     )
     _KILL_EXACT["json.loads"] = json_loads
@@ -944,23 +1132,28 @@ def _register_all_kills() -> None:
         "json.JSONDecoder", kills=[Category.DESER], description="Data-only decoder"
     )
     _KILL_EXACT["yaml.safe_load"] = _kill(
-        "yaml.safe_load", kills=[Category.DESER],
+        "yaml.safe_load",
+        kills=[Category.DESER],
         description="Safe YAML loader (no object construction)",
     )
     _KILL_EXACT["yaml.safe_load_all"] = _KILL_EXACT["yaml.safe_load"]
     _KILL_EXACT["ast.literal_eval"] = _kill(
-        "ast.literal_eval", kills=[Category.DESER],
+        "ast.literal_eval",
+        kills=[Category.DESER],
         description="Parses literals only; no code construction",
     )
     _KILL_IMPORT["safe_load"] = (frozenset({"yaml"}), _KILL_EXACT["yaml.safe_load"])
     _KILL_IMPORT["loads"] = (frozenset({"json"}), json_loads)
     _KILL_IMPORT["load"] = (frozenset({"json"}), json_loads)
-    _KILL_IMPORT["JSONDecoder"] = (frozenset({"json", "simplejson"}),
-                                   _KILL_EXACT["json.JSONDecoder"])
+    _KILL_IMPORT["JSONDecoder"] = (
+        frozenset({"json", "simplejson"}),
+        _KILL_EXACT["json.JSONDecoder"],
+    )
 
     # ---- Taint amplifiers ---------------------------------------------------------------------
     mark_safe = _kill(
-        "mark_safe", produces=[Category.XSS],
+        "mark_safe",
+        produces=[Category.XSS],
         description="Asserts a value is HTML-safe; creates an XSS sink",
     )
     _KILL_SUFFIX["mark_safe"] = mark_safe
@@ -1020,9 +1213,21 @@ def _register_all_sources() -> None:
     # Request-payload accessors, matched on the trailing dotted component.
     suffix(
         Origin.REQUEST,
-        "GET", "POST", "PUT", "PATCH", "DELETE", "query_params", "form",
-        "FILES", "cookies", "raw_data", "get_data", "get_json",
-        "get_param", "values", "META",
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "query_params",
+        "form",
+        "FILES",
+        "cookies",
+        "raw_data",
+        "get_data",
+        "get_json",
+        "get_param",
+        "values",
+        "META",
     )
     suffix(Origin.DB_READ, "fetchone", "fetchall", "fetchmany", "fetch_array", "fetch_row")
     suffix(Origin.GLOBAL, "current_user", "get_current_user")
@@ -1050,16 +1255,42 @@ REQUEST_OBJECT_NAMES: frozenset[str] = frozenset({"request", "req", "http_reques
 #: Attributes on a request object that carry the request payload.
 REQUEST_PAYLOAD_ATTRS: frozenset[str] = frozenset(
     {
-        "GET", "POST", "PUT", "PATCH", "DELETE", "body", "data", "args", "form",
-        "query_params", "FILES", "files", "headers", "cookies", "values", "json",
-        "raw_data", "META", "user", "path_params", "match_info",
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "body",
+        "data",
+        "args",
+        "form",
+        "query_params",
+        "FILES",
+        "files",
+        "headers",
+        "cookies",
+        "values",
+        "json",
+        "raw_data",
+        "META",
+        "user",
+        "path_params",
+        "match_info",
     }
 )
 
 #: Receiver prefixes used to disambiguate the ``read``/``text``/``json`` readers.
 _NET_RECEIVERS: tuple[str, ...] = (
-    "requests", "httpx", "response", "resp", "session", "urllib", "aiohttp",
-    "client", "http", "r",
+    "requests",
+    "httpx",
+    "response",
+    "resp",
+    "session",
+    "urllib",
+    "aiohttp",
+    "client",
+    "http",
+    "r",
 )
 _FILE_RECEIVERS: tuple[str, ...] = ("f", "fh", "fp", "file", "handle", "stream", "src", "inp", "g")
 
@@ -1126,12 +1357,27 @@ FRAMEWORK_MAP: tuple[tuple[str, str], ...] = (
 #: confirmed taint flow.
 SECURITY_DECORATORS: frozenset[str] = frozenset(
     {
-        "login_required", "permission_required", "staff_member_required",
-        "superuser_required", "require_http_methods", "require_POST",
-        "require_GET", "require_PUT", "require_DELETE", "api_view",
-        "permission_classes", "authentication_classes", "jwt_required",
-        "token_required", "auth_required", "requires_auth", "csrf_protect",
-        "IsAuthenticated", "AllowAny", "IsAdminUser", "method_decorator",
+        "login_required",
+        "permission_required",
+        "staff_member_required",
+        "superuser_required",
+        "require_http_methods",
+        "require_POST",
+        "require_GET",
+        "require_PUT",
+        "require_DELETE",
+        "api_view",
+        "permission_classes",
+        "authentication_classes",
+        "jwt_required",
+        "token_required",
+        "auth_required",
+        "requires_auth",
+        "csrf_protect",
+        "IsAuthenticated",
+        "AllowAny",
+        "IsAdminUser",
+        "method_decorator",
         "validates_schema",
     }
 )
@@ -1140,10 +1386,23 @@ SECURITY_DECORATORS: frozenset[str] = frozenset(
 RISK_AMPLIFYING_DECORATORS: frozenset[str] = frozenset({"csrf_exempt"})
 
 SQL_KEYWORDS: tuple[str, ...] = (
-    "SELECT ", "INSERT INTO", "INSERT IGNORE", "UPDATE ", "DELETE FROM",
-    "DROP TABLE", "DROP DATABASE", "CREATE TABLE", "ALTER TABLE",
-    "TRUNCATE TABLE", "EXEC ", "EXECUTE ", "UNION SELECT", "OR 1=1",
-    "MERGE INTO", "GRANT ", "REVOKE ",
+    "SELECT ",
+    "INSERT INTO",
+    "INSERT IGNORE",
+    "UPDATE ",
+    "DELETE FROM",
+    "DROP TABLE",
+    "DROP DATABASE",
+    "CREATE TABLE",
+    "ALTER TABLE",
+    "TRUNCATE TABLE",
+    "EXEC ",
+    "EXECUTE ",
+    "UNION SELECT",
+    "OR 1=1",
+    "MERGE INTO",
+    "GRANT ",
+    "REVOKE ",
 )
 
 #: Assignment-target names that indicate credential material. Used *only* for
@@ -1166,29 +1425,45 @@ CREDENTIAL_MIN_LENGTH = 8
 #: ``name_hint`` features and human-readable reports. They must never influence
 #: a taint verdict.
 TOKEN_PATTERNS: tuple[tuple[Pattern[str], str], ...] = (
-    (re.compile(r"(?i)(?:self\.)?\b(req|request)\b\."
-                r"(GET|POST|PUT|PATCH|DELETE|body|data|query_params|form|args|"
-                r"json|values|files|headers|cookies)"), "<REQUEST_INPUT>"),
+    (
+        re.compile(
+            r"(?i)(?:self\.)?\b(req|request)\b\."
+            r"(GET|POST|PUT|PATCH|DELETE|body|data|query_params|form|args|"
+            r"json|values|files|headers|cookies)"
+        ),
+        "<REQUEST_INPUT>",
+    ),
     (re.compile(r"(?i)\b(request|req)\b"), "<REQUEST_INPUT>"),
     (re.compile(r"(?i)\b(user|user_?id|uid|owner|author)\b"), "<USER_ID>"),
     (re.compile(r"(?i)\b(pk|obj(ect)?_?id|item_?id|record_?id|doc_?id)\b"), "<OBJ_ID>"),
-    (re.compile(r"(?i)\b(password|passwd|secret|token|api_key|auth_token"
-                r"|access_token|private_key|credential)\b"), "<SECRET>"),
-    (re.compile(r"(?i)(?<![\w.])(file_?path|filepath|upload_?path|filename"
-                r"|file_name|directory_path|dir_path|upload_path)\b"), "<FILE_PATH>"),
-    (re.compile(r"(?i)\b(url|redirect_url|next|callback_url|target"
-                r"|destination|href|location|return_url|next_url)\b"), "<URL_PARAM>"),
+    (
+        re.compile(
+            r"(?i)\b(password|passwd|secret|token|api_key|auth_token"
+            r"|access_token|private_key|credential)\b"
+        ),
+        "<SECRET>",
+    ),
+    (
+        re.compile(
+            r"(?i)(?<![\w.])(file_?path|filepath|upload_?path|filename"
+            r"|file_name|directory_path|dir_path|upload_path)\b"
+        ),
+        "<FILE_PATH>",
+    ),
+    (
+        re.compile(
+            r"(?i)\b(url|redirect_url|next|callback_url|target"
+            r"|destination|href|location|return_url|next_url)\b"
+        ),
+        "<URL_PARAM>",
+    ),
     (re.compile(r"(?i)\b(command|cmd|shell_cmd|exec_cmd|command_str)\b"), "<CMD>"),
     (re.compile(r"(?i)\b(query|sql|sql_query|raw_query|statement|sql_str)\b"), "<SQL>"),
 )
 
 #: Values produced by :func:`normalise_token`. Retained for compatibility.
-SOURCE_TOKEN_VALUES: frozenset[str] = frozenset(
-    replacement for _, replacement in TOKEN_PATTERNS
-)
-EXTRA_SOURCE_CALLS: frozenset[str] = frozenset(
-    {"os.environ", "os.getenv", "sys.argv", "input"}
-)
+SOURCE_TOKEN_VALUES: frozenset[str] = frozenset(replacement for _, replacement in TOKEN_PATTERNS)
+EXTRA_SOURCE_CALLS: frozenset[str] = frozenset({"os.environ", "os.getenv", "sys.argv", "input"})
 SOURCE_TOKEN_PATTERNS: tuple[tuple[str, str], ...] = tuple(
     (p.pattern, r) for p, r in TOKEN_PATTERNS
 )

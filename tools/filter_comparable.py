@@ -33,14 +33,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default="data/corpus-v1.1-compare.jsonl")
     args = parser.parse_args(argv)
 
-    rows = [json.loads(line) for line in Path(args.dataset).read_text(
-        encoding="utf-8").splitlines() if line.strip()]
+    rows = [
+        json.loads(line)
+        for line in Path(args.dataset).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     sides: dict[str, dict[str, dict]] = {}
     for row in rows:
         sides.setdefault(row["pair_id"], {})[row["kind"]] = row
     excluded = {
-        pid for pid, pair in sides.items()
-        if pair.get("vulnerable") and pair.get("patched")
+        pid
+        for pid, pair in sides.items()
+        if pair.get("vulnerable")
+        and pair.get("patched")
         and body(pair["vulnerable"]["source"]) == body(pair["patched"]["source"])
     }
     kept = [row for row in rows if row["pair_id"] not in excluded]

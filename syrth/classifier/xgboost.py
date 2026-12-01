@@ -197,9 +197,7 @@ class XGBoostClassifier:
     def _prime_importance_cache(self) -> None:
         """Cache global feature importances once, for explanation fallbacks."""
         try:
-            self._global_importances_ = np.asarray(
-                self.model.feature_importances_, dtype=float
-            )
+            self._global_importances_ = np.asarray(self.model.feature_importances_, dtype=float)
         except Exception:  # noqa: BLE001 - explanation is optional
             self._global_importances_ = None
 
@@ -253,7 +251,8 @@ class XGBoostClassifier:
         order = np.argsort(probabilities)[::-1]
         top_predictions = [
             {
-                "cwe": CWE_CLASSES[int(columns[i])] if int(columns[i]) < len(CWE_CLASSES)
+                "cwe": CWE_CLASSES[int(columns[i])]
+                if int(columns[i]) < len(CWE_CLASSES)
                 else "UNKNOWN",
                 "confidence": float(probabilities[i]),
                 "rank": rank,
@@ -262,7 +261,8 @@ class XGBoostClassifier:
         ]
         confidence = float(probabilities[top])
         return {
-            "predicted_cwe": CWE_CLASSES[best_index] if best_index < len(CWE_CLASSES)
+            "predicted_cwe": CWE_CLASSES[best_index]
+            if best_index < len(CWE_CLASSES)
             else "UNKNOWN",
             "confidence": confidence,
             # The model contributes a probability, not a verdict. A low score
@@ -303,9 +303,7 @@ class XGBoostClassifier:
         ranked = [
             {
                 "feature_index": int(i),
-                "feature_name": (
-                    FEATURE_NAMES[i] if i < len(FEATURE_NAMES) else f"f{i}"
-                ),
+                "feature_name": (FEATURE_NAMES[i] if i < len(FEATURE_NAMES) else f"f{i}"),
                 "importance": float(values[i]),
                 "abs_importance": float(abs(values[i])),
                 "scope": "local",
@@ -372,9 +370,7 @@ class XGBoostClassifier:
             "recall_weighted": float(
                 recall_score(labels, mapped, average="weighted", zero_division=0)
             ),
-            "f1_weighted": float(
-                f1_score(labels, mapped, average="weighted", zero_division=0)
-            ),
+            "f1_weighted": float(f1_score(labels, mapped, average="weighted", zero_division=0)),
             "f1_macro": float(f1_score(labels, mapped, average="macro", zero_division=0)),
         }
 
@@ -433,8 +429,7 @@ class XGBoostClassifier:
         n_features = bundle.get("n_features")
         if n_features is not None and int(n_features) != NUM_FEATURES:
             raise SchemaMismatch(
-                f"model {path} expects {n_features} features, this build "
-                f"produces {NUM_FEATURES}"
+                f"model {path} expects {n_features} features, this build produces {NUM_FEATURES}"
             )
 
         classes = bundle.get("cwe_classes")
@@ -447,9 +442,7 @@ class XGBoostClassifier:
         self.model = bundle["model"]
         self.feature_names = bundle.get("feature_names")
         classes_fitted = bundle.get("classes")
-        self._classes_ = (
-            np.asarray(classes_fitted, dtype=int) if classes_fitted else None
-        )
+        self._classes_ = np.asarray(classes_fitted, dtype=int) if classes_fitted else None
         self._n_features_in_ = int(getattr(self.model, "n_features_in_", NUM_FEATURES))
         self._prime_importance_cache()
 

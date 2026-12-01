@@ -70,8 +70,12 @@ def _finding_to_dict(finding: Finding) -> dict[str, Any]:
     }
 
 
-def audit(raw_records: Sequence[dict[str, Any]], *, threshold: float = DEFAULT_THRESHOLD,
-          dataset: str = "") -> dict[str, Any]:
+def audit(
+    raw_records: Sequence[dict[str, Any]],
+    *,
+    threshold: float = DEFAULT_THRESHOLD,
+    dataset: str = "",
+) -> dict[str, Any]:
     scanner = SyrthScanner(threshold=threshold)
     class_gap_items: list[dict[str, Any]] = []
     spurious_items: list[dict[str, Any]] = []
@@ -93,24 +97,29 @@ def audit(raw_records: Sequence[dict[str, Any]], *, threshold: float = DEFAULT_T
         meta = _meta(raw, index)
 
         for cwe in sorted(expected - reported):
-            class_gap_items.append({
-                **meta,
-                "class": cwe,
-                "reported_classes": sorted(reported),
-                "expected_classes": sorted(expected),
-            })
+            class_gap_items.append(
+                {
+                    **meta,
+                    "class": cwe,
+                    "reported_classes": sorted(reported),
+                    "expected_classes": sorted(expected),
+                }
+            )
 
         for cwe in sorted(reported - expected):
-            spurious_items.append({
-                **meta,
-                "class": cwe,
-                "reported_classes": sorted(reported),
-                "expected_classes": sorted(expected),
-                "findings_for_class": [
-                    _finding_to_dict(finding)
-                    for finding in report.findings if finding.cwe == cwe
-                ],
-            })
+            spurious_items.append(
+                {
+                    **meta,
+                    "class": cwe,
+                    "reported_classes": sorted(reported),
+                    "expected_classes": sorted(expected),
+                    "findings_for_class": [
+                        _finding_to_dict(finding)
+                        for finding in report.findings
+                        if finding.cwe == cwe
+                    ],
+                }
+            )
 
     return {
         "dataset": dataset,
@@ -147,9 +156,18 @@ def main(argv: list[str] | None = None) -> int:
     Path(args.json).write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(json.dumps({k: v for k, v in payload.items() if k not in {"class_gaps", "spurious_class_labels"}}, indent=2))
-    print(f"class_gaps: {payload['class_gaps']['missed']}/{payload['class_gaps']['expected_total']}")
-    print(f"spurious_class_labels: {payload['spurious_class_labels']['numerator']}/{payload['spurious_class_labels']['denominator']}")
+    print(
+        json.dumps(
+            {k: v for k, v in payload.items() if k not in {"class_gaps", "spurious_class_labels"}},
+            indent=2,
+        )
+    )
+    print(
+        f"class_gaps: {payload['class_gaps']['missed']}/{payload['class_gaps']['expected_total']}"
+    )
+    print(
+        f"spurious_class_labels: {payload['spurious_class_labels']['numerator']}/{payload['spurious_class_labels']['denominator']}"
+    )
     return 0
 
 

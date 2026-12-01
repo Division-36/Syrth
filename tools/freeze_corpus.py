@@ -39,9 +39,7 @@ def _sha256(path: pathlib.Path) -> str:
 
 def _git_head(root: pathlib.Path) -> str:
     try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=root, text=True
-        ).strip()
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
@@ -56,9 +54,7 @@ def _summarise(records: list[dict[str, Any]]) -> dict[str, Any]:
     if len(records) % 2:
         raise SystemExit(f"refusing to freeze an odd record count: {len(records)}")
     if len(pairs) * 2 != len(records):
-        raise SystemExit(
-            f"refusing to freeze: {len(records)} records but {len(pairs)} pairs"
-        )
+        raise SystemExit(f"refusing to freeze: {len(records)} records but {len(pairs)} pairs")
 
     return {
         "records": len(records),
@@ -151,9 +147,7 @@ def freeze(dataset: pathlib.Path, outdir: pathlib.Path, root: pathlib.Path) -> d
                 records=summary["records"],
                 pairs=summary["pairs"],
                 repositories=summary["repositories"],
-                classes=", ".join(
-                    f"{cwe} ({count})" for cwe, count in summary["classes"].items()
-                ),
+                classes=", ".join(f"{cwe} ({count})" for cwe, count in summary["classes"].items()),
                 corpus_sha=corpus_sha,
                 commit=commit,
             ),
@@ -164,16 +158,10 @@ def freeze(dataset: pathlib.Path, outdir: pathlib.Path, root: pathlib.Path) -> d
             # gzip embeds a timestamp by default, which would make two freezes of
             # the same bytes hash differently. mtime=0 and an empty stored name
             # are what make this archive reproducible.
-            with gzip.GzipFile(
-                filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9
-            ) as gz:
-                with tarfile.open(
-                    fileobj=gz, mode="w", format=tarfile.USTAR_FORMAT
-                ) as tar:
+            with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as gz:
+                with tarfile.open(fileobj=gz, mode="w", format=tarfile.USTAR_FORMAT) as tar:
                     for path in sorted(stage.iterdir()):
-                        info = tar.gettarinfo(
-                            str(path), arcname=f"syrth-corpus/{path.name}"
-                        )
+                        info = tar.gettarinfo(str(path), arcname=f"syrth-corpus/{path.name}")
                         info.mtime = 0
                         info.uid = info.gid = 0
                         info.uname = info.gname = ""

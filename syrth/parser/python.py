@@ -101,10 +101,19 @@ AMPLIFIER_CONFIDENCE = 0.60
 #: Tree-sitter node types that are literal at runtime. Interpolated strings are
 #: excluded deliberately: ``"<b>%s</b>" % value`` is not a constant even though
 #: the format text is.
-_CONSTANT_NODE_TYPES = frozenset({
-    "string", "integer", "float", "true", "false", "none",
-    "string_literal", "integer_literal", "float_literal",
-})
+_CONSTANT_NODE_TYPES = frozenset(
+    {
+        "string",
+        "integer",
+        "float",
+        "true",
+        "false",
+        "none",
+        "string_literal",
+        "integer_literal",
+        "float_literal",
+    }
+)
 #: Confidence penalty per additional propagation step, to reflect that longer
 #: chains are harder to trigger. Bounded below by MIN_TAINT_CONFIDENCE.
 STEP_DECAY = 0.01
@@ -136,8 +145,15 @@ _SCOPE_NODES = frozenset(
 #: Expression nodes whose evaluation yields no attacker-controlled data.
 _LITERAL_NODES = frozenset(
     {
-        "integer", "float", "true", "false", "none", "ellipsis",
-        "string", "concatenated_string", "raw_string",
+        "integer",
+        "float",
+        "true",
+        "false",
+        "none",
+        "ellipsis",
+        "string",
+        "concatenated_string",
+        "raw_string",
     }
 )
 
@@ -158,8 +174,8 @@ def parameter_is_source(name: str) -> bool:
 class _CallArg:
     """One resolved argument of a call, with its position."""
 
-    index: int | None        # positional index, None for keyword/splat
-    keyword: str | None      # keyword name, None for positional/splat
+    index: int | None  # positional index, None for keyword/splat
+    keyword: str | None  # keyword name, None for positional/splat
     value: TaintValue
     node: tree_sitter.Node
     is_splat: bool = False
@@ -185,7 +201,8 @@ class _GuardFunctionVisitor(ast.NodeVisitor):
 
 
 def _attach_containment_guards(
-    functions: list[FunctionTrace], source_code: str,
+    functions: list[FunctionTrace],
+    source_code: str,
     caller_truncated: bool = False,
 ) -> None:
     """Record each function's containment guards, keyed by line.
@@ -226,10 +243,7 @@ def _attach_containment_guards(
                 break
 
 
-
-def _guarded_returns(
-    module: ast.Module, start: int, end: int, guards
-) -> bool:
+def _guarded_returns(module: ast.Module, start: int, end: int, guards) -> bool:
     """Whether every value this function returns is dominated by a guard.
 
     This is what lets a guard reach a sink in a *different* function. Starlette's
@@ -246,8 +260,7 @@ def _guarded_returns(
     """
     body_guards = [g for g in guards if start <= g.line <= end]
     returns = [
-        n for n in ast.walk(module)
-        if isinstance(n, ast.Return) and start <= n.lineno <= end
+        n for n in ast.walk(module) if isinstance(n, ast.Return) and start <= n.lineno <= end
     ]
     if not returns or not body_guards:
         return False
@@ -273,9 +286,7 @@ def _guarded_returns(
     return True
 
 
-def _sink_argument_names(
-    module: ast.Module, start: int, end: int
-) -> dict[int, frozenset[str]]:
+def _sink_argument_names(module: ast.Module, start: int, end: int) -> dict[int, frozenset[str]]:
     """Identifiers read by the first argument of each call, keyed by line.
 
     Restricted to a function's line range. The scan layer uses this to check that
@@ -396,6 +407,7 @@ class PythonParser(BaseParser):
         imports: list[str] = []
         self._collect_imports(tree.root_node, raw, imports)
         return sorted(set(imports))
+
     def detect_frameworks(self, imports: list[str]) -> list[str]:
         """Map import names to framework tokens, deterministically."""
         found: list[str] = []
@@ -409,9 +421,7 @@ class PythonParser(BaseParser):
         return sorted(found)
 
     # ============================================================== imports
-    def _collect_imports(
-        self, node: tree_sitter.Node, raw: bytes, out: list[str]
-    ) -> None:
+    def _collect_imports(self, node: tree_sitter.Node, raw: bytes, out: list[str]) -> None:
         """Record ``import`` targets and build import bindings.
 
         Bindings are what let the sink resolver distinguish ``from pickle import
@@ -481,9 +491,7 @@ class PythonParser(BaseParser):
             pending.extend(current.children)
 
     # ============================================================= functions
-    def _find_functions(
-        self, node: tree_sitter.Node, raw: bytes, out: list[FunctionTrace]
-    ) -> None:
+    def _find_functions(self, node: tree_sitter.Node, raw: bytes, out: list[FunctionTrace]) -> None:
         """Collect every function definition, including nested ones.
 
         The traversal is iterative. Recursing over ``node.children`` overflowed
@@ -556,8 +564,7 @@ class PythonParser(BaseParser):
                 self._values[arg_name] = TaintValue(
                     origins=frozenset({Origin.GLOBAL}),
                     path=(
-                        TraceStep(self._node_line(node), 0, STEP_KIND_SOURCE, EDGE_PARAM,
-                                  arg_name),
+                        TraceStep(self._node_line(node), 0, STEP_KIND_SOURCE, EDGE_PARAM, arg_name),
                     ),
                 )
                 continue
@@ -565,10 +572,7 @@ class PythonParser(BaseParser):
                 continue
             self._values[arg_name] = TaintValue(
                 origins=frozenset({param_origin(index)}),
-                path=(
-                    TraceStep(self._node_line(node), 0, STEP_KIND_SOURCE, EDGE_PARAM,
-                              arg_name),
-                ),
+                path=(TraceStep(self._node_line(node), 0, STEP_KIND_SOURCE, EDGE_PARAM, arg_name),),
             )
 
         end_line = self._node_line(node)
@@ -583,6 +587,7 @@ class PythonParser(BaseParser):
         self._values = previous_values
         self._current = previous_current
         return trace
+
     def _resolve_parameters(
         self, node: tree_sitter.Node, raw: bytes
     ) -> tuple[list[str], list[tuple[int, str]]]:
@@ -621,8 +626,12 @@ class PythonParser(BaseParser):
 
     def _first_identifier(self, node: tree_sitter.Node, raw: bytes) -> str:
         """First identifier text inside a node, or an empty string."""
-        if node.type in ("identifier", "typed_parameter", "default_parameter",
-                         "typed_default_parameter"):
+        if node.type in (
+            "identifier",
+            "typed_parameter",
+            "default_parameter",
+            "typed_default_parameter",
+        ):
             return self._get_node_text(node, raw).split(":")[0].split("=")[0].strip()
         for child in node.children:
             if child.type == "identifier":
@@ -639,9 +648,13 @@ class PythonParser(BaseParser):
     def _walk_top_level(self, node: tree_sitter.Node, raw: bytes) -> None:
         """Recurse into module scope, stopping at any function or class body."""
         for child in node.children:
-            if child.type in ("function_definition", "async_function_definition",
-                              "decorated_definition", "class_definition",
-                              "lambda"):
+            if child.type in (
+                "function_definition",
+                "async_function_definition",
+                "decorated_definition",
+                "class_definition",
+                "lambda",
+            ):
                 # Class bodies execute at import time; their contents are
                 # analysed as module scope because decorators and default
                 # arguments are evaluated eagerly.
@@ -665,8 +678,10 @@ class PythonParser(BaseParser):
                         for sub in stmt.children:
                             if sub.type == "parameters":
                                 for param in sub.children:
-                                    if param.type in ("default_parameter",
-                                                      "typed_default_parameter"):
+                                    if param.type in (
+                                        "default_parameter",
+                                        "typed_default_parameter",
+                                    ):
                                         self._expression(param.children[-1], raw)
                         continue
                     self._statement(stmt, raw)
@@ -728,11 +743,21 @@ class PythonParser(BaseParser):
                         self._get_node_text(child, raw),
                         TaintValue(origins=frozenset({Origin.GLOBAL})),
                     )
-        elif kind in ("delete_statement", "pass_statement", "break_statement",
-                      "continue_statement", "assert_statement", "comment"):
+        elif kind in (
+            "delete_statement",
+            "pass_statement",
+            "break_statement",
+            "continue_statement",
+            "assert_statement",
+            "comment",
+        ):
             return
-        elif kind in ("function_definition", "async_function_definition",
-                      "decorated_definition", "lambda"):
+        elif kind in (
+            "function_definition",
+            "async_function_definition",
+            "decorated_definition",
+            "lambda",
+        ):
             # Function bodies execute later; their definitions are recorded by
             # _find_functions. Defaults and decorators execute now.
             self._function_header_effects(node, raw)
@@ -846,8 +871,7 @@ class PythonParser(BaseParser):
             base = self._resolve_name(target, raw)
             if base:
                 step = self._step(target, edge or EDGE_INDEX)
-                self._values[base] = self._merge(self._values.get(base, TaintValue()),
-                                                 value, step)
+                self._values[base] = self._merge(self._values.get(base, TaintValue()), value, step)
         elif kind in ("pattern_list", "tuple", "list", "parenthesized_expression"):
             names = [c for c in target.children if c.type != ","]
             for child in names:
@@ -883,7 +907,8 @@ class PythonParser(BaseParser):
         if self._current is not None:
             self._current.returns.append(name or "expr")
             self._values["__return__"] = self._merge(
-                self._values.get("__return__", TaintValue()), value,
+                self._values.get("__return__", TaintValue()),
+                value,
                 self._step(node, EDGE_RETURN),
             )
 
@@ -1029,7 +1054,8 @@ class PythonParser(BaseParser):
         if holder.type in ("as_pattern", "as_pattern_target"):
             context = holder.children[0] if holder.children else None
             targets = [
-                p for p in holder.children
+                p
+                for p in holder.children
                 if p.type in ("as_pattern_target", "identifier", "attribute")
             ]
         else:
@@ -1107,8 +1133,7 @@ class PythonParser(BaseParser):
                 merged = self._merge(merged, self._expression(child, raw), step)
             return merged
 
-        if kind in ("conditional_expression", "parenthesized_expression",
-                    "as_expression"):
+        if kind in ("conditional_expression", "parenthesized_expression", "as_expression"):
             merged = TaintValue()
             step = self._step(node, EDGE_BRANCH)
             for child in node.children:
@@ -1118,8 +1143,9 @@ class PythonParser(BaseParser):
         if kind in ("not_operator", "unary_operator", "await", "yield"):
             merged = TaintValue()
             for child in node.children:
-                merged = self._merge(merged, self._expression(child, raw),
-                                     self._step(node, EDGE_CALL))
+                merged = self._merge(
+                    merged, self._expression(child, raw), self._step(node, EDGE_CALL)
+                )
             return merged
 
         if kind in ("list", "set", "tuple"):
@@ -1142,8 +1168,12 @@ class PythonParser(BaseParser):
                     merged = self._merge(merged, self._expression(child, raw), step)
             return merged
 
-        if kind in ("list_comprehension", "set_comprehension", "generator_expression",
-                    "dictionary_comprehension"):
+        if kind in (
+            "list_comprehension",
+            "set_comprehension",
+            "generator_expression",
+            "dictionary_comprehension",
+        ):
             return self._comprehension(node, raw)
 
         if kind == "lambda":
@@ -1177,12 +1207,15 @@ class PythonParser(BaseParser):
             if child.type == "lambda_parameters":
                 for param in child.children:
                     if param.type in ("default_parameter", "typed_default_parameter"):
-                        merged = self._merge(merged, self._expression(param.children[-1],
-                                                                      raw),
-                                             self._step(node, EDGE_CALL))
+                        merged = self._merge(
+                            merged,
+                            self._expression(param.children[-1], raw),
+                            self._step(node, EDGE_CALL),
+                        )
             else:
-                merged = self._merge(merged, self._expression(child, raw),
-                                     self._step(node, EDGE_CALL))
+                merged = self._merge(
+                    merged, self._expression(child, raw), self._step(node, EDGE_CALL)
+                )
         return merged
 
     def _comprehension(self, node: tree_sitter.Node, raw: bytes) -> TaintValue:
@@ -1251,13 +1284,17 @@ class PythonParser(BaseParser):
                         continue
                     inner = self._expression(part, raw)
                     if inner.origins:
-                        merged = self._merge(
-                            merged, inner, self._step(node, EDGE_FSTRING)
-                        )
+                        merged = self._merge(merged, inner, self._step(node, EDGE_FSTRING))
                 continue
-            if child.type in ("escape_sequence", "string_start", "string_content",
-                              "string_end", "string_name", "format_specifier",
-                              "comment"):
+            if child.type in (
+                "escape_sequence",
+                "string_start",
+                "string_content",
+                "string_end",
+                "string_name",
+                "format_specifier",
+                "comment",
+            ):
                 continue
             inner = self._expression(child, raw)
             if inner.origins:
@@ -1287,9 +1324,7 @@ class PythonParser(BaseParser):
         self._depth += 1
         try:
             children = [c for c in node.children if c.type not in ("comment",)]
-            operator = (
-                self._get_node_text(children[1], raw).strip() if len(children) >= 3 else ""
-            )
+            operator = self._get_node_text(children[1], raw).strip() if len(children) >= 3 else ""
             edge = EDGE_PERCENT if operator == "%" else EDGE_CONCAT
             merged = TaintValue()
             step = self._step(node, edge)
@@ -1523,8 +1558,9 @@ class PythonParser(BaseParser):
         selected: _CallArg | None = None
         if spec.kills or spec.produces:
             for arg in arguments:
-                if arg.index == target or (arg.index is None and arg.keyword is None
-                                           and target == 0 and not arg.is_splat):
+                if arg.index == target or (
+                    arg.index is None and arg.keyword is None and target == 0 and not arg.is_splat
+                ):
                     selected = arg
                     break
         if selected is None and arguments:
@@ -1554,16 +1590,16 @@ class PythonParser(BaseParser):
                 origins=value.origins,
                 neutralised=value.neutralised | spec.kills,
                 partial=value.partial,
-                path=value.path + (self._step(node, STEP_KIND_SANITIZE,
-                                             f"kill:{spec.name}", call_name),),
+                path=value.path
+                + (self._step(node, STEP_KIND_SANITIZE, f"kill:{spec.name}", call_name),),
                 kills=value.kills + (spec.name,),
             )
         return TaintValue(
             origins=value.origins,
             neutralised=value.neutralised,
             partial=value.partial | spec.kills,
-            path=value.path + (self._step(node, STEP_KIND_SANITIZE,
-                                         f"partial:{spec.name}", call_name),),
+            path=value.path
+            + (self._step(node, STEP_KIND_SANITIZE, f"partial:{spec.name}", call_name),),
             kills=value.kills + (spec.name,),
         )
 
@@ -1624,8 +1660,9 @@ class PythonParser(BaseParser):
             if spec.category in value.neutralised:
                 # Fully sanitised for this category: not a finding.
                 continue
-            self._emit_taint_trace(spec, call_name, arg, value, node, raw,
-                                   partial=spec.category in value.partial)
+            self._emit_taint_trace(
+                spec, call_name, arg, value, node, raw, partial=spec.category in value.partial
+            )
 
     def _structural_kill(
         self,
@@ -1672,18 +1709,25 @@ class PythonParser(BaseParser):
     ) -> None:
         """Build and record a confirmed source-to-sink trace."""
         steps = value.path + (
-            self._step(node, EDGE_ARG if arg.keyword is None else f"kw:{arg.keyword}",
-                       self._get_node_text(arg.node, raw)),
-            TraceStep(self._node_line(node), self._node_column(node), STEP_KIND_SINK,
-                      call_name, self._get_node_text(arg.node, raw)),
+            self._step(
+                node,
+                EDGE_ARG if arg.keyword is None else f"kw:{arg.keyword}",
+                self._get_node_text(arg.node, raw),
+            ),
+            TraceStep(
+                self._node_line(node),
+                self._node_column(node),
+                STEP_KIND_SINK,
+                call_name,
+                self._get_node_text(arg.node, raw),
+            ),
         )
         confidence = BASE_TAINT_CONFIDENCE
         notes: list[str] = []
         if partial:
             confidence *= PARTIAL_MITIGATION_FACTOR
             notes.append(
-                "a partial mitigation was observed on this path; the flow may still "
-                "be exploitable"
+                "a partial mitigation was observed on this path; the flow may still be exploitable"
             )
         confidence -= STEP_DECAY * max(0, len(steps) - 3)
         confidence = max(MIN_TAINT_CONFIDENCE, confidence)
@@ -1701,7 +1745,8 @@ class PythonParser(BaseParser):
                 "not a patch candidate"
             )
         sink_arg = (
-            f"kw:{arg.keyword}" if arg.keyword is not None
+            f"kw:{arg.keyword}"
+            if arg.keyword is not None
             else ("splat" if arg.index is None else f"pos:{arg.index}")
         )
         reported_origins = display_origins(value.origins)
@@ -1714,18 +1759,14 @@ class PythonParser(BaseParser):
             # already contains REQUEST alongside PARAM, refining PARAM to
             # REQUEST would otherwise yield the same origin twice.
             reported_origins = tuple(
-                dict.fromkeys(
-                    refined if o == Origin.PARAM else o for o in reported_origins
-                )
+                dict.fromkeys(refined if o == Origin.PARAM else o for o in reported_origins)
             )
         if reported_origins == (Origin.GLOBAL,):
             # A flow that originates only in process-global state is a
             # propagation, not an external input; report it, but rank it below
             # a flow that starts at a request or a parameter.
             confidence = min(confidence, 0.65)
-            notes.append(
-                "flow originates in process-global state rather than an external input"
-            )
+            notes.append("flow originates in process-global state rather than an external input")
         trace = Trace(
             function=self._current.name if self._current else "<module>",
             lineno=self._current.lineno if self._current else 0,
@@ -1774,8 +1815,13 @@ class PythonParser(BaseParser):
             return
         steps = (
             self._step(node, STEP_KIND_SOURCE, "assert-safe", call_name),
-            TraceStep(self._node_line(node), self._node_column(node), STEP_KIND_SINK,
-                      call_name, self._get_node_text(arg.node, raw)),
+            TraceStep(
+                self._node_line(node),
+                self._node_column(node),
+                STEP_KIND_SINK,
+                call_name,
+                self._get_node_text(arg.node, raw),
+            ),
         )
         origins = display_origins(arg.value.origins)
         confidence = AMPLIFIER_CONFIDENCE + (0.15 if origins else 0.0)
@@ -1833,8 +1879,7 @@ class PythonParser(BaseParser):
                 origins=frozenset({origin}) | merged.origins,
                 neutralised=merged.neutralised,
                 partial=merged.partial,
-                path=merged.path
-                + (self._step(node, STEP_KIND_SOURCE, EDGE_CALL, call_name),),
+                path=merged.path + (self._step(node, STEP_KIND_SOURCE, EDGE_CALL, call_name),),
                 kills=merged.kills,
             )
         return merged
@@ -1851,9 +1896,7 @@ class PythonParser(BaseParser):
             if trace.location_key not in existing:
                 self._file.module_traces.append(trace)
 
-    def _merge(
-        self, left: TaintValue, right: TaintValue, step: TraceStep
-    ) -> TaintValue:
+    def _merge(self, left: TaintValue, right: TaintValue, step: TraceStep) -> TaintValue:
         """Merge two taint values.
 
         Delegates to :meth:`syrth.taint.engine.TaintEngine.merge` so the front
@@ -1863,6 +1906,7 @@ class PythonParser(BaseParser):
         documented the behaviour.
         """
         return self._taint_engine.merge([left, right], step=step)
+
     def _step(
         self, node: tree_sitter.Node, edge: str, detail: str = "", kind: str = STEP_KIND_PROPAGATE
     ) -> TraceStep:
@@ -1871,7 +1915,10 @@ class PythonParser(BaseParser):
         if not text:
             return TraceStep(self._node_line(node), self._node_column(node), kind, edge)
         return TraceStep(
-            self._node_line(node), self._node_column(node), kind, edge,
+            self._node_line(node),
+            self._node_column(node),
+            kind,
+            edge,
             _normalise_detail(text),
         )
 
@@ -1986,7 +2033,7 @@ def refine_origin(origin: str, function: FunctionTrace) -> str:
 def parse_param_origin(origin: str) -> int | None:
     """Parameter index encoded in ``origin``, or ``None`` when not a parameter."""
     if origin.startswith(PARAM_ORIGIN_PREFIX):
-        tail = origin[len(PARAM_ORIGIN_PREFIX):]
+        tail = origin[len(PARAM_ORIGIN_PREFIX) :]
         if tail.isdigit():
             return int(tail)
     return None
@@ -2020,7 +2067,7 @@ def children_condition_names(node: tree_sitter.Node, raw: bytes) -> list[str]:
     while stack:
         current = stack.pop()
         if current.type == "identifier":
-            names.append(raw[current.start_byte:current.end_byte].decode("utf-8", "replace"))
+            names.append(raw[current.start_byte : current.end_byte].decode("utf-8", "replace"))
         stack.extend(current.children)
     return names
 

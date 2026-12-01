@@ -37,17 +37,18 @@ def _record(*, kind: str, label: str, cwe: str, source: str) -> dict:
 
 
 def _write(path: Path, rows: list[dict]) -> None:
-    path.write_text(
-        "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
-    )
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
 
 
 def test_unparseable_source_yields_a_report(tmp_path: Path) -> None:
     path = tmp_path / "broken.jsonl"
-    _write(path, [
-        _record(kind="vulnerable", label="CWE-22", cwe="CWE-22", source="def f(:"),
-        _record(kind="patched", label="", cwe="", source="def f(): pass"),
-    ])
+    _write(
+        path,
+        [
+            _record(kind="vulnerable", label="CWE-22", cwe="CWE-22", source="def f(:"),
+            _record(kind="patched", label="", cwe="", source="def f(): pass"),
+        ],
+    )
     summary = validate(path)
     assert summary["failure_counts"]["unparseable_source"] == 1
     assert summary["checks"]["sources_parse"] == "fail"
@@ -55,10 +56,13 @@ def test_unparseable_source_yields_a_report(tmp_path: Path) -> None:
 
 def test_swapped_labels_make_the_merge_fail(tmp_path: Path) -> None:
     path = tmp_path / "swapped.jsonl"
-    _write(path, [
-        _record(kind="vulnerable", label="CWE-22", cwe="CWE-22", source="def f(): pass"),
-        _record(kind="patched", label="CWE-22", cwe="CWE-22", source="def f(): pass\n"),
-    ])
+    _write(
+        path,
+        [
+            _record(kind="vulnerable", label="CWE-22", cwe="CWE-22", source="def f(): pass"),
+            _record(kind="patched", label="CWE-22", cwe="CWE-22", source="def f(): pass\n"),
+        ],
+    )
     out = tmp_path / "out.jsonl"
     code = merge([str(path), "--out", str(out)])
     assert code == 1

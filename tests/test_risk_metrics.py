@@ -43,9 +43,7 @@ class TestExpectedClassExtraction:
         assert expected_classes("def broken(\n") == set()
 
     def test_two_classes_in_one_function(self):
-        found = expected_classes(
-            "import os\ndef f(c):\n    os.system('ls')\n    c.execute(q)\n"
-        )
+        found = expected_classes("import os\ndef f(c):\n    os.system('ls')\n    c.execute(q)\n")
         assert {"CWE-94", "CWE-89"} <= found, found
 
 

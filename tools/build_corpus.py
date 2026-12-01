@@ -70,7 +70,7 @@ NVD_API = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 OSV_API = "https://api.osv.dev/v1/query"
 CVE_LIST = "https://cveawg.mitre.org/api"
 
-DISK_FLOOR_DEFAULT = 1024 ** 3
+DISK_FLOOR_DEFAULT = 1024**3
 
 USER_AGENT = "syrth-corpus/1.0 (+https://github.com/Division-36/Syrth)"
 
@@ -115,7 +115,11 @@ DEFAULT_REPOS = [
     ("paramiko", "https://github.com/paramiko/paramiko.git", "paramiko"),
     ("pyyaml", "https://github.com/yaml/pyyaml.git", "PyYAML"),
     # Web frameworks and templating
-    ("django-rest-framework", "https://github.com/encode/django-rest-framework.git", "djangorestframework"),
+    (
+        "django-rest-framework",
+        "https://github.com/encode/django-rest-framework.git",
+        "djangorestframework",
+    ),
     ("flask-restful", "https://github.com/flask-restful/flask-restful.git", "Flask-RESTful"),
     ("quart", "https://github.com/pallets/quart.git", "Quart"),
     ("bottle", "https://github.com/bottlepy/bottle.git", "bottle"),
@@ -135,7 +139,11 @@ DEFAULT_REPOS = [
     ("twisted", "https://github.com/twisted/twisted.git", "Twisted"),
     ("zope-interface", "https://github.com/zopefoundation/zope-interface.git", "zope.interface"),
     ("uritemplate", "https://github.com/python-hyper/uritemplate.git", "uritemplate"),
-    ("websocket-client", "https://github.com/websocket-client/websocket-client.git", "websocket-client"),
+    (
+        "websocket-client",
+        "https://github.com/websocket-client/websocket-client.git",
+        "websocket-client",
+    ),
     ("dnspython", "https://github.com/rthalley/dnspython.git", "dnspython"),
     ("cryptography", "https://github.com/pyca/cryptography.git", "cryptography"),
     ("pynacl", "https://github.com/pyca/pynacl.git", "PyNaCl"),
@@ -183,7 +191,11 @@ DEFAULT_REPOS = [
     ("redis", "https://github.com/redis/redis-py.git", "redis"),
     ("boto3", "https://github.com/boto/boto3.git", "boto3"),
     ("botocore", "https://github.com/boto/botocore.git", "botocore"),
-    ("google-cloud-storage", "https://github.com/googleapis/python-storage.git", "google-cloud-storage"),
+    (
+        "google-cloud-storage",
+        "https://github.com/googleapis/python-storage.git",
+        "google-cloud-storage",
+    ),
     ("oauthlib", "https://github.com/oauthlib/oauthlib.git", "oauthlib"),
     ("requests-oauthlib", "https://github.com/requests/requests-oauthlib.git", "requests-oauthlib"),
     ("authlib", "https://github.com/lepture/authlib.git", "authlib"),
@@ -216,12 +228,20 @@ DEFAULT_REPOS = [
     ("pyinstaller", "https://github.com/pyinstaller/pyinstaller.git", "pyinstaller"),
     ("zmq", "https://github.com/zeromq/pyzmq.git", "pyzmq"),
     ("kafka", "https://github.com/dpkp/kafka-python.git", "kafka-python"),
-    ("confluent-kafka", "https://github.com/confluentinc/confluent-kafka-python.git", "confluent-kafka"),
+    (
+        "confluent-kafka",
+        "https://github.com/confluentinc/confluent-kafka-python.git",
+        "confluent-kafka",
+    ),
     ("pika", "https://github.com/pika/pika.git", "pika"),
     ("elasticsearch", "https://github.com/elastic/elasticsearch-py.git", "elasticsearch"),
     ("prometheus", "https://github.com/prometheus/client_python.git", "prometheus-client"),
     ("sentry-sdk", "https://github.com/getsentry/sentry-python.git", "sentry-sdk"),
-    ("opentelemetry", "https://github.com/open-telemetry/opentelemetry-python.git", "opentelemetry-api"),
+    (
+        "opentelemetry",
+        "https://github.com/open-telemetry/opentelemetry-python.git",
+        "opentelemetry-api",
+    ),
     ("structlog", "https://github.com/hynek/structlog.git", "structlog"),
     ("loguru", "https://github.com/Delgan/loguru.git", "loguru"),
     ("tenacity", "https://github.com/jd/tenacity.git", "tenacity"),
@@ -230,7 +250,11 @@ DEFAULT_REPOS = [
     ("rich", "https://github.com/Textualize/rich.git", "rich"),
     ("colorama", "https://github.com/tartley/colorama.git", "colorama"),
     ("tqdm", "https://github.com/tqdm/tqdm.git", "tqdm"),
-    ("prompt-toolkit", "https://github.com/prompt-toolkit/python-prompt-toolkit.git", "prompt_toolkit"),
+    (
+        "prompt-toolkit",
+        "https://github.com/prompt-toolkit/python-prompt-toolkit.git",
+        "prompt_toolkit",
+    ),
     ("ipython", "https://github.com/ipython/ipython.git", "ipython"),
     ("jupyter-client", "https://github.com/jupyter/jupyter_client.git", "jupyter_client"),
     ("notebook", "https://github.com/jupyter/notebook.git", "notebook"),
@@ -249,15 +273,27 @@ DEFAULT_REPOS = [
     ("llama-index", "https://github.com/run-llama/llama_index.git", "llama-index"),
     ("chromadb", "https://github.com/chroma-core/chroma.git", "chromadb"),
     ("qdrant-client", "https://github.com/qdrant/qdrant-client.git", "qdrant-client"),
-    ("pinecone-client", "https://github.com/pinecone-io/pinecone-python-client.git", "pinecone-client"),
-    ("weaviate-client", "https://github.com/weaviate/weaviate-python-client.git", "weaviate-client"),
+    (
+        "pinecone-client",
+        "https://github.com/pinecone-io/pinecone-python-client.git",
+        "pinecone-client",
+    ),
+    (
+        "weaviate-client",
+        "https://github.com/weaviate/weaviate-python-client.git",
+        "weaviate-client",
+    ),
     ("supabase", "https://github.com/supabase/supabase-py.git", "supabase"),
     ("firebase-admin", "https://github.com/firebase/firebase-admin-python.git", "firebase-admin"),
     ("twilio", "https://github.com/twilio/twilio-python.git", "twilio"),
     ("sendgrid", "https://github.com/sendgrid/sendgrid-python.git", "sendgrid"),
     ("stripe", "https://github.com/stripe/stripe-python.git", "stripe"),
     ("slack-sdk", "https://github.com/slackapi/python-slack-sdk.git", "slack-sdk"),
-    ("atlassian-python-api", "https://github.com/atlassian-api/atlassian-python-api.git", "atlassian-python-api"),
+    (
+        "atlassian-python-api",
+        "https://github.com/atlassian-api/atlassian-python-api.git",
+        "atlassian-python-api",
+    ),
     ("jira", "https://github.com/pycontribs/jira.git", "jira"),
     ("apache-airflow", "https://github.com/apache/airflow.git", "apache-airflow"),
     ("luigi", "https://github.com/spotify/luigi.git", "luigi"),
@@ -434,7 +470,8 @@ class Fetcher:
                 return None
             try:
                 request = urllib.request.Request(
-                    url, data=body,
+                    url,
+                    data=body,
                     headers={**self._headers(), "Content-Type": "application/json"},
                 )
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
@@ -660,8 +697,7 @@ def _advisory_from_ghsa_item(item: dict, ecosystem: str) -> Advisory | None:
     if not ghsa_id:
         return None
     cwes = tuple(
-        c.get("cwe_id") for c in (item.get("cwes") or [])
-        if isinstance(c, dict) and c.get("cwe_id")
+        c.get("cwe_id") for c in (item.get("cwes") or []) if isinstance(c, dict) and c.get("cwe_id")
     )
     references = [
         r if isinstance(r, str) else (r or {}).get("url", "")
@@ -669,8 +705,7 @@ def _advisory_from_ghsa_item(item: dict, ecosystem: str) -> Advisory | None:
     ]
     commits = tuple(
         dict.fromkeys(
-            _commit_from_url(u) for u in references
-            if "/commit/" in u and _commit_from_url(u)
+            _commit_from_url(u) for u in references if "/commit/" in u and _commit_from_url(u)
         )
     )
     package, repo_hint = _package_and_repo(item, references)
@@ -714,17 +749,13 @@ def ghsa_advisories(fetcher: Fetcher, pages: int, ecosystem: str | None) -> list
             if not ghsa_id or ghsa_id in seen:
                 continue
             seen.add(ghsa_id)
-            cwes = tuple(
-                c.get("cwe_id") for c in (item.get("cwes") or [])
-                if c.get("cwe_id")
-            )
+            cwes = tuple(c.get("cwe_id") for c in (item.get("cwes") or []) if c.get("cwe_id"))
             references = [
                 r if isinstance(r, str) else r.get("url", "")
                 for r in (item.get("references") or [])
             ]
             commits = tuple(
-                _commit_from_url(u) for u in references
-                if "/commit/" in u and _commit_from_url(u)
+                _commit_from_url(u) for u in references if "/commit/" in u and _commit_from_url(u)
             )
             package, repo_hint = _package_and_repo(item, references)
             # Filter on the ecosystem GitHub reports, not on the package name.
@@ -778,9 +809,7 @@ def package_matches(package: str, ecosystem: str | None) -> bool:
     return wanted == "pip"
 
 
-def osv_advisories(
-    fetcher: Fetcher, packages: list[str], workers: int = 8
-) -> list[Advisory]:
+def osv_advisories(fetcher: Fetcher, packages: list[str], workers: int = 8) -> list[Advisory]:
     """OSV per package, fetched concurrently.
 
     OSV is the complement to GHSA: its entries carry fix commits that GHSA omits,
@@ -788,9 +817,7 @@ def osv_advisories(
     """
 
     def collect(package: str) -> list[Advisory]:
-        payload = fetcher.post(
-            OSV_API, {"package": {"name": package, "ecosystem": "PyPI"}}
-        )
+        payload = fetcher.post(OSV_API, {"package": {"name": package, "ecosystem": "PyPI"}})
         if not isinstance(payload, dict):
             return []
         local: list[Advisory] = []
@@ -799,16 +826,14 @@ def osv_advisories(
             if not advisory_id:
                 continue
             database_specific = item.get("database_specific") or {}
-            cwes = tuple(
-                str(c) for c in (database_specific.get("cwe_ids") or [])
-            )
+            cwes = tuple(str(c) for c in (database_specific.get("cwe_ids") or []))
             references = [
-                r.get("url", "") for r in (item.get("references") or [])
-                if isinstance(r, dict)
+                r.get("url", "") for r in (item.get("references") or []) if isinstance(r, dict)
             ]
             commits = tuple(
                 dict.fromkeys(
-                    _commit_from_url(u) for u in references
+                    _commit_from_url(u)
+                    for u in references
                     if "/commit/" in u and _commit_from_url(u)
                 )
             )
@@ -898,21 +923,18 @@ def load_osv_dump(path: Path) -> tuple[list[Advisory], dict]:
 
             cwes: set[str] = set()
             for bucket in [item.get("database_specific") or {}] + [
-                affected.get("database_specific") or {}
-                for affected in item.get("affected") or []
+                affected.get("database_specific") or {} for affected in item.get("affected") or []
             ]:
                 cwes.update(str(c) for c in (bucket.get("cwe_ids") or []))
             if not (cwes & IN_SCOPE):
                 continue
 
             references = [
-                r.get("url", "") for r in (item.get("references") or [])
-                if isinstance(r, dict)
+                r.get("url", "") for r in (item.get("references") or []) if isinstance(r, dict)
             ]
-            commits = tuple(dict.fromkeys(
-                _commit_from_url(url) for url in references
-                if _commit_from_url(url)
-            ))
+            commits = tuple(
+                dict.fromkeys(_commit_from_url(url) for url in references if _commit_from_url(url))
+            )
             if not commits:
                 continue
 
@@ -938,15 +960,17 @@ def load_osv_dump(path: Path) -> tuple[list[Advisory], dict]:
                     if package:
                         break
 
-            advisories.append(Advisory(
-                advisory_id=item.get("id") or name.removesuffix(".json"),
-                source="osv-dump",
-                cwes=tuple(sorted(cwes)),
-                summary=(item.get("summary") or "")[:300],
-                repo_hint=f"https://github.com/{repo}",
-                fix_commits=commits,
-                package=package,
-            ))
+            advisories.append(
+                Advisory(
+                    advisory_id=item.get("id") or name.removesuffix(".json"),
+                    source="osv-dump",
+                    cwes=tuple(sorted(cwes)),
+                    summary=(item.get("summary") or "")[:300],
+                    repo_hint=f"https://github.com/{repo}",
+                    fix_commits=commits,
+                    package=package,
+                )
+            )
 
     by_id: dict[str, Advisory] = {}
     for advisory in advisories:
@@ -1024,7 +1048,7 @@ class RepoCache:
     BATCH = 64
 
     #: Free bytes a full clone must leave behind.
-    DISK_FLOOR = 2 * 1024 ** 3
+    DISK_FLOOR = 2 * 1024**3
 
     def __init__(self, root: Path):
         self.root = root
@@ -1056,8 +1080,7 @@ class RepoCache:
         if not allow_full:
             args += ["--filter=blob:none", "--no-checkout"]
         args += [url, str(destination)]
-        result = subprocess.run(args, capture_output=True, text=True,
-                                timeout=timeout)
+        result = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
         if result.returncode != 0 and allow_full:
             # Retry as a partial clone before giving up: a full clone can fail
             # purely on space or on one unreachable object.
@@ -1095,7 +1118,10 @@ class RepoCache:
         try:
             result = subprocess.run(
                 ["git", "-C", str(repo), "cat-file", "--batch"],
-                input=payload, capture_output=True, timeout=900, env=env,
+                input=payload,
+                capture_output=True,
+                timeout=900,
+                env=env,
             )
         except subprocess.TimeoutExpired:
             return {}
@@ -1112,7 +1138,7 @@ class RepoCache:
                 # "<spec> missing" -- the object does not exist in this clone.
                 continue
             size = int(header[2])
-            body = stream[position:position + size]
+            body = stream[position : position + size]
             position += size + 1  # skip the trailing newline
             if len(body) == size:
                 out[spec] = body.decode("utf-8", "replace")
@@ -1122,7 +1148,10 @@ class RepoCache:
     def changed_python_files(repo: Path, commit: str, limit: int = 12) -> list[str]:
         result = subprocess.run(
             ["git", "-C", str(repo), "show", "--name-only", "--format=", commit],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=120,
         )
         if result.returncode != 0:
@@ -1158,9 +1187,7 @@ def module_context(source: str) -> str:
     for node in tree.body:
         keep = isinstance(node, (ast.Import, ast.ImportFrom))
         if not keep and isinstance(node, ast.Assign):
-            keep = any(
-                isinstance(t, ast.Name) and t.id.isupper() for t in node.targets
-            )
+            keep = any(isinstance(t, ast.Name) and t.id.isupper() for t in node.targets)
         start = getattr(node, "lineno", None)
         end = getattr(node, "end_lineno", None)
         if keep and start and end:
@@ -1228,6 +1255,7 @@ def simple_name(qualname: str) -> str:
 def textwrap_dedent(text: str) -> str:
     """Dedent without importing textwrap at module scope for one call site."""
     import textwrap
+
     return textwrap.dedent(text)
 
 
@@ -1309,9 +1337,7 @@ def _bindings_from(tree: ast.Module) -> Bindings:
                 bindings.bind_import(alias.name, alias.asname or alias.name)
         elif isinstance(node, ast.ImportFrom) and node.module:
             for alias in node.names:
-                bindings.bind_import(
-                    node.module, alias.asname or alias.name
-                )
+                bindings.bind_import(node.module, alias.asname or alias.name)
     return bindings
 
 
@@ -1375,15 +1401,12 @@ def _has_dangerous_argument(node: ast.Call, spec: SinkSpec) -> bool:
         if spec.is_dangerous_position(index) and not isinstance(argument, ast.Constant):
             return True
     for keyword in node.keywords:
-        if (spec.is_dangerous_keyword(keyword.arg)
-                and not isinstance(keyword.value, ast.Constant)):
+        if spec.is_dangerous_keyword(keyword.arg) and not isinstance(keyword.value, ast.Constant):
             return True
     return False
 
 
-def module_proximity_sink(
-    module_source: str, function_source: str, cwe: str
-) -> str:
+def module_proximity_sink(module_source: str, function_source: str, cwe: str) -> str:
     """The module-level sink this function produces a value for, or ``""``.
 
     Returns the qualified sink name rather than a bare boolean so the record can
@@ -1418,9 +1441,7 @@ def module_proximity_sink(
     return ""
 
 
-def module_proximity_evidence(
-    module_source: str, function_source: str, cwe: str
-) -> bool:
+def module_proximity_evidence(module_source: str, function_source: str, cwe: str) -> bool:
     """Boolean form of :func:`module_proximity_sink`.
 
     Some vulnerability fixes cannot be labelled at function granularity at all.
@@ -1605,8 +1626,10 @@ def collect_advisories(
                     )
                     for a in stored["advisories"]
                 ]
-                print(f"      reusing {len(advisories)} cached advisories from "
-                      f"{cache_path}", flush=True)
+                print(
+                    f"      reusing {len(advisories)} cached advisories from {cache_path}",
+                    flush=True,
+                )
                 return advisories, sum(1 for a in advisories if a.source == "ghsa")
         except (json.JSONDecodeError, KeyError, TypeError):
             print("      advisory cache unreadable, refetching", flush=True)
@@ -1626,26 +1649,33 @@ def collect_advisories(
         if twin is None:
             merged.append(advisory)
             continue
-        merged.append(Advisory(
-            advisory_id=advisory.advisory_id,
-            source=advisory.source if advisory.fix_commits else twin.source,
-            cwes=advisory.cwes or twin.cwes,
-            summary=advisory.summary or twin.summary,
-            repo_hint=twin.repo_hint or advisory.repo_hint,
-            fix_commits=tuple(dict.fromkeys(
-                twin.fix_commits + advisory.fix_commits
-            )),
-            package=advisory.package or twin.package,
-        ))
+        merged.append(
+            Advisory(
+                advisory_id=advisory.advisory_id,
+                source=advisory.source if advisory.fix_commits else twin.source,
+                cwes=advisory.cwes or twin.cwes,
+                summary=advisory.summary or twin.summary,
+                repo_hint=twin.repo_hint or advisory.repo_hint,
+                fix_commits=tuple(dict.fromkeys(twin.fix_commits + advisory.fix_commits)),
+                package=advisory.package or twin.package,
+            )
+        )
 
     if cache_path:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
-        cache_path.write_text(json.dumps({
-            "key": key,
-            "advisories": [asdict(a) | {"cwes": list(a.cwes),
-                                        "fix_commits": list(a.fix_commits)}
-                            for a in merged],
-        }, ensure_ascii=False), encoding="utf-8")
+        cache_path.write_text(
+            json.dumps(
+                {
+                    "key": key,
+                    "advisories": [
+                        asdict(a) | {"cwes": list(a.cwes), "fix_commits": list(a.fix_commits)}
+                        for a in merged
+                    ],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
         print(f"      cached {len(merged)} advisories -> {cache_path}", flush=True)
     return merged, ghsa_count
 
@@ -1670,34 +1700,41 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
         stats.osv_dump_sha256 = dump_meta["sha256"]
         added = extend_repos_from_advisories(args.repos, advisories)
         print(f"[1/5] loading OSV dump {args.osv_dump}", flush=True)
-        print(f"      {dump_meta['entries']} entries | "
-              f"{dump_meta['with_commits']} with commit references | "
-              f"{dump_meta['in_scope']} in scope across "
-              f"{dump_meta['repos']} repositories", flush=True)
-        print(f"      {len(added)} repositories added from advisory references",
-              flush=True)
+        print(
+            f"      {dump_meta['entries']} entries | "
+            f"{dump_meta['with_commits']} with commit references | "
+            f"{dump_meta['in_scope']} in scope across "
+            f"{dump_meta['repos']} repositories",
+            flush=True,
+        )
+        print(f"      {len(added)} repositories added from advisory references", flush=True)
         ghsa_count = 0
         stats.advisories_seen = dump_meta["entries"]
     else:
-        distributions = [
-            args.distributions.get(name, name) for name, _url in args.repos
-        ]
-        print(f"[1/5] fetching advisories from GHSA per package "
-              f"({len(distributions)} packages x {args.ghsa_pages_per_package} pages, "
-              f"budget {budget.limit}/h)", flush=True)
+        distributions = [args.distributions.get(name, name) for name, _url in args.repos]
+        print(
+            f"[1/5] fetching advisories from GHSA per package "
+            f"({len(distributions)} packages x {args.ghsa_pages_per_package} pages, "
+            f"budget {budget.limit}/h)",
+            flush=True,
+        )
         advisories, ghsa_count = collect_advisories(
-            fetcher, distributions, args.packages, args.ghsa_pages_per_package,
-            args.ghsa_pages, args.ecosystem,
+            fetcher,
+            distributions,
+            args.packages,
+            args.ghsa_pages_per_package,
+            args.ghsa_pages,
+            args.ecosystem,
             Path(args.advisory_cache) if args.advisory_cache else None,
-            args.refresh_advisories, args.workers,
+            args.refresh_advisories,
+            args.workers,
         )
         stats.advisories_seen = len(advisories)
 
     # Merging already happened inside collect_advisories.
     advisories = [a for a in advisories if a.in_scope()]
     stats.advisories_in_scope = len(advisories)
-    print(f"      {len(advisories)} advisories in scope "
-          f"({ghsa_count} from GHSA)", flush=True)
+    print(f"      {len(advisories)} advisories in scope ({ghsa_count} from GHSA)", flush=True)
 
     # Union by (advisory, commit). First source wins for provenance.
     seen: set[tuple[str, str]] = set()
@@ -1733,47 +1770,49 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
     if args.min_advisories_per_repo > 1:
         floor = args.min_advisories_per_repo
         before = len(candidates)
-        candidates = [name for name in candidates
-                      if hits.get(name, 0) >= floor]
+        candidates = [name for name in candidates if hits.get(name, 0) >= floor]
         stats.skipped[f"frame:min-advisories-{floor}"] = (
-            f"{before - len(candidates)} repositories below {floor} advisories")
+            f"{before - len(candidates)} repositories below {floor} advisories"
+        )
     stats.repos_after_rule = len(candidates)
     sizes: dict[str, int] = {}
     if args.only_cached:
         # Low-bandwidth / resume mode: extract from clones that already exist
         # instead of paying for a fresh clone. Selection is by advisory count,
         # because clone size is irrelevant when nothing is downloaded.
-        available = [
-            name for name in candidates
-            if (cache.root / name / ".git").is_dir()
-        ]
+        available = [name for name in candidates if (cache.root / name / ".git").is_dir()]
         wanted = available[: args.max_repos] if args.max_repos else available
         stats.repos_selected = list(wanted)
         stats.skipped["frame:only-cached"] = (
-            f"{len(candidates) - len(available)} repositories not cached")
+            f"{len(candidates) - len(available)} repositories not cached"
+        )
     else:
         sizes = repo_sizes(
-            fetcher, candidates, args.repos,
+            fetcher,
+            candidates,
+            args.repos,
             Path(args.repo_size_cache) if args.repo_size_cache else None,
         )
         wanted, skipped = select_repos_by_density(
             candidates, hits, sizes, args.max_repos, args.max_repo_mb
         )
         stats.repos_selected = list(wanted)
-        stats.repos_selected_sizes = {
-            name: sizes[name] for name in wanted if name in sizes
-        }
+        stats.repos_selected_sizes = {name: sizes[name] for name in wanted if name in sizes}
         stats.skipped.update(skipped)
-    over = [f"{n}({sizes.get(n)}MB)" for n in candidates
-            if sizes.get(n) is not None and sizes[n] > args.max_repo_mb]
+    over = [
+        f"{n}({sizes.get(n)}MB)"
+        for n in candidates
+        if sizes.get(n) is not None and sizes[n] > args.max_repo_mb
+    ]
     print(f"      {len(candidates)} candidates, sizes known for {len(sizes)}", flush=True)
     if over:
-        print(f"      skipped {len(over)} over the {args.max_repo_mb}MB cap: "
-              f"{', '.join(over[:10])}", flush=True)
+        print(
+            f"      skipped {len(over)} over the {args.max_repo_mb}MB cap: {', '.join(over[:10])}",
+            flush=True,
+        )
     print(f"      cloning {len(wanted)}, densest per MB first:", flush=True)
     for name in wanted:
-        print(f"        {name}: {sizes.get(name)}MB, "
-              f"{hits.get(name, 0)} advisories", flush=True)
+        print(f"        {name}: {sizes.get(name)}MB, {hits.get(name, 0)} advisories", flush=True)
         allow_full = (
             sizes.get(name, 0) <= args.max_repo_mb
             and cache._free_bytes(cache.root) > sizes.get(name, 0) * 1024 * 1024 * 2
@@ -1783,10 +1822,11 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
         else:
             stats.skipped[f"{name}:clone-failed"] = "git clone failed"
 
-    print(f"[4/5] extracting functions "
-          f"(max {args.max_files} files/commit, {args.max_functions} fn/advisory)",
-          flush=True)
-
+    print(
+        f"[4/5] extracting functions "
+        f"(max {args.max_files} files/commit, {args.max_functions} fn/advisory)",
+        flush=True,
+    )
 
     records: list[Record] = []
     record_keys: set[tuple] = set()
@@ -1805,6 +1845,7 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
             with Path(args.out).open("a", encoding="utf-8") as handle:
                 handle.write(record.to_json() + "\n")
                 handle.flush()
+
     # A function that is fixed across several commits is the same vulnerability
     # seen more than once. Deduplicate on the function's *content*, not on the
     # commit, so a class fixed by three follow-up commits contributes one record
@@ -1835,9 +1876,7 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
                 found_here = 0
                 stats.commits_inspected += 1
                 try:
-                    paths = RepoCache.changed_python_files(
-                        repo_path, commit, args.max_files
-                    )
+                    paths = RepoCache.changed_python_files(repo_path, commit, args.max_files)
                 except subprocess.TimeoutExpired:
                     stats.skipped[f"{advisory.advisory_id}:timeout"] = "git timeout"
                     continue
@@ -1854,9 +1893,14 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
                     after_ctx = module_context(after)
                     for cwe in advisory.in_scope():
                         stats.candidates += 1
-                        changed_before, changed_after, rejected, evidence, tier_of, module_sink_of = (
-                            candidate_functions(before, after, cwe, before_ctx)
-                        )
+                        (
+                            changed_before,
+                            changed_after,
+                            rejected,
+                            evidence,
+                            tier_of,
+                            module_sink_of,
+                        ) = candidate_functions(before, after, cwe, before_ctx)
                         if not changed_before:
                             for reason in rejected[:4]:
                                 if "no-" in reason and cwe in reason:
@@ -1868,16 +1912,12 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
                             if len(changed_before) > args.max_functions:
                                 break
                             positive = build_record_source(before_ctx, body)
-                            negative = build_record_source(
-                                after_ctx, changed_after[name]
-                            )
+                            negative = build_record_source(after_ctx, changed_after[name])
                             if not positive or not negative:
                                 stats.rejected_unparseable += 1
                                 continue
                             group = advisory.advisory_id
-                            pair_id = ":".join(
-                                (advisory.advisory_id, commit, path, name, cwe)
-                            )
+                            pair_id = ":".join((advisory.advisory_id, commit, path, name, cwe))
                             key = (repo_name, commit, path, name, cwe)
                             if key in record_keys:
                                 continue
@@ -1887,7 +1927,10 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
                             # advisory: keras carries two advisories on one
                             # commit, and those are different findings.
                             content_key = (
-                                repo_name, path, name, cwe,
+                                repo_name,
+                                path,
+                                name,
+                                cwe,
                                 _fingerprint(positive),
                             )
                             if content_key in content_keys:
@@ -1896,59 +1939,62 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
                             record_keys.add(key)
                             content_keys.add(content_key)
                             _present, call = class_evidence(positive, cwe)
-                            emit(Record(
-                                pair_id=pair_id,
-                                group=group,
-                                source=positive,
-                                label=cwe,
-                                cwe=cwe,
-                                repo=repo_name,
-                                advisory_id=advisory.advisory_id,
-                                commit=commit,
-                                file=path,
-                                function=simple_name(name),
-                                qualname=name,
-                                kind="vulnerable",
-                                origin_source=advisory.source,
-                                sink_call=call or evidence,
-                                evidence=tier_of.get(name, "direct-sink"),
-                                module_sink=module_sink_of.get(name, ""),
-                            ))
-                            emit(Record(
-                                pair_id=pair_id,
-                                group=group,
-                                source=negative,
-                                label="",
-                                cwe="",
-                                repo=repo_name,
-                                advisory_id=advisory.advisory_id,
-                                commit=commit,
-                                file=path,
-                                function=simple_name(name),
-                                qualname=name,
-                                kind="patched",
-                                origin_source=advisory.source,
-                                sink_call=call or evidence,
-                                evidence=tier_of.get(name, "direct-sink"),
-                                module_sink=module_sink_of.get(name, ""),
-                            ))
+                            emit(
+                                Record(
+                                    pair_id=pair_id,
+                                    group=group,
+                                    source=positive,
+                                    label=cwe,
+                                    cwe=cwe,
+                                    repo=repo_name,
+                                    advisory_id=advisory.advisory_id,
+                                    commit=commit,
+                                    file=path,
+                                    function=simple_name(name),
+                                    qualname=name,
+                                    kind="vulnerable",
+                                    origin_source=advisory.source,
+                                    sink_call=call or evidence,
+                                    evidence=tier_of.get(name, "direct-sink"),
+                                    module_sink=module_sink_of.get(name, ""),
+                                )
+                            )
+                            emit(
+                                Record(
+                                    pair_id=pair_id,
+                                    group=group,
+                                    source=negative,
+                                    label="",
+                                    cwe="",
+                                    repo=repo_name,
+                                    advisory_id=advisory.advisory_id,
+                                    commit=commit,
+                                    file=path,
+                                    function=simple_name(name),
+                                    qualname=name,
+                                    kind="patched",
+                                    origin_source=advisory.source,
+                                    sink_call=call or evidence,
+                                    evidence=tier_of.get(name, "direct-sink"),
+                                    module_sink=module_sink_of.get(name, ""),
+                                )
+                            )
                             stats.accepted_positive += 1
                             stats.accepted_negative += 1
                             found_here += 1
                             classes.add(cwe)
                             tier = tier_of.get(name, "")
                             if tier:
-                                stats.evidence_tiers[tier] = (
-                                    stats.evidence_tiers.get(tier, 0) + 1
-                                )
+                                stats.evidence_tiers[tier] = stats.evidence_tiers.get(tier, 0) + 1
                             stats.repos_covered[repo_name] = (
                                 stats.repos_covered.get(repo_name, 0) + 1
                             )
                 if found_here:
                     break
-                if (args.repo_budget_seconds
-                        and time.monotonic() - repo_started
-                        > args.repo_budget_seconds):
+                if (
+                    args.repo_budget_seconds
+                    and time.monotonic() - repo_started > args.repo_budget_seconds
+                ):
                     # A partial clone fetches blobs over the network at roughly
                     # 6.5 s each, so one large repository can otherwise consume
                     # the entire run. Stop here and say so, rather than letting
@@ -1956,8 +2002,7 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
                     stats.skipped[f"{repo_name}:time-budget"] = (
                         f"stopped after {args.repo_budget_seconds}s"
                     )
-                    print(f"      {repo_name}: time budget reached, moving on",
-                          flush=True)
+                    print(f"      {repo_name}: time budget reached, moving on", flush=True)
                     budget_hit = True
                     break
             if budget_hit:
@@ -1970,9 +2015,7 @@ def build(args: argparse.Namespace) -> tuple[list[Record], BuildStats]:
     return records, stats
 
 
-def _candidate_repos(
-    advisories: list[Advisory], repos: list[tuple[str, str]]
-) -> list[str]:
+def _candidate_repos(advisories: list[Advisory], repos: list[tuple[str, str]]) -> list[str]:
     """Which listed repositories could plausibly own these fix commits.
 
     Attribution happens before cloning, on names alone, because the exact
@@ -2027,10 +2070,7 @@ def repo_sizes(
     if cache_path and cache_path.exists():
         try:
             stored = json.loads(cache_path.read_text(encoding="utf-8"))
-            cached = {
-                str(key): int(value)
-                for key, value in (stored.get("sizes") or {}).items()
-            }
+            cached = {str(key): int(value) for key, value in (stored.get("sizes") or {}).items()}
         except (json.JSONDecodeError, TypeError, ValueError):
             cached = {}
     urls = dict(repo_entries)
@@ -2111,8 +2151,9 @@ def _group_by_repo(
     history rather than on the declared frame.
     """
     grouped: dict[str, list[Advisory]] = {}
-    clones = [p for p in (cache_root.iterdir() if cache_root.exists() else [])
-              if (p / ".git").is_dir()]
+    clones = [
+        p for p in (cache_root.iterdir() if cache_root.exists() else []) if (p / ".git").is_dir()
+    ]
     clones.sort(key=lambda path: path.name)
     if only is not None:
         clones = [p for p in clones if p.name in only]
@@ -2164,9 +2205,10 @@ def _is_partial_clone(repo_path: Path) -> bool:
     a batch of three on this machine).
     """
     result = subprocess.run(
-        ["git", "-C", str(repo_path), "config", "--get",
-         "remote.origin.partialclonefilter"],
-        capture_output=True, text=True, timeout=60,
+        ["git", "-C", str(repo_path), "config", "--get", "remote.origin.partialclonefilter"],
+        capture_output=True,
+        text=True,
+        timeout=60,
     )
     return result.returncode == 0 and bool(result.stdout.strip())
 
@@ -2185,7 +2227,9 @@ def _present_commits(repo_path: Path, commits: list[str]) -> set[str]:
     try:
         result = subprocess.run(
             ["git", "-C", str(repo_path), "cat-file", "--batch-check"],
-            input=payload, capture_output=True, timeout=300,
+            input=payload,
+            capture_output=True,
+            timeout=300,
         )
     except subprocess.TimeoutExpired:
         return set()
@@ -2208,7 +2252,9 @@ def _commit_present(repo_path: Path, commits: tuple[str, ...]) -> bool:
     for commit in commits[:3]:
         result = subprocess.run(
             ["git", "-C", str(repo_path), "cat-file", "-e", f"{commit}^{{commit}}"],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True,
+            text=True,
+            timeout=60,
         )
         if result.returncode == 0:
             return True
@@ -2234,73 +2280,123 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--out", default="data/corpus.jsonl")
     parser.add_argument("--manifest", default="data/corpus_manifest.json")
     parser.add_argument("--cache", default="experiments/scratch/repos")
-    parser.add_argument("--repo-size-cache",
-                        default="experiments/scratch/repo-sizes.json",
-                        help="cached GitHub clone sizes in MB, keyed by owner/name")
-    parser.add_argument("--ghsa-pages", type=int, default=12,
-                        help="GHSA pages of 100 (budget permitting)")
+    parser.add_argument(
+        "--repo-size-cache",
+        default="experiments/scratch/repo-sizes.json",
+        help="cached GitHub clone sizes in MB, keyed by owner/name",
+    )
+    parser.add_argument(
+        "--ghsa-pages", type=int, default=12, help="GHSA pages of 100 (budget permitting)"
+    )
     parser.add_argument("--ecosystem", default="PyPI")
     parser.add_argument("--max-files", type=int, default=12)
     parser.add_argument("--max-functions", type=int, default=6)
-    parser.add_argument("--max-commits-per-advisory", type=int, default=0,
-                        help="fix commits to inspect per advisory; 0 = all. "
-                             "The list is newest-first, so a follow-up commit "
-                             "can sit ahead of the commit that introduced the "
-                             "vulnerable function")
-    parser.add_argument("--max-advisories-per-repo", type=int, default=400,
-                        help="cap per repo so one large history cannot starve "
-                             "the others or overrun the run")
-    parser.add_argument("--packages", nargs="*", default=[
-        d for _n, _u, d in DEFAULT_REPOS
-    ], help="PyPI distributions for the OSV pass; defaults to the repo table")
-    parser.add_argument("--distributions", type=lambda s: dict(
-        p.split("=", 1) for p in s.split(",") if p
-    ), default={name: dist for name, _url, dist in DEFAULT_REPOS},
-        help="clone-name=PyPI-distribution overrides, comma separated")
-    parser.add_argument("--repos", nargs="*", default=[
-        f"{name}={url}" for name, url, _ in DEFAULT_REPOS
-    ])
-    parser.add_argument("--osv-dump", default="",
-                        help="local OSV PyPI all.zip used as the advisory frame; "
-                             "bypasses GHSA/OSV collection and derives repositories "
-                             "from advisory commit references")
-    parser.add_argument("--min-advisories-per-repo", type=int, default=1,
-                        help="frame rule: keep only repositories with at least "
-                             "this many in-scope advisories")
-    parser.add_argument("--ghsa-pages-per-package", type=int, default=7,
-                        help="pages of 100 per affected package. The per-package "
-                             "query is the primary GHSA path; --ghsa-pages only "
-                             "applies to the optional global sweep.")
-    parser.add_argument("--max-repo-mb", type=int, default=300,
-                        help="skip repositories whose full clone exceeds this. "
-                             "Sized from the GitHub API, not discovered by "
-                             "waiting on a clone that never finishes.")
-    parser.add_argument("--max-repos", type=int, default=40,
-                        help="cap on cloned repositories, densest per MB first")
-    parser.add_argument("--only-cached", action="store_true",
-                        help="extract only from repositories already under "
-                             "--cache; skip size lookup, selection and cloning")
-    parser.add_argument("--checkpoint", default="on",
-                        help="'on' writes each accepted record to --out as it is "
-                             "produced, so a killed run still yields what it "
-                             "finished. 'off' buffers and writes once at the end.")
-    parser.add_argument("--repo-budget-seconds", type=int, default=420,
-                        help="stop extracting from one repository after this "
-                             "long. A partial clone fetches blobs over the "
-                             "network, so a single large repository can "
-                             "otherwise stall the whole run.")
-    parser.add_argument("--workers", type=int, default=8,
-                        help="concurrent API requests during collection. "
-                             "Collection is latency-bound, not CPU-bound: 192 "
-                             "distributions take ~26 min serially and ~3 min here")
-    parser.add_argument("--advisory-cache",
-                        default="experiments/scratch/advisories.json",
-                        help="reuse and store collected advisories here; "
-                             "collection is ~26 min of API calls")
-    parser.add_argument("--refresh-advisories", action="store_true",
-                        help="ignore the advisory cache and refetch")
-    parser.add_argument("--limit-records", type=int, default=0,
-                        help="stop after N accepted positives (0 = no limit)")
+    parser.add_argument(
+        "--max-commits-per-advisory",
+        type=int,
+        default=0,
+        help="fix commits to inspect per advisory; 0 = all. "
+        "The list is newest-first, so a follow-up commit "
+        "can sit ahead of the commit that introduced the "
+        "vulnerable function",
+    )
+    parser.add_argument(
+        "--max-advisories-per-repo",
+        type=int,
+        default=400,
+        help="cap per repo so one large history cannot starve the others or overrun the run",
+    )
+    parser.add_argument(
+        "--packages",
+        nargs="*",
+        default=[d for _n, _u, d in DEFAULT_REPOS],
+        help="PyPI distributions for the OSV pass; defaults to the repo table",
+    )
+    parser.add_argument(
+        "--distributions",
+        type=lambda s: dict(p.split("=", 1) for p in s.split(",") if p),
+        default={name: dist for name, _url, dist in DEFAULT_REPOS},
+        help="clone-name=PyPI-distribution overrides, comma separated",
+    )
+    parser.add_argument(
+        "--repos", nargs="*", default=[f"{name}={url}" for name, url, _ in DEFAULT_REPOS]
+    )
+    parser.add_argument(
+        "--osv-dump",
+        default="",
+        help="local OSV PyPI all.zip used as the advisory frame; "
+        "bypasses GHSA/OSV collection and derives repositories "
+        "from advisory commit references",
+    )
+    parser.add_argument(
+        "--min-advisories-per-repo",
+        type=int,
+        default=1,
+        help="frame rule: keep only repositories with at least this many in-scope advisories",
+    )
+    parser.add_argument(
+        "--ghsa-pages-per-package",
+        type=int,
+        default=7,
+        help="pages of 100 per affected package. The per-package "
+        "query is the primary GHSA path; --ghsa-pages only "
+        "applies to the optional global sweep.",
+    )
+    parser.add_argument(
+        "--max-repo-mb",
+        type=int,
+        default=300,
+        help="skip repositories whose full clone exceeds this. "
+        "Sized from the GitHub API, not discovered by "
+        "waiting on a clone that never finishes.",
+    )
+    parser.add_argument(
+        "--max-repos", type=int, default=40, help="cap on cloned repositories, densest per MB first"
+    )
+    parser.add_argument(
+        "--only-cached",
+        action="store_true",
+        help="extract only from repositories already under "
+        "--cache; skip size lookup, selection and cloning",
+    )
+    parser.add_argument(
+        "--checkpoint",
+        default="on",
+        help="'on' writes each accepted record to --out as it is "
+        "produced, so a killed run still yields what it "
+        "finished. 'off' buffers and writes once at the end.",
+    )
+    parser.add_argument(
+        "--repo-budget-seconds",
+        type=int,
+        default=420,
+        help="stop extracting from one repository after this "
+        "long. A partial clone fetches blobs over the "
+        "network, so a single large repository can "
+        "otherwise stall the whole run.",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=8,
+        help="concurrent API requests during collection. "
+        "Collection is latency-bound, not CPU-bound: 192 "
+        "distributions take ~26 min serially and ~3 min here",
+    )
+    parser.add_argument(
+        "--advisory-cache",
+        default="experiments/scratch/advisories.json",
+        help="reuse and store collected advisories here; collection is ~26 min of API calls",
+    )
+    parser.add_argument(
+        "--refresh-advisories", action="store_true", help="ignore the advisory cache and refetch"
+    )
+    parser.add_argument(
+        "--limit-records",
+        type=int,
+        default=0,
+        help="stop after N accepted positives (0 = no limit)",
+    )
     return parser
 
 

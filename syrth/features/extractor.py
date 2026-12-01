@@ -84,15 +84,9 @@ _FEATURE_GROUPS: list[tuple[str, list[str]]] = [
 ]
 
 # One flag per sink category, then one per tainted category.
-_FEATURE_GROUPS.append(
-    ("scat", [f"scat_{c.lower()}" for c in CATEGORIES])
-)
-_FEATURE_GROUPS.append(
-    ("tainted", [f"tainted_{c.lower()}" for c in CATEGORIES])
-)
-_FEATURE_GROUPS.append(
-    ("origin", [f"origin_{o.lower()}" for o in ORIGINS])
-)
+_FEATURE_GROUPS.append(("scat", [f"scat_{c.lower()}" for c in CATEGORIES]))
+_FEATURE_GROUPS.append(("tainted", [f"tainted_{c.lower()}" for c in CATEGORIES]))
+_FEATURE_GROUPS.append(("origin", [f"origin_{o.lower()}" for o in ORIGINS]))
 
 _FEATURE_GROUPS.extend(
     [
@@ -143,9 +137,7 @@ _FEATURE_GROUPS.extend(
     ]
 )
 
-FEATURE_NAMES: list[str] = [
-    name for _group, names in _FEATURE_GROUPS for name in names
-]
+FEATURE_NAMES: list[str] = [name for _group, names in _FEATURE_GROUPS for name in names]
 
 NUM_FEATURES: int = len(FEATURE_NAMES)
 
@@ -193,8 +185,7 @@ _CATEGORY_INDEX: dict[str, int] = {
     category: FEATURE_INDEX["scat"][f"scat_{category.lower()}"] for category in CATEGORIES
 }
 _TAINTED_INDEX: dict[str, int] = {
-    category: FEATURE_INDEX["tainted"][f"tainted_{category.lower()}"]
-    for category in CATEGORIES
+    category: FEATURE_INDEX["tainted"][f"tainted_{category.lower()}"] for category in CATEGORIES
 }
 _ORIGIN_INDEX: dict[str, int] = {
     origin: FEATURE_INDEX["origin"][f"origin_{origin.lower()}"] for origin in ORIGINS
@@ -326,12 +317,16 @@ class FeatureExtractor:
 
         # -- sink shape ----------------------------------------------------
         self._set(
-            vector, "sink_high_risk",
+            vector,
+            "sink_high_risk",
             float(sum(1 for s in func.sinks if (sink_spec_for(s) and sink_spec_for(s).high_risk))),
         )
         self._set(
-            vector, "sink_low_risk",
-            float(sum(1 for s in func.sinks if (sink_spec_for(s) and not sink_spec_for(s).high_risk))),
+            vector,
+            "sink_low_risk",
+            float(
+                sum(1 for s in func.sinks if (sink_spec_for(s) and not sink_spec_for(s).high_risk))
+            ),
         )
         for sink in func.sinks:
             for family, flag in _SHAPE_FLAGS:
@@ -346,9 +341,7 @@ class FeatureExtractor:
                 self._set(vector, "sink_at_positional", 1.0)
 
         # -- context --------------------------------------------------------
-        self._set(
-            vector, "has_auth_decorator", float(bool(func.has_auth_decorator))
-        )
+        self._set(vector, "has_auth_decorator", float(bool(func.has_auth_decorator)))
         self._set(vector, "has_csrf_exempt", float(bool(func.has_csrf_exempt)))
         self._set(vector, "has_sql_literal", float(bool(func.has_sql_string)))
         if file_trace is not None:
@@ -378,12 +371,8 @@ class FeatureExtractor:
             feature = _KILL_FEATURE.get(kill)
             if feature is not None:
                 self._set_at(vector, _FEATURE_SLOT[feature], 1.0)
-        self._set(
-            vector, "sanitiser_count", float(len(set(trace.sanitisers)))
-        )
-        self._set(
-            vector, "has_full_mitigation_observed", float(bool(trace.sanitisers))
-        )
+        self._set(vector, "sanitiser_count", float(len(set(trace.sanitisers))))
+        self._set(vector, "has_full_mitigation_observed", float(bool(trace.sanitisers)))
         for sink in sinks:
             spec = sink_spec_for(sink)
             if spec is not None:
@@ -416,9 +405,7 @@ class FeatureExtractor:
         vector[index] = float(value)
 
     @staticmethod
-    def _set_context_framework(
-        vector: list[float], framework_tokens: Sequence[str]
-    ) -> None:
+    def _set_context_framework(vector: list[float], framework_tokens: Sequence[str]) -> None:
         """Write framework flags from the file's framework tokens."""
         tokens = set(framework_tokens)
         context = FEATURE_INDEX["context"]
@@ -428,12 +415,7 @@ class FeatureExtractor:
             ("framework_fastapi", float("framework:fastapi" in tokens)),
             (
                 "framework_other",
-                float(
-                    bool(
-                        tokens
-                        - {"framework:django", "framework:flask", "framework:fastapi"}
-                    )
-                ),
+                float(bool(tokens - {"framework:django", "framework:flask", "framework:fastapi"})),
             ),
         ):
             vector[context[name]] = value
@@ -476,22 +458,14 @@ class FeatureExtractor:
             functions with no confirmed taint flow.
         """
         if len(vector) != NUM_FEATURES:
-            raise FeatureExtractionError(
-                f"expected {NUM_FEATURES} features, got {len(vector)}"
-            )
-        hits = [
-            category
-            for category in CATEGORIES
-            if vector[_CATEGORY_INDEX[category]] > 0.0
-        ]
+            raise FeatureExtractionError(f"expected {NUM_FEATURES} features, got {len(vector)}")
+        hits = [category for category in CATEGORIES if vector[_CATEGORY_INDEX[category]] > 0.0]
         return CATEGORY_CWE[hits[0]] if len(hits) == 1 else ""
 
     def categories_of(self, vector: Sequence[float]) -> list[str]:
         """All sink categories whose flag is set in ``vector``."""
         if len(vector) != NUM_FEATURES:
-            raise FeatureExtractionError(
-                f"expected {NUM_FEATURES} features, got {len(vector)}"
-            )
+            raise FeatureExtractionError(f"expected {NUM_FEATURES} features, got {len(vector)}")
         return [c for c in CATEGORIES if vector[_CATEGORY_INDEX[c]] > 0.0]
 
 

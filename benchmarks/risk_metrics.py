@@ -67,15 +67,37 @@ _SINK_NAME_TO_CWE = {
     # after ``from json import loads``, and this table cannot tell them apart.
     # Anything module-qualified belongs in ``_QUALIFIED_SINKS``.
     "CWE-94": {
-        "system", "popen", "Popen", "check_call", "check_output",
-        "spawn", "spawnl", "spawnv", "execv", "execve", "execvp", "eval", "exec",
+        "system",
+        "popen",
+        "Popen",
+        "check_call",
+        "check_output",
+        "spawn",
+        "spawnl",
+        "spawnv",
+        "execv",
+        "execve",
+        "execvp",
+        "eval",
+        "exec",
     },
     "CWE-89": {"execute", "executemany", "executescript", "execute_sql"},
     "CWE-22": {"open", "send_file", "send_from_directory", "remove", "unlink", "rmdir"},
-    "CWE-79": {"HttpResponse", "mark_safe", "render_to_response",
-               "render", "Template", "send_mail"},
-    "CWE-601": {"redirect", "HttpResponseRedirect", "RedirectResponse", "redirect_to",
-                "HttpResponseRedirectPermanent"},
+    "CWE-79": {
+        "HttpResponse",
+        "mark_safe",
+        "render_to_response",
+        "render",
+        "Template",
+        "send_mail",
+    },
+    "CWE-601": {
+        "redirect",
+        "HttpResponseRedirect",
+        "RedirectResponse",
+        "redirect_to",
+        "HttpResponseRedirectPermanent",
+    },
     "CWE-918": {"urlopen", "urlretrieve"},
     "CWE-502": {"Unpickler"},
     "CWE-611": {"fromstring", "parseString", "iterparse", "XMLParser", "make_parser"},
@@ -126,9 +148,7 @@ _QUALIFIED_SINKS = {
 }
 
 #: Calls whose arguments must be non-constant for the class to be "present".
-_ALWAYS_NEEDS_VALUE = frozenset(
-    _SINK_NAME_TO_CWE["CWE-94"] | _SINK_NAME_TO_CWE["CWE-89"]
-)
+_ALWAYS_NEEDS_VALUE = frozenset(_SINK_NAME_TO_CWE["CWE-94"] | _SINK_NAME_TO_CWE["CWE-89"])
 
 
 def _qualified_name(node: ast.Call) -> str:
@@ -256,8 +276,7 @@ class RiskMetrics:
 
     def render(self) -> str:
         lines = [
-            "records with sinks found      : "
-            f"{self.records_with_expected}/{self.records}",
+            f"records with sinks found      : {self.records_with_expected}/{self.records}",
             "category coverage             : "
             f"{self.covered_classes}/{self.expected_classes} = "
             f"{self.category_coverage:.1%}",
@@ -279,25 +298,17 @@ class RiskMetrics:
             lines.append("per class (covered/expected):")
             for cwe in sorted(self.by_cwe):
                 row = self.by_cwe[cwe]
-                lines.append(
-                    f"  {cwe:<10} {row['covered']}/{row['expected']}"
-                )
+                lines.append(f"  {cwe:<10} {row['covered']}/{row['expected']}")
         if self.tier_coverage:
             lines.append("")
             lines.append("by corpus evidence tier:")
+            lines.append("  direct-sink     = the labelled source itself calls the sink")
             lines.append(
-                "  direct-sink     = the labelled source itself calls the sink"
-            )
-            lines.append(
-                "  module-proximity= it produces a value for a sink elsewhere"
-                " in the same module"
+                "  module-proximity= it produces a value for a sink elsewhere in the same module"
             )
             for tier in sorted(self.tier_coverage):
                 row = self.tier_coverage[tier]
-                percent = (
-                    100.0 * row["covered"] / row["expected"]
-                    if row["expected"] else 0.0
-                )
+                percent = 100.0 * row["covered"] / row["expected"] if row["expected"] else 0.0
                 lines.append(
                     f"  {tier:<17} {row['covered']}/{row['expected']} = "
                     f"{percent:.1f}%  ({row['records']} records)"
@@ -464,7 +475,8 @@ def _metrics(outcomes: Sequence[RiskOutcome]) -> RiskMetrics:
 
         if outcome.tier:
             tier_row = metrics.tier_coverage.setdefault(
-                outcome.tier, {"expected": 0, "covered": 0, "records": 0})
+                outcome.tier, {"expected": 0, "covered": 0, "records": 0}
+            )
             tier_row["records"] += 1
             tier_row["expected"] += len(outcome.expected)
             tier_row["covered"] += len(outcome.covered)

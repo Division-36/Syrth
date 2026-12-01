@@ -21,16 +21,11 @@ VULNERABLE = (
 )
 
 SAFE = (
-    "import os\n"
-    "def handler(request):\n"
-    '    cmd = request.GET.get("cmd", "")\n'
-    "    return len(cmd)\n"
+    'import os\ndef handler(request):\n    cmd = request.GET.get("cmd", "")\n    return len(cmd)\n'
 )
 
 PARAMETERISED = (
-    "import os\n"
-    "def handler(uid):\n"
-    '    cur.execute("SELECT * FROM users WHERE id = %s", (uid,))\n'
+    'import os\ndef handler(uid):\n    cur.execute("SELECT * FROM users WHERE id = %s", (uid,))\n'
 )
 
 
@@ -177,15 +172,13 @@ class TestReportPolicy:
 
     def test_reaching_a_sink_with_a_literal_is_reported_as_a_pattern_risk(self, scanner):
         """``os.system("ls")`` is a sink contact worth naming, not silence."""
-        report = scanner.scan_source(
-            'import os\ndef v():\n    os.system("ls")\n', "app.py"
-        )
+        report = scanner.scan_source('import os\ndef v():\n    os.system("ls")\n', "app.py")
         assert report.findings
         assert report.findings[0].detector == "pattern"
         assert report.findings[0].below_threshold is False
 
     def test_module_scope_is_reported_against_the_module(self, scanner):
-        report = scanner.scan_source('import os\nos.system(input())\n', "app.py")
+        report = scanner.scan_source("import os\nos.system(input())\n", "app.py")
         assert report.findings
         assert report.findings[0].function == "<module>"
 
@@ -265,13 +258,9 @@ class TestDirectoryScanning:
         assert first == second
 
     def test_cross_file_flow_is_resolved(self, scanner, tmp_path):
-        (tmp_path / "db.py").write_text(
-            "def run_query(q):\n    cur.execute(q)\n", encoding="utf-8"
-        )
+        (tmp_path / "db.py").write_text("def run_query(q):\n    cur.execute(q)\n", encoding="utf-8")
         (tmp_path / "app.py").write_text(
-            "import db\n"
-            "def view(request):\n"
-            '    db.run_query("SELECT " + request.GET["n"])\n',
+            'import db\ndef view(request):\n    db.run_query("SELECT " + request.GET["n"])\n',
             encoding="utf-8",
         )
         report = scanner.scan_paths([str(tmp_path)])
@@ -348,10 +337,7 @@ class TestPatternFindingSinkAttribution:
 
     def test_a_category_with_no_attributed_call_reports_none(self):
         """An empty sink_call is honest; a canonical name is not."""
-        source = (
-            "def handler(request, name):\n"
-            "    return redirect(name)\n"
-        )
+        source = "def handler(request, name):\n    return redirect(name)\n"
         report = self._scan(source)
 
         for finding in report.findings:
@@ -359,9 +345,7 @@ class TestPatternFindingSinkAttribution:
                 assert call in _CANONICAL_SINK_NAMES or not call.isupper()
 
 
-_CANONICAL_SINK_NAMES = frozenset(
-    __import__("syrth.registry", fromlist=["SINK_SPECS"]).SINK_SPECS
-)
+_CANONICAL_SINK_NAMES = frozenset(__import__("syrth.registry", fromlist=["SINK_SPECS"]).SINK_SPECS)
 
 
 class TestCli:
@@ -453,9 +437,18 @@ class TestCli:
     def test_missing_model_degrades_with_a_warning(self, tmp_path, capsys):
         target = tmp_path / "a.py"
         target.write_text(VULNERABLE, encoding="utf-8")
-        assert main([
-            "--file", str(target), "--json", "--model", str(tmp_path / "absent.joblib"),
-        ]) == 0
+        assert (
+            main(
+                [
+                    "--file",
+                    str(target),
+                    "--json",
+                    "--model",
+                    str(tmp_path / "absent.joblib"),
+                ]
+            )
+            == 0
+        )
         captured = capsys.readouterr()
         assert "rules-only" in captured.err
         assert json.loads(captured.out)["summary"]["findings"] == 1
@@ -510,10 +503,15 @@ class TestFixFlag:
     def test_unusable_patch_command_exits_two(self, tmp_path, capsys):
         target = tmp_path / "a.py"
         target.write_text(VULNERABLE, encoding="utf-8")
-        code = main([
-            "--file", str(target), "--fix",
-            "--patch-command", "definitely-not-a-real-command-xyz",
-        ])
+        code = main(
+            [
+                "--file",
+                str(target),
+                "--fix",
+                "--patch-command",
+                "definitely-not-a-real-command-xyz",
+            ]
+        )
         assert code == 2
 
     def test_text_output_is_ascii(self, tmp_path, capsys):
@@ -603,8 +601,7 @@ class TestContainmentGuardEvidence:
         of those change whenever the snippets above are edited.
         """
         return [
-            f for f in report.findings
-            if any("containment check at line" in r for r in f.reasons)
+            f for f in report.findings if any("containment check at line" in r for r in f.reasons)
         ]
 
     def test_exiting_containment_check_lowers_the_likelihood(self):
@@ -624,8 +621,9 @@ def serve(name):
         assert credited, [(f.sink_call, f.confidence, f.reasons) for f in report.findings]
         assert all(f.confidence == self.GUARDED for f in credited)
         # The reason names the line the guard is on, so a reader can check it.
-        assert all(any(r.startswith("a containment check at line ") for r in f.reasons)
-                   for f in credited)
+        assert all(
+            any(r.startswith("a containment check at line ") for r in f.reasons) for f in credited
+        )
 
     def test_nothing_is_ever_removed_from_the_report(self):
         # The whole point: a guarded sink is still a reported sink.
@@ -786,9 +784,7 @@ def serve(root, path):
         # The guard pass is skipped once the tree is truncated, so the sink must
         # still be reported instead of vanishing into an incomplete analysis.
         report = self._scan(
-            "def f():\n"
-            "    x = " + "+".join(["1"] * 5000) + "\n"
-            "    return open(x)\n"
+            "def f():\n    x = " + "+".join(["1"] * 5000) + "\n    return open(x)\n"
         )
         assert "app.py" in report.parse_errors
         assert [f.cwe for f in report.findings] == ["CWE-22"]
@@ -797,6 +793,7 @@ def serve(root, path):
     def test_unparsable_source_does_not_crash(self):
         report = self._scan("def broken(:\n    return open('x')\n")
         assert isinstance(report, ScanReport)
+
 
 class TestNothingIsSilencedByTheAnalyser:
     """The report must lose a finding only to a decision the user made.

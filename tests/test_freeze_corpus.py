@@ -40,7 +40,6 @@ def test_freeze_is_byte_reproducible(tmp_path: pathlib.Path) -> None:
         k: v for k, v in second.items() if k != "archive"
     }
     # The shipped checksums are part of the snapshot, so they agree too.
-    assert (
-        (first_dir / "SHA256SUMS").read_text(encoding="utf-8")
-        == (second_dir / "SHA256SUMS").read_text(encoding="utf-8")
-    )
+    assert (first_dir / "SHA256SUMS").read_text(encoding="utf-8") == (
+        second_dir / "SHA256SUMS"
+    ).read_text(encoding="utf-8")

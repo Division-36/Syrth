@@ -178,8 +178,10 @@ class DiffReport:
         lines.append(
             "introduced {introduced}  killed {killed}  residual {residual}  "
             "changed {changed}".format(
-                introduced=counts["introduced"], killed=counts["killed"],
-                residual=counts["residual"], changed=counts["changed"],
+                introduced=counts["introduced"],
+                killed=counts["killed"],
+                residual=counts["residual"],
+                changed=counts["changed"],
             )
         )
         lines.append(f"verdict: {counts['verdict']}")
@@ -203,9 +205,7 @@ class DiffReport:
         return "\n".join(lines)
 
 
-def diff_traces(
-    before: Sequence[Trace], after: Sequence[Trace]
-) -> list[DiffEntry]:
+def diff_traces(before: Sequence[Trace], after: Sequence[Trace]) -> list[DiffEntry]:
     """Classify every trace across two revisions.
 
     Args:
@@ -263,7 +263,9 @@ def diff_traces(
 
 
 def diff_reports(
-    before: ScanReport, after: ScanReport, before_label: str = "before",
+    before: ScanReport,
+    after: ScanReport,
+    before_label: str = "before",
     after_label: str = "after",
 ) -> DiffReport:
     """Compare two scan reports.
@@ -324,9 +326,7 @@ def diff_trees(
     )
 
 
-def patch_status(
-    diff: DiffReport, expected_kills: Iterable[str] = ()
-) -> tuple[bool, list[str]]:
+def patch_status(diff: DiffReport, expected_kills: Iterable[str] = ()) -> tuple[bool, list[str]]:
     """Decide whether a patch achieved what it claimed.
 
     A patch is accepted only when it introduced no new flows and killed at least

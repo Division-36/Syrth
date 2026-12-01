@@ -132,7 +132,7 @@ def _param_index(origin: str) -> int | None:
     """Parameter index encoded in a symbolic origin, or ``None``."""
     prefix = "PARAM#"
     if origin.startswith(prefix):
-        tail = origin[len(prefix):]
+        tail = origin[len(prefix) :]
         if tail.isdigit():
             return int(tail)
     return None
@@ -149,7 +149,7 @@ class CallGraph:
 
     def __init__(self) -> None:
         self.summaries: dict[str, FunctionSummary] = {}
-        self.edges: list[tuple[str, str, int, int]] = []   # caller, callee, line, arg_index
+        self.edges: list[tuple[str, str, int, int]] = []  # caller, callee, line, arg_index
         self.traces_by_sink: dict[str, list[Trace]] = {}
         self.module_traces: list[Trace] = []
         #: Number of fixed-point iterations consumed by the last
@@ -239,8 +239,9 @@ class CallGraph:
             existing.sink_params[sink] = tuple(sorted(merged))
         for sink, kills in incoming.sink_protected.items():
             existing.sink_protected.setdefault(sink, set()).update(kills)
-        existing.lineno = min(existing.lineno or incoming.lineno,
-                              incoming.lineno or existing.lineno)
+        existing.lineno = min(
+            existing.lineno or incoming.lineno, incoming.lineno or existing.lineno
+        )
 
     # ------------------------------------------------------------- querying
     def callees(self) -> set[str]:
@@ -296,9 +297,7 @@ class CallGraph:
         for name in self.entry_points():
             summary = self.summaries[name]
             tainted[name] = set(range(summary.param_count))
-            provenance[name] = {
-                index: {name} for index in range(summary.param_count)
-            }
+            provenance[name] = {index: {name} for index in range(summary.param_count)}
 
         changed = True
         iterations = 0
@@ -334,9 +333,9 @@ class CallGraph:
                                 )
                                 if sources:
                                     incoming.add(position_index)
-                                    incoming_sources.setdefault(
-                                        position_index, set()
-                                    ).update(sources)
+                                    incoming_sources.setdefault(position_index, set()).update(
+                                        sources
+                                    )
                             continue
                         if not _origins_reach_taint(origins, caller_tainted):
                             continue
@@ -446,9 +445,7 @@ class CallGraph:
                 queue.append(resolved)
         return parents
 
-    def _chain_from(
-        self, entry: str, target: str, parents: Mapping[str, str | None]
-    ) -> list[str]:
+    def _chain_from(self, entry: str, target: str, parents: Mapping[str, str | None]) -> list[str]:
         """Recover the entry-to-target path recorded in a BFS parent map.
 
         If the target is not in the map it returns the two-name display
@@ -512,7 +509,10 @@ class CallGraph:
         if params:
             origin_steps = tuple(
                 TraceStep(
-                    entry_summary.lineno, 0, STEP_KIND_SOURCE, EDGE_PARAM,
+                    entry_summary.lineno,
+                    0,
+                    STEP_KIND_SOURCE,
+                    EDGE_PARAM,
                     _param_name(entry_summary, index),
                 )
                 for index in params
@@ -520,7 +520,10 @@ class CallGraph:
         elif origins:
             origin_steps = (
                 TraceStep(
-                    entry_summary.lineno, 0, STEP_KIND_SOURCE, EDGE_PARAM,
+                    entry_summary.lineno,
+                    0,
+                    STEP_KIND_SOURCE,
+                    EDGE_PARAM,
                     " / ".join(origins),
                 ),
             )
@@ -588,9 +591,7 @@ def _compose_id(entry: str, sink_fn: str, sink: str, params: Iterable[int]) -> s
     """Stable identity for a composed trace, independent of line numbers."""
     import hashlib
 
-    key = "{}|{}|{}|{}".format(
-        entry, sink_fn, sink, ",".join(str(p) for p in sorted(params))
-    )
+    key = "{}|{}|{}|{}".format(entry, sink_fn, sink, ",".join(str(p) for p in sorted(params)))
     return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
 

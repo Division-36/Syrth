@@ -77,9 +77,7 @@ def _untyped_kill_for(original: Callable[..., Any]) -> Callable[..., Any]:
     return kill_for
 
 
-_REQUESTISH = frozenset(
-    {"request", "req", "data", "payload", "body", "form", "params", "query"}
-)
+_REQUESTISH = frozenset({"request", "req", "data", "payload", "body", "form", "params", "query"})
 
 
 def _looks_external(name: str) -> bool:
@@ -100,19 +98,17 @@ def variant(name: str) -> Iterator[None]:
         return
 
     if name == "no-schemas":
-        with _patched(
-            registry.SinkSpec, "is_dangerous_position", _always_dangerous_position
-        ), _patched(
-            registry.SinkSpec, "is_dangerous_keyword", _always_dangerous_keyword
+        with (
+            _patched(registry.SinkSpec, "is_dangerous_position", _always_dangerous_position),
+            _patched(registry.SinkSpec, "is_dangerous_keyword", _always_dangerous_keyword),
         ):
             yield
         return
 
     if name == "untyped-kills":
-        with _patched(
-            pyparser, "kill_for", _untyped_kill_for(pyparser.kill_for)
-        ), _patched(
-            registry, "kill_for", _untyped_kill_for(registry.kill_for)
+        with (
+            _patched(pyparser, "kill_for", _untyped_kill_for(pyparser.kill_for)),
+            _patched(registry, "kill_for", _untyped_kill_for(registry.kill_for)),
         ):
             yield
         return
@@ -120,10 +116,9 @@ def variant(name: str) -> Iterator[None]:
     if name == "no-guards":
         import syrth.scan as scan_module
 
-        with _patched(
-            pyparser.PythonParser, "_apply_guards", _no_guards
-        ), _patched(
-            scan_module, "_containment_evidence", lambda file_trace: {}
+        with (
+            _patched(pyparser.PythonParser, "_apply_guards", _no_guards),
+            _patched(scan_module, "_containment_evidence", lambda file_trace: {}),
         ):
             yield
         return
@@ -136,9 +131,7 @@ def variant(name: str) -> Iterator[None]:
     if name == "no-containment":
         import syrth.scan as scan_module
 
-        with _patched(
-            scan_module, "_containment_evidence", lambda file_trace: {}
-        ):
+        with _patched(scan_module, "_containment_evidence", lambda file_trace: {}):
             yield
         return
 
@@ -269,9 +262,7 @@ def main(argv: list[str] | None = None) -> int:
     print(_render(result))
 
     if args.json:
-        pathlib.Path(args.json).write_text(
-            json.dumps(result, indent=2), encoding="utf-8"
-        )
+        pathlib.Path(args.json).write_text(json.dumps(result, indent=2), encoding="utf-8")
     return 0
 
 

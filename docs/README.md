@@ -149,7 +149,8 @@ omission.
 690 tests; how many pass depends on the environment: the export test skips
 without a C compiler (`gcc` on Linux runs it instead), and the measurement-table
 and freeze tests skip without `data/corpus.jsonl`, which CI does not generate.
-`ruff check syrth tests benchmarks tools` is clean. CI runs the suite on Ubuntu,
+`ruff check syrth tests benchmarks tools` and `ruff format --check syrth tests benchmarks tools`
+are clean. CI runs `make lint`, `make test`, `make docs-check`, on Ubuntu,
 Windows and macOS at Python 3.10 and 3.12.
 
 Frozen v1 measured figures, reproduced by

@@ -49,10 +49,16 @@ import ast
 from dataclasses import dataclass, field
 
 #: Attribute and function names that make an expression a containment test.
-_CONTAINMENT_NAMES = frozenset({
-    "commonpath", "commonprefix", "relative_to", "isabs", "realpath",
-    "is_relative_to",
-})
+_CONTAINMENT_NAMES = frozenset(
+    {
+        "commonpath",
+        "commonprefix",
+        "relative_to",
+        "isabs",
+        "realpath",
+        "is_relative_to",
+    }
+)
 
 #: Method names that are containment tests when called on a path-like receiver.
 _CONTAINMENT_METHODS = frozenset({"relative_to", "is_relative_to"})
@@ -140,10 +146,7 @@ def _exit_kind(body: list[ast.stmt]) -> str | None:
         return "loop"
     if isinstance(first, ast.Expr) and isinstance(first.value, ast.Call):
         func = first.value.func
-        name = (
-            func.attr if isinstance(func, ast.Attribute)
-            else getattr(func, "id", "")
-        )
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
         return "function" if name in _EXIT_CALLS else None
     return None
 
@@ -182,11 +185,13 @@ def containment_guards(tree: ast.AST) -> list[ContainmentGuard]:
             continue
         if not _has_containment_primitive(node.test):
             continue
-        guards.append(ContainmentGuard(
-            line=node.lineno,
-            names=_names_in(node.test),
-            scope=scope_for(node.lineno, kind),
-        ))
+        guards.append(
+            ContainmentGuard(
+                line=node.lineno,
+                names=_names_in(node.test),
+                scope=scope_for(node.lineno, kind),
+            )
+        )
     return sorted(guards, key=lambda g: g.line)
 
 
@@ -208,13 +213,12 @@ def sink_is_guarded(
     for guard in guards:
         if guard.line >= sink_line:
             continue
-        if guard.scope is not None and not (
-            guard.scope[0] <= sink_line <= guard.scope[1]
-        ):
+        if guard.scope is not None and not (guard.scope[0] <= sink_line <= guard.scope[1]):
             continue
         if not sink_names or (guard.names & sink_names):
             return guard
     return None
+
 
 # Rejected: recognising ``".." in PurePath(x).parts`` as a containment primitive.
 #

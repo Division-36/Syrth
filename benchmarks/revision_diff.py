@@ -105,9 +105,7 @@ def materialise(revision: str, repo: str, destination: str) -> str:
                 # Refuse anything that escapes the destination tree, so a
                 # malicious archive cannot write outside it.
                 if not destination_path.is_relative_to(root):
-                    raise RevisionError(
-                        f"archive member {member.name!r} escapes {destination!r}"
-                    )
+                    raise RevisionError(f"archive member {member.name!r} escapes {destination!r}")
                 destination_path.parent.mkdir(parents=True, exist_ok=True)
                 source = archive.extractfile(member)
                 if source is None:
@@ -165,10 +163,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--head", required=True, help="Compared revision")
     parser.add_argument("--repo", default=".", help="Repository to read revisions from")
     parser.add_argument("--json", default=None, help="Write the diff JSON here")
-    parser.add_argument("--fail-on-regression", action="store_true",
-                        help="Exit 1 when a change introduces a flow")
-    parser.add_argument("--expect-killed", action="append", default=[],
-                        help="CWE the patch claims to fix; repeatable")
+    parser.add_argument(
+        "--fail-on-regression", action="store_true", help="Exit 1 when a change introduces a flow"
+    )
+    parser.add_argument(
+        "--expect-killed",
+        action="append",
+        default=[],
+        help="CWE the patch claims to fix; repeatable",
+    )
     parser.add_argument("--threshold", type=float, default=0.5)
     return parser
 

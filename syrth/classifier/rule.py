@@ -54,8 +54,17 @@ DEFAULT_OOD_THRESHOLD = 0.35
 
 #: Severity ordering used when ranking findings, highest first.
 SEVERITY_ORDER: tuple[str, ...] = (
-    "EXEC", "DESER", "CRED", "SQL", "XXE", "FILE", "NET", "UPLOAD", "CRYPTO",
-    "XSS", "REDIRECT",
+    "EXEC",
+    "DESER",
+    "CRED",
+    "SQL",
+    "XXE",
+    "FILE",
+    "NET",
+    "UPLOAD",
+    "CRYPTO",
+    "XSS",
+    "REDIRECT",
 )
 
 
@@ -147,9 +156,7 @@ def classify_traces(traces: Sequence[Trace]) -> RuleResult:
         best = min(amplifiers, key=lambda t: (t.sink_line, t.trace_id))
         reasons = [f"sanitiser assertion {best.sink_call} creates an injection sink"]
         if best.origins:
-            reasons.append(
-                "untrusted data is present at the assertion: " + "/".join(best.origins)
-            )
+            reasons.append("untrusted data is present at the assertion: " + "/".join(best.origins))
         return RuleResult(
             cwe=best.cwe,
             category=best.category,
@@ -178,7 +185,10 @@ def classify_sink_categories(categories: Sequence[str]) -> RuleResult:
     unique = sorted(set(categories), key=rank_key)
     if not unique:
         return RuleResult(
-            cwe="", category="", confidence=CONFIDENCE_NONE, evidence="none",
+            cwe="",
+            category="",
+            confidence=CONFIDENCE_NONE,
+            evidence="none",
             reasons=["no sink reached"],
         )
     best = unique[0]
@@ -199,9 +209,7 @@ def classify_sink_categories(categories: Sequence[str]) -> RuleResult:
     )
 
 
-def classify(
-    traces: Sequence[Trace], sink_categories: Sequence[str] = ()
-) -> RuleResult:
+def classify(traces: Sequence[Trace], sink_categories: Sequence[str] = ()) -> RuleResult:
     """Full rule path: confirmed evidence first, sink shape second.
 
     Args:

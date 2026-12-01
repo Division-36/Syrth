@@ -63,6 +63,7 @@ from syrth.scan import SyrthScanner
 #: Classes SYRTH models, and therefore the only ones a comparison may score.
 IN_SCOPE_LABELS = frozenset(CWE_TO_CATEGORY)
 
+
 #: Prefer the installed binary; ``uvx`` is only the fallback for a machine
 #: without it. Both paths record the version the tool actually reported.
 def _command(name: str, package: str) -> list[str]:
@@ -269,7 +270,10 @@ def run_bandit(paths: dict[str, Path]) -> ToolResult:
     result = ToolResult(name="bandit")
     by_name = {p.name: rid for rid, p in paths.items()}
     command = BANDIT_CMD + [
-        "-f", "json", "-q", "-r",
+        "-f",
+        "json",
+        "-q",
+        "-r",
         str(next(iter(paths.values())).parent),
     ]
     started = time.perf_counter()
@@ -297,7 +301,8 @@ def run_bandit(paths: dict[str, Path]) -> ToolResult:
         else:
             result.unmapped[identifier] = result.unmapped.get(identifier, 0) + 1
         _record_sink(
-            result, identifier,
+            result,
+            identifier,
             str(finding.get("test_name") or finding.get("issue_text") or ""),
             int(finding.get("line_number") or 0),
         )
@@ -308,9 +313,18 @@ def run_semgrep(paths: dict[str, Path], config: str, name: str = "semgrep") -> T
     result = ToolResult(name=name)
     by_name = {p.name: rid for rid, p in paths.items()}
     command = SEMGREP_CMD + [
-        "--json", "--quiet", "--config", config,
-        "--disable-version-check", "--metrics", "off", "--no-git-ignore",
-        "--timeout", "60", "--max-target-bytes", "2000000",
+        "--json",
+        "--quiet",
+        "--config",
+        config,
+        "--disable-version-check",
+        "--metrics",
+        "off",
+        "--no-git-ignore",
+        "--timeout",
+        "60",
+        "--max-target-bytes",
+        "2000000",
         str(next(iter(paths.values())).parent),
     ]
     started = time.perf_counter()
@@ -338,12 +352,12 @@ def run_semgrep(paths: dict[str, Path], config: str, name: str = "semgrep") -> T
         else:
             result.unmapped[identifier] = result.unmapped.get(identifier, 0) + 1
         _record_sink(
-            result, identifier,
+            result,
+            identifier,
             (finding.get("check_id") or "").rsplit(".", 1)[-1],
             int((finding.get("start") or {}).get("line") or 0),
         )
     return result
-
 
 
 def run_ruff(paths: dict[str, Path]) -> ToolResult:
@@ -351,8 +365,14 @@ def run_ruff(paths: dict[str, Path]) -> ToolResult:
     result = ToolResult(name="ruff")
     by_name = {p.name: rid for rid, p in paths.items()}
     command = RUFF_CMD + [
-        "check", "--select", "S", "--output-format", "json", "--no-cache",
-        "--quiet", str(next(iter(paths.values())).parent),
+        "check",
+        "--select",
+        "S",
+        "--output-format",
+        "json",
+        "--no-cache",
+        "--quiet",
+        str(next(iter(paths.values())).parent),
     ]
     started = time.perf_counter()
     try:
@@ -502,12 +522,10 @@ def compare(
         coverage.expected = total_expected
         coverage.per_class_covered = hit
         coverage.per_class_expected = per_class
-        coverage.measurable_pairs, coverage.missed_mitigations, \
-            coverage.noticed_mitigation = mitigation_counts(
-                records, result, expected)
-        sink_expected = {
-            record_id(r): expected_sinks(r["source"]) for r in records
-        }
+        coverage.measurable_pairs, coverage.missed_mitigations, coverage.noticed_mitigation = (
+            mitigation_counts(records, result, expected)
+        )
+        sink_expected = {record_id(r): expected_sinks(r["source"]) for r in records}
         total_sinks = sum(len(v) for v in sink_expected.values())
         hit_sinks = 0
         for identifier, sinks in sink_expected.items():
@@ -520,8 +538,6 @@ def compare(
         coverage.sinks_expected = total_sinks
         coverages[name] = coverage
     return coverages
-
-
 
 
 def _sink_key(call: str, line: int) -> str:
@@ -564,8 +580,10 @@ def expected_sinks(source: str) -> set[str]:
             out.add(_sink_key(call, node.lineno))
             continue
         func = node.func
-        name = func.attr if isinstance(func, _ast.Attribute) else (
-            func.id if isinstance(func, _ast.Name) else ""
+        name = (
+            func.attr
+            if isinstance(func, _ast.Attribute)
+            else (func.id if isinstance(func, _ast.Name) else "")
         )
         if not name:
             continue
@@ -585,7 +603,6 @@ def expected_sinks(source: str) -> set[str]:
 
 def _record_sink(result: ToolResult, identifier: str, call: str, line: int) -> None:
     result.touched_sinks.setdefault(identifier, set()).add(_sink_key(call, line))
-
 
 
 def mitigation_counts(
@@ -626,7 +643,6 @@ def mitigation_counts(
     return measurable, missed, noticed
 
 
-
 #: Corpus pairs used to compare tools. Checked at runtime rather than assumed: a
 #: pair whose patched side is byte-identical to its vulnerable side cannot show a
 #: mitigation, and including it would dilute every tool's rate toward the average.
@@ -639,6 +655,7 @@ def assert_pairs_are_distinct(records: list[dict[str, Any]]) -> int:
             longer measures what the mitigation column claims to measure, and a
             rate computed over it would be arithmetically fine and meaningless.
     """
+
     def body(source: str) -> str:
         lines = source.split("\n")
         for index, line in enumerate(lines):
@@ -649,9 +666,9 @@ def assert_pairs_are_distinct(records: list[dict[str, Any]]) -> int:
     vulnerable = {r["pair_id"]: r for r in records if r.get("kind") == "vulnerable"}
     patched = {r["pair_id"]: r for r in records if r.get("kind") == "patched"}
     identical = [
-        pid for pid, after in patched.items()
-        if pid in vulnerable
-        and body(vulnerable[pid]["source"]) == body(after["source"])
+        pid
+        for pid, after in patched.items()
+        if pid in vulnerable and body(vulnerable[pid]["source"]) == body(after["source"])
     ]
     orphans = [pid for pid in vulnerable if pid not in patched]
     if identical:
@@ -668,26 +685,27 @@ def assert_pairs_are_distinct(records: list[dict[str, Any]]) -> int:
     return len(vulnerable)
 
 
-def render(
-    coverages: dict[str, Coverage], corpus: Path, records: int, pairs: int = 0
-) -> str:
-    lines = ["=" * 74,
-             "SYRTH vs Bandit vs Semgrep -- class coverage on one corpus",
-             "=" * 74,
-             f"corpus : {corpus}  ({records} records, {pairs} pairs)",
-             "",
-             "Ground truth is an independent AST scan (benchmarks.risk_metrics).",
-             "CWE attribution is each tool's own metadata; unmapped findings are",
-             "counted, never guessed into a class.",
-             ""]
-    header = (f"{'tool':<14}{'coverage':>12}{'':>7}{'sinks':>12}{'':>7}"
-              f"{'fix noticed':>14}{'still flagged':>15}{'seconds':>9}")
+def render(coverages: dict[str, Coverage], corpus: Path, records: int, pairs: int = 0) -> str:
+    lines = [
+        "=" * 74,
+        "SYRTH vs Bandit vs Semgrep -- class coverage on one corpus",
+        "=" * 74,
+        f"corpus : {corpus}  ({records} records, {pairs} pairs)",
+        "",
+        "Ground truth is an independent AST scan (benchmarks.risk_metrics).",
+        "CWE attribution is each tool's own metadata; unmapped findings are",
+        "counted, never guessed into a class.",
+        "",
+    ]
+    header = (
+        f"{'tool':<14}{'coverage':>12}{'':>7}{'sinks':>12}{'':>7}"
+        f"{'fix noticed':>14}{'still flagged':>15}{'seconds':>9}"
+    )
     lines.append(header)
     lines.append("-" * len(header))
     for name, coverage in coverages.items():
         if not coverage.available:
-            lines.append(f"{name:<14}{'unavailable':>19}{'-':>7}"
-                         f"{'-':>14}{'-':>15}{'-':>9}")
+            lines.append(f"{name:<14}{'unavailable':>19}{'-':>7}{'-':>14}{'-':>15}{'-':>9}")
             lines.append(f"               {coverage.error[:58]}")
             continue
         cls = f"{coverage.covered}/{coverage.expected}"
@@ -716,15 +734,13 @@ def render(
         # model this class", not "failed to detect it". Reporting only the first
         # number would let a reader draw the wrong conclusion in either
         # direction, so both are shown.
-        modelled = {
-            name: set(coverage.per_class_covered)
-            for name, coverage in coverages.items()
-        }
+        modelled = {name: set(coverage.per_class_covered) for name, coverage in coverages.items()}
         lines += ["", "classes each tool models at all (names anywhere on this corpus):"]
         for name in coverages:
             have = sorted(modelled.get(name, ()))
-            lines.append(f"  {name:<10} {len(have)} of {len(classes)}: "
-                         f"{', '.join(have) if have else 'none'}")
+            lines.append(
+                f"  {name:<10} {len(have)} of {len(classes)}: {', '.join(have) if have else 'none'}"
+            )
         lines += [
             "",
             "Coverage counts a class as expected whenever its sink is present in",
@@ -756,8 +772,7 @@ def render(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--dataset", default="data/corpus.jsonl")
-    parser.add_argument("--skip", nargs="*", default=(),
-                        help="tools to skip: bandit semgrep syrth")
+    parser.add_argument("--skip", nargs="*", default=(), help="tools to skip: bandit semgrep syrth")
     parser.add_argument("--json", default=None, help="write results as JSON")
     args = parser.parse_args(argv)
 
@@ -806,11 +821,9 @@ def main(argv: list[str] | None = None) -> int:
                     "sinks_covered": c.sinks_covered,
                     "sinks_expected": c.sinks_expected,
                     "sink_percent": round(c.sink_percent, 2),
-                    "classes_modelled": sorted(
-                        {k for k in c.per_class_covered}),
+                    "classes_modelled": sorted({k for k in c.per_class_covered}),
                     "per_class": {
-                        cwe: f"{c.per_class_covered.get(cwe, 0)}"
-                              f"/{c.per_class_expected.get(cwe, 0)}"
+                        cwe: f"{c.per_class_covered.get(cwe, 0)}/{c.per_class_expected.get(cwe, 0)}"
                         for cwe in sorted(c.per_class_expected)
                     },
                 }

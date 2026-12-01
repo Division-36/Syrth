@@ -147,8 +147,7 @@ class TestRenamerSoundness:
 
     def test_free_names_are_not_renamed(self):
         source = (
-            "def view(request):\n"
-            "    return render_to_response('x.html', {'a': request.POST})\n"
+            "def view(request):\n    return render_to_response('x.html', {'a': request.POST})\n"
         )
         assert "render_to_response" not in renameable_names(source)
         assert "render_to_response" in alpha_rename(source, 42)

@@ -212,9 +212,8 @@ class SanitiserBackend:
                 function=finding.function,
                 category=category,
                 backend=self.name,
-                rationale="declined: " + REFUSAL_REASON.get(
-                    category, "no mechanical fix is known for this category"
-                ),
+                rationale="declined: "
+                + REFUSAL_REASON.get(category, "no mechanical fix is known for this category"),
                 refused=True,
             )
 
@@ -226,7 +225,7 @@ class SanitiserBackend:
                 category=category,
                 backend=self.name,
                 rationale="declined: the sink argument could not be located "
-                          "unambiguously in the source",
+                "unambiguously in the source",
                 refused=True,
             )
 
@@ -473,15 +472,19 @@ class CommandBackend:
             )
         except subprocess.TimeoutExpired:
             return PatchProposal(
-                trace_id=trace.trace_id, function=finding.function,
-                category=finding.category, backend=self.name,
+                trace_id=trace.trace_id,
+                function=finding.function,
+                category=finding.category,
+                backend=self.name,
                 rationale=f"declined: the command timed out after {self.timeout}s",
                 refused=True,
             )
         except OSError as exc:
             return PatchProposal(
-                trace_id=trace.trace_id, function=finding.function,
-                category=finding.category, backend=self.name,
+                trace_id=trace.trace_id,
+                function=finding.function,
+                category=finding.category,
+                backend=self.name,
                 rationale=f"declined: the command could not be run ({exc})",
                 refused=True,
             )
@@ -490,8 +493,10 @@ class CommandBackend:
 
         if completed.returncode != 0:
             return PatchProposal(
-                trace_id=trace.trace_id, function=finding.function,
-                category=finding.category, backend=self.name,
+                trace_id=trace.trace_id,
+                function=finding.function,
+                category=finding.category,
+                backend=self.name,
                 rationale=(
                     "declined: the command exited "
                     f"{completed.returncode}: {(completed.stderr or '').strip()[:200]}"
@@ -501,8 +506,10 @@ class CommandBackend:
         patched = completed.stdout
         if not patched.strip():
             return PatchProposal(
-                trace_id=trace.trace_id, function=finding.function,
-                category=finding.category, backend=self.name,
+                trace_id=trace.trace_id,
+                function=finding.function,
+                category=finding.category,
+                backend=self.name,
                 rationale="declined: the command produced no output",
                 refused=True,
             )
@@ -597,8 +604,7 @@ def verify(
     result.accepted = result.flow_killed and not introduced and result.parses
     if result.accepted:
         result.reasons.append(
-            "verified: the targeted flow is gone, no new flow appeared, and the "
-            "file still parses"
+            "verified: the targeted flow is gone, no new flow appeared, and the file still parses"
         )
     return result
 
@@ -651,11 +657,7 @@ def propose_and_verify(
 
     while True:
         candidate = next(
-            (
-                finding
-                for finding in live.findings
-                if finding.trace_id not in handled
-            ),
+            (finding for finding in live.findings if finding.trace_id not in handled),
             None,
         )
         if candidate is None:
@@ -697,8 +699,7 @@ def render(results: Sequence[PatchResult]) -> str:
         f"proposed {len(results)}  accepted {len(accepted)}  "
         f"rejected {len(rejected)}  declined {len(refused)}"
     )
-    for group, heading in ((accepted, "ACCEPTED"), (rejected, "REJECTED"),
-                           (refused, "DECLINED")):
+    for group, heading in ((accepted, "ACCEPTED"), (rejected, "REJECTED"), (refused, "DECLINED")):
         if not group:
             continue
         lines.append("")

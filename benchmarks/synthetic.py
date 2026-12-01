@@ -16,125 +16,197 @@ import random
 # {u} = user-controlled variable name (request-derived), {x} = target name
 _VULN_TEMPLATES: list[tuple[str, str]] = [
     # CWE-89 SQLi
-    ("""def get_user(request):
+    (
+        """def get_user(request):
     {x} = request.GET.get('id')
     cursor.execute("SELECT * FROM users WHERE id = '" + {x} + "'")
     return cursor.fetchall()
-""", "CWE-89"),
-    ("""def login(request):
+""",
+        "CWE-89",
+    ),
+    (
+        """def login(request):
     {x} = request.form['username']
     db.execute("SELECT * FROM accounts WHERE user = '" + {x} + "'")
-""", "CWE-89"),
+""",
+        "CWE-89",
+    ),
     # CWE-79 XSS
-    ("""def profile(request):
+    (
+        """def profile(request):
     {x} = request.args.get('name')
     return render_template_string("<h1>Hello " + {x} + "</h1>")
-""", "CWE-79"),
-    ("""def view(request):
+""",
+        "CWE-79",
+    ),
+    (
+        """def view(request):
     {x} = request.POST['comment']
     return mark_safe("{x}") if False else HttpResponse({x})
-""", "CWE-79"),
+""",
+        "CWE-79",
+    ),
     # CWE-22 path traversal
-    ("""def download(request):
+    (
+        """def download(request):
     {x} = request.GET.get('file')
     return send_file(os.path.join(UPLOAD_DIR, {x}))
-""", "CWE-22"),
-    ("""def read_file(request):
+""",
+        "CWE-22",
+    ),
+    (
+        """def read_file(request):
     {x} = request.args['path']
     with open({x}) as f:
         return f.read()
-""", "CWE-22"),
+""",
+        "CWE-22",
+    ),
     # CWE-601 open redirect
-    ("""def redirect_view(request):
+    (
+        """def redirect_view(request):
     {x} = request.GET.get('next')
     return redirect({x})
-""", "CWE-601"),
-    ("""def go(request):
+""",
+        "CWE-601",
+    ),
+    (
+        """def go(request):
     {x} = request.values['url']
     return HttpResponseRedirect({x})
-""", "CWE-601"),
+""",
+        "CWE-601",
+    ),
     # CWE-94 RCE
-    ("""def run(request):
+    (
+        """def run(request):
     {x} = request.form['cmd']
     os.system({x})
     return {x}
-""", "CWE-94"),
-    ("""def exec_code(request):
+""",
+        "CWE-94",
+    ),
+    (
+        """def exec_code(request):
     {x} = request.POST['payload']
     eval({x})
-""", "CWE-94"),
+""",
+        "CWE-94",
+    ),
     # CWE-502 deserialization
-    ("""def load_obj(request):
+    (
+        """def load_obj(request):
     {x} = request.files['data'].read()
     return pickle.loads({x})
-""", "CWE-502"),
-    ("""def parse(request):
+""",
+        "CWE-502",
+    ),
+    (
+        """def parse(request):
     {x} = request.data
     return yaml.load({x})
-""", "CWE-502"),
+""",
+        "CWE-502",
+    ),
     # CWE-798 hardcoded credentials
-    ("""def connect():
+    (
+        """def connect():
     return mysql.connect(host="db", user="admin", password="P@ssw0rd123")
-""", "CWE-798"),
+""",
+        "CWE-798",
+    ),
     # CWE-918 SSRF
-    ("""def fetch(request):
+    (
+        """def fetch(request):
     {x} = request.GET.get('url')
     return requests.get({x})
-""", "CWE-918"),
-    ("""def proxy(request):
+""",
+        "CWE-918",
+    ),
+    (
+        """def proxy(request):
     {x} = request.args['target']
     import urllib.request
     return urllib.request.urlopen({x}).read()
-""", "CWE-918"),
+""",
+        "CWE-918",
+    ),
     # CWE-434 unrestricted upload
-    ("""def upload(request):
+    (
+        """def upload(request):
     {x} = request.files['file']
     {x}.save(os.path.join(UPLOAD_DIR, {x}.filename))
     return "ok"
-""", "CWE-434"),
+""",
+        "CWE-434",
+    ),
     # CWE-611 XXE
-    ("""def parse_xml(request):
+    (
+        """def parse_xml(request):
     {x} = request.data
     tree = etree.fromstring({x})
     return tree.tag
-""", "CWE-611"),
+""",
+        "CWE-611",
+    ),
 ]
 
 # --- safe (clean) templates --------------------------------------------------
 _SAFE_TEMPLATES: list[tuple[str, str]] = [
-    ("""def get_user(request):
+    (
+        """def get_user(request):
     {x} = request.GET.get('id')
     row = cursor.execute("SELECT * FROM users WHERE id = ?", ({x},))
     return row
-""", "CWE-89"),
-    ("""def profile(request):
+""",
+        "CWE-89",
+    ),
+    (
+        """def profile(request):
     {x} = request.args.get('name')
     return render_template("profile.html", name=escape({x}))
-""", "CWE-79"),
-    ("""def download(request):
+""",
+        "CWE-79",
+    ),
+    (
+        """def download(request):
     {x} = request.GET.get('file')
     safe = os.path.basename({x})
     return send_from_directory(UPLOAD_DIR, safe)
-""", "CWE-22"),
-    ("""@login_required
+""",
+        "CWE-22",
+    ),
+    (
+        """@login_required
 def run(request):
     {x} = request.form['cmd']
     return subprocess.run(shlex.split({x}))
-""", "CWE-94"),
-    ("""def add(a, b):
+""",
+        "CWE-94",
+    ),
+    (
+        """def add(a, b):
     return a + b
-""", None),
-    ("""def greet(name):
+""",
+        None,
+    ),
+    (
+        """def greet(name):
     return "Hello, " + name.title() + "!"
-""", None),
-    ("""class Calculator:
+""",
+        None,
+    ),
+    (
+        """class Calculator:
     def __init__(self):
         self.total = 0
 
     def add(self, value):
         self.total += value
         return self.total
-""", None),
+""",
+        None,
+    ),
 ]
 
 
@@ -165,23 +237,27 @@ def generate_dataset(
 
     for i in range(n_vulnerable):
         template, cwe = _VULN_TEMPLATES[i % len(_VULN_TEMPLATES)]
-        samples.append({
-            "id": f"vuln-{i}",
-            "code": _make_sample(template, rng),
-            "label": 1,
-            "cwe": cwe,
-            "kind": "vulnerable",
-        })
+        samples.append(
+            {
+                "id": f"vuln-{i}",
+                "code": _make_sample(template, rng),
+                "label": 1,
+                "cwe": cwe,
+                "kind": "vulnerable",
+            }
+        )
 
     for i in range(n_clean):
         template, cwe = _SAFE_TEMPLATES[i % len(_SAFE_TEMPLATES)]
-        samples.append({
-            "id": f"clean-{i}",
-            "code": _make_sample(template, rng),
-            "label": 0,
-            "cwe": cwe,
-            "kind": "clean",
-        })
+        samples.append(
+            {
+                "id": f"clean-{i}",
+                "code": _make_sample(template, rng),
+                "label": 0,
+                "cwe": cwe,
+                "kind": "clean",
+            }
+        )
 
     return samples
 
@@ -207,14 +283,15 @@ def generate_file_pairs(
             else:
                 template, _ = _SAFE_TEMPLATES[(i + j) % len(_SAFE_TEMPLATES)]
             funcs.append(_make_sample(template, rng))
-        files.append({
-            "id": f"file-{i}",
-            "code": "\n".join(funcs),
-        })
+        files.append(
+            {
+                "id": f"file-{i}",
+                "code": "\n".join(funcs),
+            }
+        )
     return files
 
 
 if __name__ == "__main__":
     data = generate_dataset(20, 10)
-    print(f"generated {len(data)} samples; "
-          f"{sum(s['label'] for s in data)} vulnerable")
+    print(f"generated {len(data)} samples; {sum(s['label'] for s in data)} vulnerable")

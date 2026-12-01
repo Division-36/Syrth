@@ -73,9 +73,7 @@ def build(competitors: dict[str, Any], trees: dict[str, Any]) -> dict[str, Any]:
             "snippet": {
                 "class_coverage": _ratio(s.get("covered", 0), s.get("expected", 0)),
                 "sink_coverage": _ratio(s.get("sinks_covered", 0), s.get("sinks_expected", 0)),
-                "fix_noticed": _ratio(
-                    s.get("fix_noticed", 0), s.get("measurable_pairs", 0)
-                ),
+                "fix_noticed": _ratio(s.get("fix_noticed", 0), s.get("measurable_pairs", 0)),
             },
             "tree": {
                 "advisory_file": _ratio(*w.get("labelled_file_hits", (0, 0))),
@@ -102,7 +100,9 @@ def build(competitors: dict[str, Any], trees: dict[str, Any]) -> dict[str, Any]:
         if not instruments[name]["tree"]:
             missing.append("tree layer")
         if missing:
-            warnings.append(f"{LABELS[name]} lacks capability/measurement data: {', '.join(missing)}")
+            warnings.append(
+                f"{LABELS[name]} lacks capability/measurement data: {', '.join(missing)}"
+            )
     for name, row in instruments.items():
         for layer in ("snippet", "tree"):
             for key, value in row[layer].items():
@@ -113,22 +113,25 @@ def build(competitors: dict[str, Any], trees: dict[str, Any]) -> dict[str, Any]:
         "sink_coverage": {
             "leader": LABELS["syrth"],
             "ours": count_of("syrth", ("snippet", "sink_coverage")),
-            "next_best": max(count_of(n, ("snippet", "sink_coverage"))
-                             for n in INSTRUMENTS if n != "syrth"),
+            "next_best": max(
+                count_of(n, ("snippet", "sink_coverage")) for n in INSTRUMENTS if n != "syrth"
+            ),
             "population": instruments["syrth"]["snippet"]["sink_coverage"]["of"],
         },
         "class_coverage": {
             "leader": LABELS["syrth"],
             "ours": count_of("syrth", ("snippet", "class_coverage")),
-            "next_best": max(count_of(n, ("snippet", "class_coverage"))
-                             for n in INSTRUMENTS if n != "syrth"),
+            "next_best": max(
+                count_of(n, ("snippet", "class_coverage")) for n in INSTRUMENTS if n != "syrth"
+            ),
             "population": instruments["syrth"]["snippet"]["class_coverage"]["of"],
         },
         "advisory_function": {
             "leader": LABELS["syrth"],
             "ours": count_of("syrth", ("tree", "advisory_function")),
-            "next_best": max(count_of(n, ("tree", "advisory_function"))
-                             for n in INSTRUMENTS if n != "syrth"),
+            "next_best": max(
+                count_of(n, ("tree", "advisory_function")) for n in INSTRUMENTS if n != "syrth"
+            ),
             "population": instruments["syrth"]["tree"]["advisory_function"]["of"],
         },
     }

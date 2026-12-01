@@ -259,9 +259,7 @@ class Trace:
     def from_dict(cls, data: Mapping[str, Any]) -> Trace:
         schema = int(data.get("schema", 0))
         if schema != SCHEMA_VERSION:
-            raise ValueError(
-                f"Trace schema {schema} is not supported (expected {SCHEMA_VERSION})"
-            )
+            raise ValueError(f"Trace schema {schema} is not supported (expected {SCHEMA_VERSION})")
         return cls(
             function=str(data.get("function", "")),
             lineno=int(data.get("lineno", 0)),

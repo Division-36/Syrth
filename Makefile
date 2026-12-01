@@ -57,6 +57,11 @@ test-verbose:
 
 lint:
 	$(PYTHON) -m ruff check syrth tests benchmarks tools
+	$(PYTHON) -m ruff format --check syrth tests benchmarks tools
+
+format:
+	$(PYTHON) -m ruff format syrth tests benchmarks tools
+	$(PYTHON) -m ruff check syrth tests benchmarks tools --fix
 
 check: lint test
 

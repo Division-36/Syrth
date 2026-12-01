@@ -86,9 +86,22 @@ MAX_FILE_BYTES = 4 * 1024 * 1024
 #: Directories never walked during a repository scan.
 PRUNED_DIRECTORIES = frozenset(
     {
-        ".git", ".hg", ".svn", "__pycache__", ".mypy_cache", ".pytest_cache",
-        ".ruff_cache", "node_modules", ".tox", ".venv", "venv", "env",
-        "build", "dist", ".eggs", "site-packages",
+        ".git",
+        ".hg",
+        ".svn",
+        "__pycache__",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        "node_modules",
+        ".tox",
+        ".venv",
+        "venv",
+        "env",
+        "build",
+        "dist",
+        ".eggs",
+        "site-packages",
     }
 )
 
@@ -273,7 +286,8 @@ def _sinks_for_category(
     and an empty ``sink_call`` is the honest report there, not a missing value.
     """
     canonical = [
-        sink for sink in function.sinks
+        sink
+        for sink in function.sinks
         if (spec := SINK_SPECS.get(sink)) is not None and spec.category == category
     ]
     if not canonical:
@@ -283,10 +297,7 @@ def _sinks_for_category(
     # only. Without this a call appearing twice produced
     # ``sink_call="os.path.join,os.path.join"``, which is not a call site.
     calls = list(
-        dict.fromkeys(
-            name for name in function.calls
-            if canonical_sink(name, bindings) in wanted
-        )
+        dict.fromkeys(name for name in function.calls if canonical_sink(name, bindings) in wanted)
     )
     return canonical, calls
 
@@ -347,16 +358,12 @@ def _containment_evidence(
     return guarded
 
 
-
-def _guarding_callee(
-    function: FunctionTrace, guarded_callees: set[str]
-) -> frozenset[str]:
+def _guarding_callee(function: FunctionTrace, guarded_callees: set[str]) -> frozenset[str]:
     """Which guard-dominated callees this function calls."""
     if not guarded_callees:
         return frozenset()
     called = frozenset(function.calls)
     return called & guarded_callees
-
 
 
 def _cross_to_dict(trace: CrossFunctionTrace) -> dict[str, Any]:
@@ -514,9 +521,7 @@ class SyrthScanner:
         merged.parse_errors = sorted(set(merged.parse_errors))
         return merged
 
-    def scan_source_pair(
-        self, before: str, after: str, filename: str = "<source>"
-    ) -> Any:
+    def scan_source_pair(self, before: str, after: str, filename: str = "<source>") -> Any:
         """Convenience wrapper: scan two revisions and diff them."""
         from .diff import diff_reports
 
@@ -572,9 +577,7 @@ class SyrthScanner:
                     # a correct observation of a sink contact made invisible, and
                     # then counted as a false alarm. So the finding stays, with its
                     # likelihood lowered and the reason stated.
-                    finding.confidence = min(
-                        finding.confidence, CONTAINMENT_GUARD_CONFIDENCE
-                    )
+                    finding.confidence = min(finding.confidence, CONTAINMENT_GUARD_CONFIDENCE)
                     finding.reasons = (reason,) + tuple(finding.reasons)
                 report.findings.append(finding)
 
@@ -616,7 +619,8 @@ class SyrthScanner:
                 if not result.predicted:
                     result = classify_sink_categories([category])
                 canonical, calls_as_written = _sinks_for_category(
-                    function, category, file_trace.bindings)
+                    function, category, file_trace.bindings
+                )
                 weak.append(
                     Finding(
                         function=function.name,
@@ -633,8 +637,7 @@ class SyrthScanner:
                         file=file_trace.path,
                         model=self.model_label,
                         reasons=(
-                            f"reaches a {category} sink but no external origin "
-                            f"was confirmed",
+                            f"reaches a {category} sink but no external origin was confirmed",
                         ),
                         below_threshold=False,
                         ood=False,
@@ -701,8 +704,11 @@ class SyrthScanner:
             vector = self.extractor.extract_function(function, file_trace)
             prediction = self.classifier.predict_single(vector)
         except Exception as exc:  # noqa: BLE001 - a model error is not a scan error
-            return None, False, "rule", (
-                f"ML scoring unavailable for this function ({type(exc).__name__})",
+            return (
+                None,
+                False,
+                "rule",
+                (f"ML scoring unavailable for this function ({type(exc).__name__})",),
             )
         cwe = prediction.get("predicted_cwe", "")
         confidence = float(prediction.get("confidence", 0.0))
@@ -710,9 +716,7 @@ class SyrthScanner:
         if cwe and cwe != trace.cwe:
             # Reported, never silently applied: a disagreement between the model
             # and the confirmed trace is information for the reader.
-            reasons.append(
-                f"ML suggested {cwe}; the confirmed flow is {trace.cwe}, which wins"
-            )
+            reasons.append(f"ML suggested {cwe}; the confirmed flow is {trace.cwe}, which wins")
         return confidence, bool(prediction.get("ood", False)), "hybrid", tuple(reasons)
 
     @staticmethod
@@ -903,30 +907,46 @@ def build_cli_parser() -> argparse.ArgumentParser:
     )
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--file", help="Scan a single file")
-    target.add_argument("--path", action="append", default=[],
-                        help="Scan a file or directory (repeatable)")
+    target.add_argument(
+        "--path", action="append", default=[], help="Scan a file or directory (repeatable)"
+    )
     target.add_argument("--stdin", action="store_true", help="Read source from stdin")
     parser.add_argument("--json", action="store_true", help="Emit JSON")
     parser.add_argument("--sarif", action="store_true", help="Emit SARIF 2.1.0")
-    parser.add_argument("--traces", action="store_true",
-                        help="Emit the raw trace certificates")
+    parser.add_argument("--traces", action="store_true", help="Emit the raw trace certificates")
     parser.add_argument("--model", default=None, help="Path to an XGBoost model bundle")
-    parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD,
-                        help="Confidence below which findings are withheld")
-    parser.add_argument("--no-interprocedural", action="store_true",
-                        help="Disable cross-function resolution")
+    parser.add_argument(
+        "--threshold",
+        type=float,
+        default=DEFAULT_THRESHOLD,
+        help="Confidence below which findings are withheld",
+    )
+    parser.add_argument(
+        "--no-interprocedural", action="store_true", help="Disable cross-function resolution"
+    )
     parser.add_argument("--suppress", default=None, help="Path to a suppression file")
-    parser.add_argument("--fix", action="store_true",
-                        help="Propose a patch for each finding and verify it "
-                             "mechanically")
-    parser.add_argument("--fix-apply", action="store_true",
-                        help="With --fix, print the patched source instead of "
-                             "the report")
-    parser.add_argument("--patch-command", default=None,
-                        help="External command that produces patches; receives "
-                             "the source path and writes the rewrite to stdout")
-    parser.add_argument("--fail-on", choices=["never", "high", "any"], default="never",
-                        help="Exit non-zero when a finding at or above this level exists")
+    parser.add_argument(
+        "--fix",
+        action="store_true",
+        help="Propose a patch for each finding and verify it mechanically",
+    )
+    parser.add_argument(
+        "--fix-apply",
+        action="store_true",
+        help="With --fix, print the patched source instead of the report",
+    )
+    parser.add_argument(
+        "--patch-command",
+        default=None,
+        help="External command that produces patches; receives "
+        "the source path and writes the rewrite to stdout",
+    )
+    parser.add_argument(
+        "--fail-on",
+        choices=["never", "high", "any"],
+        default="never",
+        help="Exit non-zero when a finding at or above this level exists",
+    )
     parser.add_argument("--version", action="version", version=f"syrth {__version__}")
     return parser
 
@@ -937,8 +957,7 @@ def _should_fail(report: ScanReport, level: str) -> bool:
         return False
     if level == "any":
         return bool(report.findings)
-    return any(SEVERITY_RANK.get(f.severity, 0) >= SEVERITY_RANK["high"]
-               for f in report.findings)
+    return any(SEVERITY_RANK.get(f.severity, 0) >= SEVERITY_RANK["high"] for f in report.findings)
 
 
 def _render_text(report: ScanReport, show_suppressed: bool = True) -> str:
@@ -963,9 +982,7 @@ def _render_text(report: ScanReport, show_suppressed: bool = True) -> str:
         )
     )
     if report.cross_function:
-        lines.append(
-            f"cross-function flows resolved: {len(report.cross_function)}"
-        )
+        lines.append(f"cross-function flows resolved: {len(report.cross_function)}")
     lines.append("=" * 72)
 
     if not report.findings:
@@ -1019,8 +1036,10 @@ def main(argv: list[str] | None = None) -> int:
         interprocedural=not args.no_interprocedural,
     )
     if scanner.model_error:
-        print(f"[warn] ML model unavailable, running rules-only: {scanner.model_error}",
-              file=sys.stderr)
+        print(
+            f"[warn] ML model unavailable, running rules-only: {scanner.model_error}",
+            file=sys.stderr,
+        )
 
     try:
         if args.stdin:
@@ -1049,7 +1068,8 @@ def main(argv: list[str] | None = None) -> int:
 
         try:
             source_text = (
-                sys.stdin.read() if args.stdin
+                sys.stdin.read()
+                if args.stdin
                 else Path(args.file).read_text(encoding="utf-8", errors="replace")
             )
         except OSError as exc:
@@ -1063,15 +1083,12 @@ def main(argv: list[str] | None = None) -> int:
 
                 from .patch import CommandBackend
 
-                backend = CommandBackend(shlex_parser.split(args.patch_command),
-                                         name="command")
+                backend = CommandBackend(shlex_parser.split(args.patch_command), name="command")
             except (ValueError, FileNotFoundError) as exc:
                 print(f"[error] unusable --patch-command: {exc}", file=sys.stderr)
                 return 2
 
-        results, patched = propose_and_verify(
-            source_text, report, backend, scanner, apply=True
-        )
+        results, patched = propose_and_verify(source_text, report, backend, scanner, apply=True)
         if args.fix_apply:
             print(patched)
             return 0

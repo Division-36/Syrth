@@ -47,9 +47,7 @@ class TestLayout:
         assert len(set(FEATURE_NAMES)) == len(FEATURE_NAMES)
 
     def test_group_indices_tile_the_vector(self):
-        indices = sorted(
-            i for group in FEATURE_INDEX.values() for i in group.values()
-        )
+        indices = sorted(i for group in FEATURE_INDEX.values() for i in group.values())
         assert indices == list(range(NUM_FEATURES))
 
     def test_schema_is_described(self):
@@ -84,7 +82,7 @@ class TestRenameInvariance:
         a = vector_of(extractor, 'def h(z):\n    q = z\n    cur.execute("S" + q)\n')
         b = vector_of(
             extractor,
-            'def h(z):\n    a_completely_other_name = z\n'
+            "def h(z):\n    a_completely_other_name = z\n"
             '    cur.execute("S" + a_completely_other_name)\n',
         )
         assert a == b
@@ -124,9 +122,7 @@ class TestTaintFeatures:
         assert value(vec, "sink_count") == 1.0
 
     def test_request_origin_is_recorded(self, extractor):
-        vec = vector_of(
-            extractor, 'def v(request):\n    os.system(request.GET["c"])\n'
-        )
+        vec = vector_of(extractor, 'def v(request):\n    os.system(request.GET["c"])\n')
         assert value(vec, "origin_request") == 1.0
         assert value(vec, "origin_param") == 0.0
 
@@ -139,11 +135,10 @@ class TestTaintFeatures:
         assert value(vec, "flow_count") >= 0.0
 
     def test_path_length_features(self, extractor):
-        short = vector_of(extractor, 'def v(x):\n    os.system(x)\n')
+        short = vector_of(extractor, "def v(x):\n    os.system(x)\n")
         long = vector_of(
             extractor,
-            'def v(x):\n    a = x\n    b = "x" + a\n    c = "y" + b\n'
-            '    os.system(c)\n',
+            'def v(x):\n    a = x\n    b = "x" + a\n    c = "y" + b\n    os.system(c)\n',
         )
         assert value(long, "max_path_length") > value(short, "max_path_length")
 
@@ -159,14 +154,10 @@ class TestSanitiserFeatures:
 
     def test_each_category_typed_kill_maps_to_its_feature(self, extractor):
         cases = [
-            ('import os\ndef v(x):\n    open("/d/" + os.path.basename(x))\n',
-             "kill_path_basename"),
-            ('import html\ndef v(x):\n    return mark_safe(html.escape(x))\n',
-             "kill_html_escape"),
-            ('def v(x):\n    cur.execute("S" + str(int(x)))\n',
-             "kill_numeric_coercion"),
-            ('import yaml\ndef v(x):\n    return yaml.safe_load(x)\n',
-             "kill_safe_deserialiser"),
+            ('import os\ndef v(x):\n    open("/d/" + os.path.basename(x))\n', "kill_path_basename"),
+            ("import html\ndef v(x):\n    return mark_safe(html.escape(x))\n", "kill_html_escape"),
+            ('def v(x):\n    cur.execute("S" + str(int(x)))\n', "kill_numeric_coercion"),
+            ("import yaml\ndef v(x):\n    return yaml.safe_load(x)\n", "kill_safe_deserialiser"),
         ]
         for code, feature in cases:
             assert value(vector_of(extractor, code), feature) == 1.0, feature
@@ -174,21 +165,19 @@ class TestSanitiserFeatures:
 
 class TestSinkShapeFeatures:
     def test_high_risk_split(self, extractor):
-        exec_vec = vector_of(extractor, 'def v(x):\n    os.system(x)\n')
+        exec_vec = vector_of(extractor, "def v(x):\n    os.system(x)\n")
         sql_vec = vector_of(extractor, 'def v(x):\n    cur.execute("S" + x)\n')
         assert exec_vec[FEATURE_NAMES.index("sink_high_risk")] == 1.0
         assert sql_vec[FEATURE_NAMES.index("sink_low_risk")] == 1.0
 
     def test_family_flags(self, extractor):
-        deser = vector_of(extractor, 'import pickle\ndef v(x):\n    pickle.loads(x)\n')
+        deser = vector_of(extractor, "import pickle\ndef v(x):\n    pickle.loads(x)\n")
         assert deser[FEATURE_NAMES.index("sink_deser")] == 1.0
-        net = vector_of(extractor, 'import requests\ndef v(u):\n    requests.get(u)\n')
+        net = vector_of(extractor, "import requests\ndef v(u):\n    requests.get(u)\n")
         assert net[FEATURE_NAMES.index("sink_network")] == 1.0
 
     def test_keyword_sink_argument_is_flagged(self, extractor):
-        vec = vector_of(
-            extractor, 'def v(x):\n    cur.execute(query="SELECT " + x)\n'
-        )
+        vec = vector_of(extractor, 'def v(x):\n    cur.execute(query="SELECT " + x)\n')
         assert vec[FEATURE_NAMES.index("sink_at_keyword")] == 1.0
         assert vec[FEATURE_NAMES.index("sink_at_positional")] == 0.0
 
@@ -201,20 +190,16 @@ class TestContextFeatures:
         assert vec[FEATURE_NAMES.index("framework_django")] == 0.0
 
     def test_auth_decorator_flag(self, extractor):
-        vec = vector_of(
-            extractor, '@login_required\ndef v(x):\n    os.system(x)\n'
-        )
+        vec = vector_of(extractor, "@login_required\ndef v(x):\n    os.system(x)\n")
         assert vec[FEATURE_NAMES.index("has_auth_decorator")] == 1.0
         assert vec[FEATURE_NAMES.index("has_csrf_exempt")] == 0.0
 
     def test_csrf_exempt_flag(self, extractor):
-        vec = vector_of(extractor, '@csrf_exempt\ndef v(x):\n    os.system(x)\n')
+        vec = vector_of(extractor, "@csrf_exempt\ndef v(x):\n    os.system(x)\n")
         assert vec[FEATURE_NAMES.index("has_csrf_exempt")] == 1.0
 
     def test_sql_literal_flag(self, extractor):
-        vec = vector_of(
-            extractor, 'def v():\n    cur.execute("SELECT * FROM t")\n'
-        )
+        vec = vector_of(extractor, 'def v():\n    cur.execute("SELECT * FROM t")\n')
         assert vec[FEATURE_NAMES.index("has_sql_literal")] == 1.0
 
     def test_parse_error_flag(self, extractor):
@@ -229,18 +214,14 @@ class TestStructuralFeatures:
     def test_counts(self, extractor):
         vec = vector_of(
             extractor,
-            "def v(a, b):\n"
-            '    cur.execute("SELECT " + a)\n'
-            "    return b\n",
+            'def v(a, b):\n    cur.execute("SELECT " + a)\n    return b\n',
         )
         assert value(vec, "arg_count") == 2.0
         assert value(vec, "return_count") == 1.0
         assert value(vec, "call_count") >= 1.0
 
     def test_line_span(self, extractor):
-        vec = vector_of(
-            extractor, "def v(a):\n    cur.execute('SELECT ' + a)\n    return 1\n"
-        )
+        vec = vector_of(extractor, "def v(a):\n    cur.execute('SELECT ' + a)\n    return 1\n")
         assert value(vec, "line_span") >= 1.0
 
 

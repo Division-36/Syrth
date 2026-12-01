@@ -60,23 +60,26 @@ def adjudicateable(records, scanner) -> list[dict]:
         for finding in report.findings:
             named.setdefault(finding.cwe, set()).add(finding.sink_call)
             detectors.setdefault(finding.cwe, set()).add(
-                "pattern" if finding.detector == "pattern" else "confirmed")
+                "pattern" if finding.detector == "pattern" else "confirmed"
+            )
 
         disputed = sorted(set(named) - want)
         if disputed:
-            cases.append({
-                "case": f"disputed-{index:04d}",
-                "reason": "reported, but the independent scan sees no such sink",
-                "group": record.group,
-                "label": record.label,
-                "kind": getattr(record, "kind", "") or _kind_of(index),
-                "tier": getattr(record, "tier", ""),
-                "classes_disputed": disputed,
-                "classes_scan_agrees": sorted(want),
-                "claimed_sinks": {c: sorted(named[c]) for c in disputed},
-                "detector": {c: sorted(detectors.get(c, ())) for c in disputed},
-                "source": record.source,
-            })
+            cases.append(
+                {
+                    "case": f"disputed-{index:04d}",
+                    "reason": "reported, but the independent scan sees no such sink",
+                    "group": record.group,
+                    "label": record.label,
+                    "kind": getattr(record, "kind", "") or _kind_of(index),
+                    "tier": getattr(record, "tier", ""),
+                    "classes_disputed": disputed,
+                    "classes_scan_agrees": sorted(want),
+                    "claimed_sinks": {c: sorted(named[c]) for c in disputed},
+                    "detector": {c: sorted(detectors.get(c, ())) for c in disputed},
+                    "source": record.source,
+                }
+            )
 
     return cases
 
@@ -107,27 +110,32 @@ def survivors(records, scanner) -> list[dict]:
             continue
         vulnerable_record, patched_record = vulnerable[0], patched[0]
         cwe = vulnerable_record.label
-        patched_report = scanner.scan_source(
-            patched_record.source, patched_record.group)
+        patched_report = scanner.scan_source(patched_record.source, patched_record.group)
         still = [f for f in patched_report.findings if f.cwe == cwe]
         if not still:
             continue
-        cases.append({
-            "case": f"survivor-{pair_id}".replace(":", "_")[:70],
-            "pair_id": pair_id,
-            "reason": ("the patch is applied and the class is still "
-                       "reported; judge whether the guard closes the path"),
-            "group": vulnerable_record.group,
-            "label": cwe,
-            "kind": "patched",
-            "tier": getattr(patched_record, "tier", ""),
-            "detector": {cwe: sorted(
-                "pattern" if f.detector == "pattern" else "confirmed"
-                for f in still)},
-            "claimed_sinks": {cwe: sorted(f.sink_call for f in still)},
-            "source": patched_record.source,
-            "vulnerable_source": vulnerable_record.source,
-        })
+        cases.append(
+            {
+                "case": f"survivor-{pair_id}".replace(":", "_")[:70],
+                "pair_id": pair_id,
+                "reason": (
+                    "the patch is applied and the class is still "
+                    "reported; judge whether the guard closes the path"
+                ),
+                "group": vulnerable_record.group,
+                "label": cwe,
+                "kind": "patched",
+                "tier": getattr(patched_record, "tier", ""),
+                "detector": {
+                    cwe: sorted(
+                        "pattern" if f.detector == "pattern" else "confirmed" for f in still
+                    )
+                },
+                "claimed_sinks": {cwe: sorted(f.sink_call for f in still)},
+                "source": patched_record.source,
+                "vulnerable_source": vulnerable_record.source,
+            }
+        )
     return cases
 
 
@@ -135,9 +143,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--dataset", default="data/corpus.jsonl")
     parser.add_argument("--out", default="data/adjudication_queue.json")
-    parser.add_argument("--include", nargs="*",
-                        default=["disputed", "survivor"],
-                        choices=["disputed", "survivor"])
+    parser.add_argument(
+        "--include", nargs="*", default=["disputed", "survivor"], choices=["disputed", "survivor"]
+    )
     parser.add_argument("--limit", type=int, default=0)
     args = parser.parse_args(argv)
 
@@ -154,17 +162,18 @@ def main(argv: list[str] | None = None) -> int:
 
     out = pathlib.Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(cases, indent=2, ensure_ascii=False),
-                   encoding="utf-8")
+    out.write_text(json.dumps(cases, indent=2, ensure_ascii=False), encoding="utf-8")
 
     sizes = [len(c["source"]) for c in cases]
     print(f"adjudication cases : {len(cases)}")
     print(f"  disputed         : {sum(1 for c in cases if c['case'].startswith('disputed'))}")
     print(f"  kill-survivors   : {sum(1 for c in cases if c['case'].startswith('survivor'))}")
     if sizes:
-        print(f"source size: total {sum(sizes) / 1024:.0f} KB, "
-              f"median {sorted(sizes)[len(sizes) // 2]} chars, "
-              f"max {max(sizes)} chars")
+        print(
+            f"source size: total {sum(sizes) / 1024:.0f} KB, "
+            f"median {sorted(sizes)[len(sizes) // 2]} chars, "
+            f"max {max(sizes)} chars"
+        )
     print(f"-> {out}")
     return 0
 

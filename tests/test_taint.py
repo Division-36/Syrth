@@ -81,8 +81,7 @@ class TestTaintValue:
 def _spec(name, kills=(), produces=(), full=True):
     from syrth.registry import KillSpec
 
-    return KillSpec(name=name, kills=frozenset(kills), produces=frozenset(produces),
-                    full=full)
+    return KillSpec(name=name, kills=frozenset(kills), produces=frozenset(produces), full=full)
 
 
 class TestTaintEngineResolution:
@@ -144,23 +143,22 @@ class TestTaintEnginePropagation:
         assert len(engine.merge([left, right]).path) == 2
 
     def test_merge_intersects_neutralisation(self, engine):
-        safe = TaintValue(origins=frozenset({Origin.PARAM}),
-                          neutralised=frozenset({Category.EXEC}))
+        safe = TaintValue(origins=frozenset({Origin.PARAM}), neutralised=frozenset({Category.EXEC}))
         unsafe = TaintValue(origins=frozenset({Origin.ENV}))
         merged = engine.merge([safe, unsafe])
         assert not merged.sanitised_for(Category.EXEC)
 
     def test_merge_ignores_clean_operands_when_intersecting(self, engine):
         """A literal beside a sanitised value must not launder the sanitiser."""
-        safe = TaintValue(origins=frozenset({Origin.PARAM}),
-                          neutralised=frozenset({Category.EXEC}))
+        safe = TaintValue(origins=frozenset({Origin.PARAM}), neutralised=frozenset({Category.EXEC}))
         literal = TaintValue(constant=True)
         assert engine.merge([literal, safe]).sanitised_for(Category.EXEC)
 
     def test_assignment_binding(self, engine):
         state = TaintState()
-        engine.propagate_through_assignment("cmd", TaintValue(
-            origins=frozenset({Origin.PARAM})), state)
+        engine.propagate_through_assignment(
+            "cmd", TaintValue(origins=frozenset({Origin.PARAM})), state
+        )
         assert state.value("cmd").tainted
 
     def test_call_result_inherits_argument_taint(self, engine):
@@ -183,27 +181,40 @@ class TestCheckSink:
         assert engine.check_sink("SQL_EXECUTE", [Origin.PARAM], Category.SQL) == "report"
 
     def test_suppresses_a_fully_neutralised_flow(self, engine):
-        assert engine.check_sink(
-            "SQL_EXECUTE", [Origin.PARAM], Category.SQL,
-            neutralised=[Category.SQL],
-        ) == "suppressed"
+        assert (
+            engine.check_sink(
+                "SQL_EXECUTE",
+                [Origin.PARAM],
+                Category.SQL,
+                neutralised=[Category.SQL],
+            )
+            == "suppressed"
+        )
 
     def test_downgrades_a_partially_mitigated_flow(self, engine):
-        assert engine.check_sink(
-            "SQL_EXECUTE", [Origin.PARAM], Category.SQL, partial=[Category.SQL],
-        ) == "partial"
+        assert (
+            engine.check_sink(
+                "SQL_EXECUTE",
+                [Origin.PARAM],
+                Category.SQL,
+                partial=[Category.SQL],
+            )
+            == "partial"
+        )
 
     def test_no_origins_means_no_flow(self, engine):
         assert engine.check_sink("SQL_EXECUTE", [], Category.SQL) == "suppressed"
 
     def test_flow_tokens(self, engine):
         assert engine.flows_for([Origin.ENV, Origin.PARAM], "EXEC_COMMAND") == [
-            "flow:ENV->EXEC_COMMAND", "flow:PARAM->EXEC_COMMAND",
+            "flow:ENV->EXEC_COMMAND",
+            "flow:PARAM->EXEC_COMMAND",
         ]
 
     def test_tainted_tokens_are_sorted(self, engine):
         assert engine.tainted_tokens(["os.system", "EXEC_COMMAND"]) == [
-            "tainted:EXEC_COMMAND", "tainted:os.system"
+            "tainted:EXEC_COMMAND",
+            "tainted:os.system",
         ]
 
 
@@ -219,7 +230,7 @@ class TestParserIntegration:
 
     def test_request_to_sink(self):
         found = self.traces(
-            'def v(request):\n'
+            "def v(request):\n"
             '    uid = request.GET.get("id")\n'
             '    cur.execute("SELECT * FROM t WHERE id=" + uid)\n'
         )
@@ -227,14 +238,14 @@ class TestParserIntegration:
         assert Origin.REQUEST in found[0].origins
 
     def test_parameter_to_sink(self):
-        found = self.traces('def v(cmd):\n    os.system(cmd)\n')
+        found = self.traces("def v(cmd):\n    os.system(cmd)\n")
         assert Origin.PARAM in found[0].origins
 
     def test_no_source_means_no_flow(self):
         assert self.traces('def v():\n    os.system("ls")\n') == []
 
     def test_flow_tokens_are_derived_from_traces(self):
-        trace = self.parser.parse('def v(a):\n    os.system(a)\n')
+        trace = self.parser.parse("def v(a):\n    os.system(a)\n")
         assert trace.functions[0].flows == ["flow:PARAM->EXEC_COMMAND"]
 
     def test_sanitised_flow_produces_no_token(self):
@@ -252,18 +263,17 @@ class TestParserIntegration:
         handed straight to ``mark_safe`` is a constant at runtime and is
         suppressed separately.
         """
-        found = self.traces(
-            'def v():\n    x = "<b>x</b>"\n    return mark_safe(x)\n'
-        )
+        found = self.traces('def v():\n    x = "<b>x</b>"\n    return mark_safe(x)\n')
         assert found and found[0].detector == "amplifier"
         assert found[0].origins == ()
 
     def test_amplifier_on_a_literal_is_not_reported(self):
         assert not [
-            t for t in self.traces('def v():\n    return mark_safe("<b>x</b>")\n')
+            t
+            for t in self.traces('def v():\n    return mark_safe("<b>x</b>")\n')
             if t.detector == "amplifier"
         ]
 
     def test_module_scope_flow(self):
-        trace = self.parser.parse('import os\nos.system(input())\n')
+        trace = self.parser.parse("import os\nos.system(input())\n")
         assert any(t.sink == "EXEC_COMMAND" for t in trace.module_traces)

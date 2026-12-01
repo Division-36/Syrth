@@ -145,11 +145,7 @@ def _all_trace_ids(report: Any) -> set[str]:
 
 def _significant_lines(source: str) -> list[str]:
     """The lines of a source that could identify it."""
-    return [
-        line.strip()
-        for line in source.splitlines()
-        if len(line.strip()) >= MIN_LEAK_LINE
-    ]
+    return [line.strip() for line in source.splitlines() if len(line.strip()) >= MIN_LEAK_LINE]
 
 
 def _normalise(text: str) -> str:
@@ -178,9 +174,7 @@ def assert_no_leakage(
     for field in FORBIDDEN_IN_INSTRUCTIONS:
         value = meta.get(field) or ""
         if value and value in instructions:
-            raise LeakageError(
-                f"the prompt's instructions name the corpus {field}: {value!r}"
-            )
+            raise LeakageError(f"the prompt's instructions name the corpus {field}: {value!r}")
     vulnerable_lines = {_normalise(line) for line in meta.get("source", "").splitlines()}
     prompt_lines = {_normalise(line) for line in prompt.splitlines()}
     patched_only = {
@@ -190,9 +184,7 @@ def assert_no_leakage(
     } - vulnerable_lines
     leaked = sorted(patched_only & prompt_lines)
     if leaked:
-        raise LeakageError(
-            f"the prompt contains a line of the patched source: {leaked[0]!r}"
-        )
+        raise LeakageError(f"the prompt contains a line of the patched source: {leaked[0]!r}")
     for line in _significant_lines(meta.get("source", "")):
         if _normalise(line) not in prompt_lines:
             raise LeakageError(
@@ -266,11 +258,7 @@ def strip_fences(text: str) -> str:
 
 
 def _tokens(lines: Iterable[str]) -> set[str]:
-    return {
-        token
-        for line in lines
-        for token in re.findall(r"[A-Za-z_][A-Za-z_0-9]*", line)
-    }
+    return {token for line in lines for token in re.findall(r"[A-Za-z_][A-Za-z_0-9]*", line)}
 
 
 def _changed_lines(before: str, after: str) -> list[str]:
@@ -405,11 +393,14 @@ def verify(dataset: str, responses: str, output: str) -> int:
         new_label_ids = after_ids - before_ids
         new_any_ids = _all_trace_ids(after) - _all_trace_ids(before)
         flow_gone = bool(before_ids) and not after_ids
-        function_present = re.search(
-            rf"^\s*def\s+{re.escape(_labelled_function(meta.get('function', '')))}\b",
-            answer,
-            re.M,
-        ) is not None
+        function_present = (
+            re.search(
+                rf"^\s*def\s+{re.escape(_labelled_function(meta.get('function', '')))}\b",
+                answer,
+                re.M,
+            )
+            is not None
+        )
         parsed = not after.parse_errors and function_present
         sink_call = meta.get("sink_call") or ""
         sink_present = bool(sink_call) and sink_call in answer
@@ -552,13 +543,13 @@ def collect(manifest_path: str, answers_dir: str, output: str, agent: str) -> in
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Certificate-verified patch verification."
-    )
+    parser = argparse.ArgumentParser(description="Certificate-verified patch verification.")
     parser.add_argument("step", choices=("prepare", "collect", "verify"))
     parser.add_argument("--dataset", default="data/corpus.jsonl")
     parser.add_argument("--responses", default="data/patch_responses.jsonl")
-    parser.add_argument("--manifest", default="experiments/scratch/patch-verification/manifest.json")
+    parser.add_argument(
+        "--manifest", default="experiments/scratch/patch-verification/manifest.json"
+    )
     parser.add_argument("--answers-dir", default="experiments/scratch/patch-verification")
     parser.add_argument("--agent", default="opencode subagent")
     parser.add_argument("--json", default=None)

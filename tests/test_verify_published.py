@@ -84,9 +84,7 @@ class TestPaths:
     """A path is the same path on every platform."""
 
     def test_a_separator_is_not_a_difference(self):
-        differences = _compare(
-            {"corpus": "data\\corpus.jsonl"}, {"corpus": "data/corpus.jsonl"}
-        )
+        differences = _compare({"corpus": "data\\corpus.jsonl"}, {"corpus": "data/corpus.jsonl"})
         assert differences == []
 
     def test_the_file_name_is_read_through_either_separator(self):
@@ -95,9 +93,7 @@ class TestPaths:
         assert _file_name("corpus.jsonl") == "corpus.jsonl"
 
     def test_a_different_corpus_file_is_a_difference(self):
-        differences = _compare(
-            {"dataset": "data/corpus.jsonl"}, {"dataset": "data/other.jsonl"}
-        )
+        differences = _compare({"dataset": "data/corpus.jsonl"}, {"dataset": "data/other.jsonl"})
         assert differences
 
     def test_the_corpus_fields_are_the_ones_that_name_the_corpus(self):
@@ -125,9 +121,7 @@ class TestPublishedFiles:
         except (OSError, subprocess.CalledProcessError):  # pragma: no cover
             pytest.skip("git is not available")
         published = {
-            Path(line).name
-            for line in completed.stdout.splitlines()
-            if line.endswith(".json")
+            Path(line).name for line in completed.stdout.splitlines() if line.endswith(".json")
         }
         known = {Path(name).name for name in EXPECTED_KEYS}
         # The manifest describes the corpus; it is not a measurement.

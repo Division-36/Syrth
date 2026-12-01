@@ -50,9 +50,7 @@ def _function_at(source_path: pathlib.Path, line: int) -> str:
                 spans.append((node.lineno, node.end_lineno or node.lineno, node.name))
         _FUNCTION_CACHE[key] = spans
     matching = [
-        (end - start, name)
-        for start, end, name in _FUNCTION_CACHE[key]
-        if start <= line <= end
+        (end - start, name) for start, end, name in _FUNCTION_CACHE[key] if start <= line <= end
     ]
     return min(matching)[1] if matching else ""
 
@@ -73,9 +71,7 @@ def _git(clone: pathlib.Path, *args: str) -> str:
         ["git", "-C", str(clone), *args], capture_output=True, text=True, check=False
     )
     if result.returncode:
-        raise RuntimeError(
-            f"git -C {clone} {' '.join(args)} failed: {result.stderr.strip()}"
-        )
+        raise RuntimeError(f"git -C {clone} {' '.join(args)} failed: {result.stderr.strip()}")
     return result.stdout.strip()
 
 
@@ -129,9 +125,7 @@ def _summary(report: Any, root: pathlib.Path) -> dict[str, Any]:
     }
 
 
-def _run_tool(
-    tool: str, worktree: pathlib.Path, root: pathlib.Path
-) -> dict[str, Any]:
+def _run_tool(tool: str, worktree: pathlib.Path, root: pathlib.Path) -> dict[str, Any]:
     """Run one tool and normalize its findings into file+function pairs."""
     start = time.perf_counter()
     if tool == "syrth":
@@ -157,14 +151,33 @@ def _run_tool(
         "bandit": [sys.executable, "-m", "bandit", "-q", "-f", "json", "-r", "."],
         "semgrep": [
             shutil.which("semgrep") or "semgrep",
-            "scan", "--config", "p/security-audit", "--json", "--quiet", ".",
+            "scan",
+            "--config",
+            "p/security-audit",
+            "--json",
+            "--quiet",
+            ".",
         ],
-        "ruff": [sys.executable, "-m", "ruff", "check", "--select", "S", "--output-format", "json", "."],
+        "ruff": [
+            sys.executable,
+            "-m",
+            "ruff",
+            "check",
+            "--select",
+            "S",
+            "--output-format",
+            "json",
+            ".",
+        ],
     }
     command = commands[tool]
     try:
         completed = subprocess.run(
-            command, cwd=worktree, capture_output=True, text=True, check=False,
+            command,
+            cwd=worktree,
+            capture_output=True,
+            text=True,
+            check=False,
             timeout=900,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -243,9 +256,7 @@ def _aggregate(repositories: list[dict[str, str]], rows: list[dict[str, Any]]) -
         per_tool[tool] = {
             "repositories": len(available),
             "total_findings": sum(counts),
-            "median_findings_per_repository": (
-                sorted(counts)[len(counts) // 2] if counts else 0
-            ),
+            "median_findings_per_repository": (sorted(counts)[len(counts) // 2] if counts else 0),
             "labelled_file_hits": (
                 sum(1 for entry in available if entry["labelled_file_hit"]),
                 len(available),
@@ -288,7 +299,9 @@ def measure(dataset: str, repos: str, resume_path: str | None = None) -> dict[st
             previous = json.loads(pathlib.Path(resume_path).read_text(encoding="utf-8"))
             for row in previous.get("rows", []):
                 rows[row["repo"]] = row
-            print(f"[resume] {len(rows)}/{len(repositories)} repositories already scanned", flush=True)
+            print(
+                f"[resume] {len(rows)}/{len(repositories)} repositories already scanned", flush=True
+            )
         except (OSError, json.JSONDecodeError):
             pass
 
@@ -298,7 +311,10 @@ def measure(dataset: str, repos: str, resume_path: str | None = None) -> dict[st
         path = pathlib.Path(resume_path)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".tmp")
-        tmp.write_text(json.dumps(_aggregate(repositories, list(rows.values())), indent=2, default=str), encoding="utf-8")
+        tmp.write_text(
+            json.dumps(_aggregate(repositories, list(rows.values())), indent=2, default=str),
+            encoding="utf-8",
+        )
         tmp.replace(path)
 
     for repo in repositories:
@@ -327,8 +343,13 @@ def measure(dataset: str, repos: str, resume_path: str | None = None) -> dict[st
             shutil.rmtree(worktree, ignore_errors=True)
         _git(clone, "worktree", "prune")
         _git(
-            clone, "worktree", "add", "--detach", "--force",
-            str(worktree), repo["commit"],
+            clone,
+            "worktree",
+            "add",
+            "--detach",
+            "--force",
+            str(worktree),
+            repo["commit"],
         )
         tools: dict[str, Any] = {}
         for tool in TOOLS:
@@ -398,8 +419,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Cross-tool comparison on full repositories.")
     parser.add_argument("--dataset", default="data/corpus.jsonl")
     parser.add_argument("--repos", default="experiments/scratch/repos")
-    parser.add_argument("--json", default=None,
-                        help="checkpoint path: a killed run resumes from it")
+    parser.add_argument(
+        "--json", default=None, help="checkpoint path: a killed run resumes from it"
+    )
     args = parser.parse_args(argv)
     result = measure(args.dataset, args.repos, resume_path=args.json)
     print(_render(result))

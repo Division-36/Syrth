@@ -47,8 +47,10 @@ def trained():
     y = [CWE_CLASSES[i % len(CWE_CLASSES)] for i in range(80)]
     clf = XGBoostClassifier()
     clf.model = xgb.XGBClassifier(
-        **{**__import__("syrth.classifier.xgboost", fromlist=["MODEL_CONFIG"]).MODEL_CONFIG,
-           "n_estimators": SMALL_TREES}
+        **{
+            **__import__("syrth.classifier.xgboost", fromlist=["MODEL_CONFIG"]).MODEL_CONFIG,
+            "n_estimators": SMALL_TREES,
+        }
     )
     clf.train(X, y)
     clf.feature_names = list(FEATURE_NAMES)
@@ -140,11 +142,7 @@ def read_base_score(content: str, num_classes: int) -> list[float]:
         re.S,
     )
     assert match, "the header has no base-score vector"
-    values = [
-        float(v.strip().rstrip(",f"))
-        for v in match.group(1).splitlines()
-        if v.strip()
-    ]
+    values = [float(v.strip().rstrip(",f")) for v in match.group(1).splitlines() if v.strip()]
     assert len(values) == num_classes
     return values
 
@@ -218,7 +216,7 @@ class TestNumericalAgreement:
         assert classes[:num_classes] == list(range(num_classes)), (
             "expected round-major ordering, so the first block must be 0..n-1"
         )
-        assert classes[num_classes:2 * num_classes] == list(range(num_classes))
+        assert classes[num_classes : 2 * num_classes] == list(range(num_classes))
 
     def test_header_reproduces_live_probabilities(self, trained, header):
         content = header.read_text(encoding="utf-8")
@@ -246,8 +244,7 @@ class TestNumericalAgreement:
         X = rng.rand(20, NUM_FEATURES)
         live = trained.model.predict_proba(X)
         with_base = replay(trees, X[0], len(CWE_CLASSES), tree_classes, base_score)
-        without = replay(trees, X[0], len(CWE_CLASSES), tree_classes,
-                         [0.0] * len(CWE_CLASSES))
+        without = replay(trees, X[0], len(CWE_CLASSES), tree_classes, [0.0] * len(CWE_CLASSES))
         assert np.allclose(with_base, live[0], atol=1e-5)
         assert not np.allclose(without, live[0], atol=1e-3)
 
@@ -281,19 +278,19 @@ class TestGuards:
         with pytest.raises(ExportError):
             export_c_header(XGBoostClassifier(), str(tmp_path / "x.h"))
 
-    def test_oversized_model_is_refused_with_an_actionable_message(self, trained, tmp_path,
-                                                                    monkeypatch):
-        monkeypatch.setattr(
-            "syrth.classifier.export.MAX_HEADER_BYTES", 256
-        )
+    def test_oversized_model_is_refused_with_an_actionable_message(
+        self, trained, tmp_path, monkeypatch
+    ):
+        monkeypatch.setattr("syrth.classifier.export.MAX_HEADER_BYTES", 256)
         with pytest.raises(ExportError) as info:
             export_c_header(trained, str(tmp_path / "x.h"))
         message = str(info.value)
         assert "MB" in message and "n_estimators" in message
 
 
-@pytest.mark.skipif(shutil.which("cc") is None and shutil.which("gcc") is None,
-                    reason="no C compiler available")
+@pytest.mark.skipif(
+    shutil.which("cc") is None and shutil.which("gcc") is None, reason="no C compiler available"
+)
 class TestCompilation:
     def _compile_and_run(self, header: Path, features: np.ndarray):
         compiler = shutil.which("cc") or shutil.which("gcc")
@@ -382,7 +379,9 @@ class TestRulesOnlyInstallHasNoNumericalStack:
             """
         ) % str(pathlib.Path(__file__).resolve().parents[1])
         result = subprocess.run(
-            [sys.executable, "-c", script], capture_output=True, text=True,
+            [sys.executable, "-c", script],
+            capture_output=True,
+            text=True,
         )
         assert "ok" in result.stdout, (
             "the exporter cannot be imported without numpy:\n" + result.stderr

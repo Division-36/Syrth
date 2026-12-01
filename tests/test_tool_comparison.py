@@ -18,8 +18,16 @@ CORPUS = ROOT / "data" / "corpus.jsonl"
 class TestAggregation:
     """Co-location is not precision, and it has a denominator."""
 
-    def _row(self, repo: str, tool: str, *, findings: int, functions: list[str],
-             labelled_file: str = "app.py", labelled_function: str = "f"):
+    def _row(
+        self,
+        repo: str,
+        tool: str,
+        *,
+        findings: int,
+        functions: list[str],
+        labelled_file: str = "app.py",
+        labelled_function: str = "f",
+    ):
         return {
             "repo": repo,
             "tools": {
@@ -44,10 +52,19 @@ class TestAggregation:
             {
                 "repo": "a",
                 "tools": {
-                    "syrth": self._row("a", "syrth", findings=5, functions=["app.py:f"])["tools"]["syrth"],
-                    "bandit": {"available": False, "findings": 0, "functions": [], "files": [], "seconds": 0.0,
-                               "certificate_co_location": (0, 0), "labelled_file_hit": False,
-                               "labelled_function_hit": False},
+                    "syrth": self._row("a", "syrth", findings=5, functions=["app.py:f"])["tools"][
+                        "syrth"
+                    ],
+                    "bandit": {
+                        "available": False,
+                        "findings": 0,
+                        "functions": [],
+                        "files": [],
+                        "seconds": 0.0,
+                        "certificate_co_location": (0, 0),
+                        "labelled_file_hit": False,
+                        "labelled_function_hit": False,
+                    },
                 },
             }
         ]
@@ -73,11 +90,7 @@ class TestFindingLocations:
     def test_the_enclosing_function_is_recovered(self, tmp_path):
         source = tmp_path / "app.py"
         source.write_text(
-            "def outer():\n"
-            "    x = 1\n"
-            "    def inner():\n"
-            "        return x\n"
-            "    return inner\n",
+            "def outer():\n    x = 1\n    def inner():\n        return x\n    return inner\n",
             encoding="utf-8",
         )
         assert _function_at(source, 2) == "outer"

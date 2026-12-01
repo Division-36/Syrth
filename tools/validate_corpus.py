@@ -27,18 +27,29 @@ from collections import Counter
 from pathlib import Path
 
 REQUIRED = (
-    "advisory_id", "commit", "cwe", "evidence", "file", "function", "group",
-    "kind", "label", "module_sink", "origin_source", "pair_id", "qualname",
-    "repo", "sink_call", "source",
+    "advisory_id",
+    "commit",
+    "cwe",
+    "evidence",
+    "file",
+    "function",
+    "group",
+    "kind",
+    "label",
+    "module_sink",
+    "origin_source",
+    "pair_id",
+    "qualname",
+    "repo",
+    "sink_call",
+    "source",
 )
 HEX40 = re.compile(r"[0-9a-f]{40}")
 
 
 def load(path: Path) -> list[dict]:
     return [
-        json.loads(line)
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
 
 
@@ -54,8 +65,10 @@ def body_fingerprint(record: dict) -> str:
             # produces its validation report instead of a traceback.
             return hashlib.sha256(record["source"].encode("utf-8")).hexdigest()
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) \
-                and node.name == record["function"]:
+        if (
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name == record["function"]
+        ):
             return hashlib.sha256(
                 ast.dump(node, include_attributes=False).encode("utf-8")
             ).hexdigest()
@@ -95,8 +108,7 @@ def validate(dataset: Path) -> dict:
             sides[pair_id] = {}
             order.append(pair_id)
         if record["kind"] in sides[pair_id]:
-            fail("duplicate_side", {"line": index + 1, "pair_id": pair_id,
-                                    "kind": record["kind"]})
+            fail("duplicate_side", {"line": index + 1, "pair_id": pair_id, "kind": record["kind"]})
             continue
         sides[pair_id][record["kind"]] = record
 
@@ -105,8 +117,7 @@ def validate(dataset: Path) -> dict:
                 warnings.simplefilter("ignore", SyntaxWarning)
                 ast.parse(record["source"])
         except SyntaxError as error:
-            fail("unparseable_source", {"line": index + 1, "pair_id": pair_id,
-                                        "error": str(error)})
+            fail("unparseable_source", {"line": index + 1, "pair_id": pair_id, "error": str(error)})
 
     pairs = 0
     for pair_id in order:
@@ -117,12 +128,15 @@ def validate(dataset: Path) -> dict:
         vuln, patched = pair["vulnerable"], pair["patched"]
         pairs += 1
 
-        joined = ":".join((vuln["advisory_id"], vuln["commit"], vuln["file"],
-                           vuln["qualname"], vuln["cwe"]))
+        joined = ":".join(
+            (vuln["advisory_id"], vuln["commit"], vuln["file"], vuln["qualname"], vuln["cwe"])
+        )
         if pair_id != joined:
             fail("pair_id_mismatch", {"pair_id": pair_id, "expected": joined})
         if (patched["repo"], patched["file"], patched["qualname"]) != (
-            vuln["repo"], vuln["file"], vuln["qualname"]
+            vuln["repo"],
+            vuln["file"],
+            vuln["qualname"],
         ):
             fail("side_mismatch", {"pair_id": pair_id})
         if not vuln["label"]:
@@ -134,11 +148,9 @@ def validate(dataset: Path) -> dict:
         if not vuln["cwe"]:
             fail("vulnerable_has_no_cwe", {"pair_id": pair_id})
 
-        key = (vuln["repo"], vuln["file"], vuln["qualname"], vuln["cwe"],
-               body_fingerprint(vuln))
+        key = (vuln["repo"], vuln["file"], vuln["qualname"], vuln["cwe"], body_fingerprint(vuln))
         if key in content_seen:
-            fail("duplicate_content", {"pair_id": pair_id,
-                                       "same_as": content_seen[key]})
+            fail("duplicate_content", {"pair_id": pair_id, "same_as": content_seen[key]})
         else:
             content_seen[key] = pair_id
 
@@ -156,13 +168,12 @@ def validate(dataset: Path) -> dict:
         "groups": len({record["group"] for record in vuln_rows}),
         "classes": dict(sorted(classes.items())),
         "evidence_tiers": dict(sorted(tiers.items())),
-        "pairs_per_repo": dict(sorted(Counter(
-            record["repo"] for record in vuln_rows).items())),
+        "pairs_per_repo": dict(sorted(Counter(record["repo"] for record in vuln_rows).items())),
         "checks": {
             "pair_completeness": "pass" if counts["incomplete_pair"] == 0 else "fail",
-            "labels": "pass" if not (
-                counts["vulnerable_not_positive"] + counts["patched_is_positive"]
-            ) else "fail",
+            "labels": "pass"
+            if not (counts["vulnerable_not_positive"] + counts["patched_is_positive"])
+            else "fail",
             "sources_parse": "pass" if counts["unparseable_source"] == 0 else "fail",
             "content_unique": "pass" if counts["duplicate_content"] == 0 else "fail",
         },

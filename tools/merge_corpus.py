@@ -36,16 +36,17 @@ from pathlib import Path
 
 def load(path: Path) -> list[dict]:
     return [
-        json.loads(line)
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if line.strip()
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
     ]
 
 
 def provenance(record: dict) -> tuple:
     return (
-        record["repo"], record["commit"], record["file"],
-        record["qualname"], record["cwe"],
+        record["repo"],
+        record["commit"],
+        record["file"],
+        record["qualname"],
+        record["cwe"],
     )
 
 
@@ -65,8 +66,11 @@ def body_fingerprint(record: dict) -> str:
 
 def content(record: dict) -> tuple:
     return (
-        record["repo"], record["file"], record["qualname"],
-        record["cwe"], body_fingerprint(record),
+        record["repo"],
+        record["file"],
+        record["qualname"],
+        record["cwe"],
+        body_fingerprint(record),
     )
 
 
@@ -103,14 +107,15 @@ def group_pairs(rows: list[dict], source: str, stats: dict) -> list[dict]:
         # The pair id is the vulnerable side's (advisory, provenance); a
         # patched record that disagrees with it belongs to another finding.
         joined = ":".join(
-            (vuln["advisory_id"], vuln["commit"], vuln["file"],
-             vuln["qualname"], vuln["cwe"])
+            (vuln["advisory_id"], vuln["commit"], vuln["file"], vuln["qualname"], vuln["cwe"])
         )
         if key != joined:
             stats["pair_id_mismatch"] += 1
             continue
         if (patched["repo"], patched["file"], patched["qualname"]) != (
-            vuln["repo"], vuln["file"], vuln["qualname"]
+            vuln["repo"],
+            vuln["file"],
+            vuln["qualname"],
         ):
             stats["pair_id_mismatch"] += 1
             continue
@@ -159,18 +164,26 @@ def main(argv: list[str] | None = None) -> int:
             chosen.append(pair["vulnerable"])
             chosen.append(pair["patched"])
             added += 1
-        per_input.append({
-            "path": raw_path,
-            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-            "records": len(rows),
-            "pairs": len(pairs),
-            "added_pairs": added,
-        })
+        per_input.append(
+            {
+                "path": raw_path,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "records": len(rows),
+                "pairs": len(pairs),
+                "added_pairs": added,
+            }
+        )
 
-    chosen.sort(key=lambda r: (
-        r["repo"], r["commit"], r["file"], r["qualname"], r["cwe"],
-        0 if r["kind"] == "vulnerable" else 1,
-    ))
+    chosen.sort(
+        key=lambda r: (
+            r["repo"],
+            r["commit"],
+            r["file"],
+            r["qualname"],
+            r["cwe"],
+            0 if r["kind"] == "vulnerable" else 1,
+        )
+    )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
@@ -181,8 +194,10 @@ def main(argv: list[str] | None = None) -> int:
     vuln = [r for r in chosen if r["kind"] == "vulnerable"]
     summary = {
         "inputs": per_input,
-        "rule": ("group on pair_id; provenance then function-body dedup; "
-                 "earlier input wins; incomplete pairs rejected"),
+        "rule": (
+            "group on pair_id; provenance then function-body dedup; "
+            "earlier input wins; incomplete pairs rejected"
+        ),
         "records": len(chosen),
         "pairs": len(vuln),
         "groups": len({r["group"] for r in vuln}),
@@ -200,8 +215,11 @@ def main(argv: list[str] | None = None) -> int:
     # Dedup counters are expected; every other counter means a pair was
     # rejected. A merge that loses a pair must not exit green.
     rejected = (
-        "duplicate_records", "missing_pair_id", "incomplete_pairs",
-        "label_mismatch", "pair_id_mismatch",
+        "duplicate_records",
+        "missing_pair_id",
+        "incomplete_pairs",
+        "label_mismatch",
+        "pair_id_mismatch",
     )
     return 0 if not any(stats[key] for key in rejected) else 1
 

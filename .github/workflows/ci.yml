@@ -70,10 +70,13 @@ jobs:
           python -m pip install -e ".[dev,benchmark]"
 
       - name: Lint
-        run: python -m ruff check syrth tests benchmarks tools
+        run: make lint
 
       - name: Test
-        run: python -m pytest tests -q -o addopts=
+        run: make test
+
+      - name: Docs consistency
+        run: make docs-check
 
       # A rules-only install must work with no numerical stack, and the C exporter
       # must import without numpy. This is the check that would have caught the

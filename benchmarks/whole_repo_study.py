@@ -54,9 +54,7 @@ def _git(root: pathlib.Path, *args: str) -> None:
             stderr=subprocess.DEVNULL,
         )
     except subprocess.CalledProcessError as exc:
-        raise RuntimeError(
-            f"git -C {root} {' '.join(args)} failed ({exc.returncode})"
-        ) from exc
+        raise RuntimeError(f"git -C {root} {' '.join(args)} failed ({exc.returncode})") from exc
 
 
 def _read_pairs(dataset: str) -> list[tuple[dict[str, Any], dict[str, Any]]]:
@@ -96,16 +94,25 @@ def _items(report, root: pathlib.Path) -> list[dict[str, str]]:
         if not trace.file:
             continue
         items.append(
-            {"kind": "trace", "id": trace.trace_id, "cwe": trace.cwe,
-             "path": _rel(trace.file, root), "function": trace.function}
+            {
+                "kind": "trace",
+                "id": trace.trace_id,
+                "cwe": trace.cwe,
+                "path": _rel(trace.file, root),
+                "function": trace.function,
+            }
         )
     for trace in report.cross_function:
         if not trace.sink_file:
             continue
         items.append(
-            {"kind": "cross", "id": trace.trace_id, "cwe": trace.cwe,
-             "path": _rel(trace.sink_file, root),
-             "function": trace.chain[-1] if trace.chain else ""}
+            {
+                "kind": "cross",
+                "id": trace.trace_id,
+                "cwe": trace.cwe,
+                "path": _rel(trace.sink_file, root),
+                "function": trace.chain[-1] if trace.chain else "",
+            }
         )
     return items
 
@@ -125,8 +132,10 @@ def _summary(report, root: pathlib.Path, revision: str, seconds: float) -> dict[
 
 
 def _classify(
-    before: dict[str, Any], after: dict[str, Any],
-    vuln: dict[str, Any], patched_path_exists: bool,
+    before: dict[str, Any],
+    after: dict[str, Any],
+    vuln: dict[str, Any],
+    patched_path_exists: bool,
 ) -> dict[str, Any]:
     label = vuln["label"]
     record_file = vuln["file"]
@@ -162,7 +171,8 @@ def _classify(
         return tail(item.get("function", "")) == labelled_function
 
     targets_items = [
-        i for i in before_items
+        i
+        for i in before_items
         if i["kind"] == "trace"
         and i["cwe"] == label
         and in_labelled_function(i)
@@ -170,7 +180,8 @@ def _classify(
     ]
     target_ids = {key(i) for i in targets_items}
     cross_items = [
-        i for i in before_items
+        i
+        for i in before_items
         if i["kind"] == "cross"
         and i["cwe"] == label
         and in_labelled_function(i)
@@ -178,8 +189,7 @@ def _classify(
     ]
     cross_target_ids = {key(i) for i in cross_items}
     after_labelled_ids = {
-        key(i) for i in after_items
-        if i["cwe"] == label and in_labelled_function(i)
+        key(i) for i in after_items if i["cwe"] == label and in_labelled_function(i)
     }
     after_all_ids = {key(i) for i in after_items}
     before_all_ids = {key(i) for i in before_items}
@@ -188,11 +198,11 @@ def _classify(
     killed_repo_ids = target_ids - after_all_ids
     killed_any_ids = before_all_ids - after_all_ids
     new_labelled_all = after_labelled_ids - {
-        key(i) for i in before_items
-        if i["cwe"] == label and in_labelled_function(i)
+        key(i) for i in before_items if i["cwe"] == label and in_labelled_function(i)
     }
     new_labelled_function = [
-        i for i in after_items
+        i
+        for i in after_items
         if i["kind"] == "trace"
         and i["cwe"] == label
         and key(i) in new_labelled_all
@@ -202,9 +212,8 @@ def _classify(
 
     target_paths = {i["path"] for i in targets_items}
     surviving_items = [i for i in after_items if key(i) in survived_ids]
-    surviving_outside = (
-        bool(surviving_items)
-        and all(i["path"] != record_file for i in surviving_items)
+    surviving_outside = bool(surviving_items) and all(
+        i["path"] != record_file for i in surviving_items
     )
 
     if not target_ids:
@@ -338,12 +347,8 @@ def _aggregate(
         introduced_commit_by_cwe.update(commit["introduced_by_cwe"])
     commit_stats = {
         "commits_scanned": len(commit_results),
-        "commits_with_new_flows": sum(
-            1 for commit in commit_results if commit["introduced_total"]
-        ),
-        "scan_seconds_total": round(
-            sum(commit["scan_seconds"] for commit in commit_results), 2
-        ),
+        "commits_with_new_flows": sum(1 for commit in commit_results if commit["introduced_total"]),
+        "scan_seconds_total": round(sum(commit["scan_seconds"] for commit in commit_results), 2),
         # Repositories the study scanned, not only those whose traces are
         # published in by_repo, so a reader can ask how much of the tree the
         # study covered.
@@ -449,9 +454,7 @@ def measure(
     missing_repos: list[str] = []
     if resume_path and pathlib.Path(resume_path).exists():
         try:
-            previous = json.loads(
-                pathlib.Path(resume_path).read_text(encoding="utf-8")
-            )
+            previous = json.loads(pathlib.Path(resume_path).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             print(f"[warn] cannot read {resume_path}: {exc}; starting fresh", file=sys.stderr)
             previous = {}
@@ -536,8 +539,9 @@ def measure(
                 try:
                     if not (repo_worktree / ".git").exists():
                         repo_worktree.parent.mkdir(parents=True, exist_ok=True)
-                        _git(clone, "worktree", "add", "--detach", "--force",
-                             str(repo_worktree), rev)
+                        _git(
+                            clone, "worktree", "add", "--detach", "--force", str(repo_worktree), rev
+                        )
                     else:
                         _git(repo_worktree, "checkout", "--detach", "--quiet", rev)
                     print(f"[scan] {repo} @ {rev[:8]}", flush=True)
@@ -571,19 +575,13 @@ def measure(
                 pair_rows[row["pair_id"]] = row
             before_all = {(i["kind"], i["id"]) for i in before["items"]}
             after_all = {(i["kind"], i["id"]) for i in after["items"]}
-            introduced = [
-                i for i in after["items"] if (i["kind"], i["id"]) not in before_all
-            ]
-            dropped = [
-                i for i in before["items"] if (i["kind"], i["id"]) not in after_all
-            ]
+            introduced = [i for i in after["items"] if (i["kind"], i["id"]) not in before_all]
+            dropped = [i for i in before["items"] if (i["kind"], i["id"]) not in after_all]
             commit_rows[(repo, commit)] = {
                 "repo": repo,
                 "commit": commit,
                 "files_scanned": after["files_scanned"],
-                "scan_seconds": round(
-                    before["scan_seconds"] + after["scan_seconds"], 2
-                ),
+                "scan_seconds": round(before["scan_seconds"] + after["scan_seconds"], 2),
                 "traces_before": len(before["items"]),
                 "traces_after": len(after["items"]),
                 "introduced_total": len(introduced),
@@ -615,12 +613,9 @@ def _render(result: dict[str, Any]) -> str:
         f"unique fix commits scanned                  : {result['commits_scanned']}/{result['unique_commits']}",
         f"total scan time                             : {result['scan_seconds_total']:.1f}s",
         f"labelled flow traced on the vulnerable side : {traced}/{result['examined']}",
-        f"  labelled certificate persists             : "
-        f"{result['flow_persists']}/{traced}",
-        f"  labelled flow fully removed               : "
-        f"{result['flow_removed']}/{traced}",
-        f"  labelled flow traded for a new one        : "
-        f"{result['flow_traded']}/{traced}",
+        f"  labelled certificate persists             : {result['flow_persists']}/{traced}",
+        f"  labelled flow fully removed               : {result['flow_removed']}/{traced}",
+        f"  labelled flow traded for a new one        : {result['flow_traded']}/{traced}",
         f"pairs where the commit introduced any flow  : {result['regression_pairs_any']}",
         f"commits introducing any flow                : "
         f"{result['commits_with_new_flows']}/{result['commits_scanned']}",
@@ -633,9 +628,7 @@ def _render(result: dict[str, Any]) -> str:
         f"  pairs traced only across functions        : {result['cross_only_pairs']}",
         "",
         "introduced flows by class (per unique commit): "
-        + ", ".join(
-            f"{cwe}={n}" for cwe, n in sorted(result["introduced_commit_by_cwe"].items())
-        ),
+        + ", ".join(f"{cwe}={n}" for cwe, n in sorted(result["introduced_commit_by_cwe"].items())),
     ]
     return "\n".join(lines)
 
@@ -646,12 +639,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repos", default=str(REPO_DIR / "experiments" / "scratch" / "repos"))
     parser.add_argument("--workdir", default="/tmp/whole-repo-study")
     parser.add_argument("--threshold", type=float, default=0.5)
-    parser.add_argument("--limit", type=int, default=None,
-                        help="process only the first N selected fix commits")
-    parser.add_argument("--only", action="append", default=None, metavar="REPO",
-                        help="restrict to one repository (repeatable); useful for chunked runs")
-    parser.add_argument("--merge", nargs="+", default=None, metavar="JSON",
-                        help="merge complete per-repository part files instead of scanning")
+    parser.add_argument(
+        "--limit", type=int, default=None, help="process only the first N selected fix commits"
+    )
+    parser.add_argument(
+        "--only",
+        action="append",
+        default=None,
+        metavar="REPO",
+        help="restrict to one repository (repeatable); useful for chunked runs",
+    )
+    parser.add_argument(
+        "--merge",
+        nargs="+",
+        default=None,
+        metavar="JSON",
+        help="merge complete per-repository part files instead of scanning",
+    )
     parser.add_argument("--keep-worktrees", action="store_true")
     parser.add_argument("--json", default=None)
     args = parser.parse_args(argv)
@@ -662,9 +666,14 @@ def main(argv: list[str] | None = None) -> int:
         result = merge_parts(args.merge, args.dataset)
     else:
         result = measure(
-            args.dataset, args.repos, args.workdir, args.threshold,
-            limit=args.limit, keep_worktrees=args.keep_worktrees,
-            only=args.only, resume_path=args.json,
+            args.dataset,
+            args.repos,
+            args.workdir,
+            args.threshold,
+            limit=args.limit,
+            keep_worktrees=args.keep_worktrees,
+            only=args.only,
+            resume_path=args.json,
         )
     print(_render(result))
     if args.json:

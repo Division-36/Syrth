@@ -208,16 +208,12 @@ def _tree_classes(raw: dict[str, Any], num_trees: int, num_classes: int) -> list
             "map cannot be read; refusing to guess it"
         )
     if len(info) != num_trees:
-        raise ExportError(
-            f"tree_info has {len(info)} entries but the model has {num_trees} trees"
-        )
+        raise ExportError(f"tree_info has {len(info)} entries but the model has {num_trees} trees")
     classes: list[int] = []
     for index, value in enumerate(info):
         cls = int(value)
         if not 0 <= cls < num_classes:
-            raise ExportError(
-                f"tree {index} claims class {cls}, outside 0..{num_classes - 1}"
-            )
+            raise ExportError(f"tree {index} claims class {cls}, outside 0..{num_classes - 1}")
         classes.append(cls)
     return classes
 
@@ -281,14 +277,10 @@ def _exact_tree_nodes(tree_json: dict[str, Any]) -> list[dict[str, Any]]:
     which is exactly the failure the previous exporter shipped.
     """
     split_conditions: list[float] = tree_json["split_conditions"]
-    split_indices: list[int] = tree_json.get(
-        "split_indices", [-1] * len(split_conditions)
-    )
+    split_indices: list[int] = tree_json.get("split_indices", [-1] * len(split_conditions))
     left: list[int] = tree_json.get("left_children", [])
     right: list[int] = tree_json.get("right_children", [])
-    default_left: list[bool] = tree_json.get(
-        "default_left", [True] * len(split_conditions)
-    )
+    default_left: list[bool] = tree_json.get("default_left", [True] * len(split_conditions))
     total = len(split_conditions)
     if not (len(left) == len(right) == total):
         raise ExportError(
@@ -423,13 +415,15 @@ def export_c_header(
     out.extend(f"    {value:.17g}," for value in base_score)
     out.append("};\n")
 
-# The tree pointer table references TREE_0..TREE_N, whose definitions follow
+    # The tree pointer table references TREE_0..TREE_N, whose definitions follow
     # below. C99 requires a declaration before use, so emit forward declarations
     # here and define the arrays afterwards. Without them the generated header does
     # not compile at all -- the header was tested only on a host with no C compiler,
     # so this went unnoticed until the export test ran under gcc in CI.
-    out.append("/* Forward declarations: the pointer table below names these arrays,\n"
-               " * and C99 has no implicit declaration. */")
+    out.append(
+        "/* Forward declarations: the pointer table below names these arrays,\n"
+        " * and C99 has no implicit declaration. */"
+    )
     for i in range(num_trees):
         out.append(f"static const SyrthNode TREE_{i}[];")
 
@@ -445,10 +439,7 @@ def export_c_header(
         out.append(f"static const SyrthNode TREE_{index}[{len(nodes)}] = {{")
         for node in nodes:
             if node["type"] == "leaf":
-                out.append(
-                    f"    {{SYRTH_NODE_LEAF, -1, 0.0, -1, -1, -1, "
-                    f"{node['value']:.17g}}},"
-                )
+                out.append(f"    {{SYRTH_NODE_LEAF, -1, 0.0, -1, -1, -1, {node['value']:.17g}}},")
             else:
                 out.append(
                     f"    {{SYRTH_NODE_DECISION, {node['feature']}, "
@@ -485,10 +476,8 @@ def main(argv: list[str] | None = None) -> int:
         description="Export a trained SYRTH model to a self-contained C header",
     )
     parser.add_argument("--model", required=True, help="Path to the model bundle")
-    parser.add_argument("--output", default="build/syrth_engine.h",
-                        help="Destination .h path")
-    parser.add_argument("--features", default=None,
-                        help="Optional feature-name file, one per line")
+    parser.add_argument("--output", default="build/syrth_engine.h", help="Destination .h path")
+    parser.add_argument("--features", default=None, help="Optional feature-name file, one per line")
     args = parser.parse_args(argv)
 
     try:

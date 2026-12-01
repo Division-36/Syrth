@@ -36,9 +36,7 @@ from benchmarks.run_benchmarks import load_records
 from syrth.scan import SyrthScanner
 
 
-def judge(
-    source: str, vulnerable: Any, sink_call: str, scanner: SyrthScanner
-) -> dict[str, Any]:
+def judge(source: str, vulnerable: Any, sink_call: str, scanner: SyrthScanner) -> dict[str, Any]:
     """Apply the certificate contract to one candidate source."""
     before = scanner.scan_source(vulnerable.source, vulnerable.group)
     after = scanner.scan_source(source, vulnerable.group)
@@ -61,9 +59,7 @@ def judge(
         "before_traces": len(before_ids),
         "after_traces": len(after_ids),
     }
-    row["guard_only"] = bool(
-        (not flow_gone) and row["sink_call_present"] and changed
-    )
+    row["guard_only"] = bool((not flow_gone) and row["sink_call_present"] and changed)
     row["outcome"] = _outcome(row)
     return row
 
@@ -112,14 +108,19 @@ def main(argv: list[str] | None = None) -> int:
     summary: dict[str, Any] = {}
     for name, rows in arms.items():
         total = len(rows)
-        counts = {key: sum(1 for row in rows if row[key]) for key in
-                  ("parsed", "flow_gone", "guard_only", "flow_replaced", "new_flow")}
+        counts = {
+            key: sum(1 for row in rows if row[key])
+            for key in ("parsed", "flow_gone", "guard_only", "flow_replaced", "new_flow")
+        }
         summary[name] = {
             "attempted": total,
             **counts,
             "rates": {
-                key: {"count": counts[key], "of": total,
-                      "ci95": [round(v, 4) for v in wilson(counts[key], total)]}
+                key: {
+                    "count": counts[key],
+                    "of": total,
+                    "ci95": [round(v, 4) for v in wilson(counts[key], total)],
+                }
                 for key in ("flow_gone", "guard_only", "new_flow")
             },
             "outcomes": {

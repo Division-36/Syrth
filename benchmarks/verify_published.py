@@ -239,15 +239,17 @@ def _compare(
                 differences.append(f"{where}: not published")
             elif key not in fresh:
                 differences.append(f"{where}: missing from the fresh run")
-            elif key in CORPUS_FIELDS and isinstance(published[key], str) and isinstance(fresh[key], str):
+            elif (
+                key in CORPUS_FIELDS
+                and isinstance(published[key], str)
+                and isinstance(fresh[key], str)
+            ):
                 if _file_name(published[key]) != _file_name(fresh[key]):
                     differences.append(
                         f"{where}: published {published[key]!r}, fresh {fresh[key]!r}"
                     )
             else:
-                differences.extend(
-                    _compare(published[key], fresh[key], path=where, skip=skip)
-                )
+                differences.extend(_compare(published[key], fresh[key], path=where, skip=skip))
         return differences
     if isinstance(published, list) and isinstance(fresh, list):
         if len(published) != len(fresh):
@@ -257,17 +259,13 @@ def _compare(
             )
             return differences
         for index, (left, right) in enumerate(zip(published, fresh, strict=True)):
-            differences.extend(
-                _compare(left, right, path=f"{path}[{index}]", skip=skip)
-            )
+            differences.extend(_compare(left, right, path=f"{path}[{index}]", skip=skip))
         return differences
     if isinstance(published, str) and isinstance(fresh, str):
         # A path is the same path on every platform. The separator is
         # normalised so that a file published on one system verifies on
         # another.
-        if ("/" in published or "\\" in published) and (
-            "/" in fresh or "\\" in fresh
-        ):
+        if ("/" in published or "\\" in published) and ("/" in fresh or "\\" in fresh):
             if published.replace("\\", "/") == fresh.replace("\\", "/"):
                 return differences
     if published != fresh:
@@ -306,9 +304,7 @@ def _published_for_comparison(published: Any) -> Any:
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
-def _run_check(
-    check: Check, dataset: str, root: pathlib.Path
-) -> tuple[str, list[str]]:
+def _run_check(check: Check, dataset: str, root: pathlib.Path) -> tuple[str, list[str]]:
     """Run one harness and compare its output with the published file."""
     published_path = root / check.published
     if not published_path.exists():
@@ -320,8 +316,7 @@ def _run_check(
             candidate = root / candidate
         if not candidate.exists():
             return "SKIP", [
-                f"{check.dataset} is not present, so the expanded-corpus "
-                "check cannot run"
+                f"{check.dataset} is not present, so the expanded-corpus check cannot run"
             ]
         # The corpus may live under --root while the harness code does not;
         # pass its absolute path and keep the working directory at the code.
@@ -386,9 +381,7 @@ def _verify_whole_repository(
         notes.append(f"{data['missing_pairs']} pairs are missing")
     traced = data.get("flow_traced", 0)
     partition = (
-        data.get("flow_persists", 0)
-        + data.get("flow_removed", 0)
-        + data.get("flow_traded", 0)
+        data.get("flow_persists", 0) + data.get("flow_removed", 0) + data.get("flow_traded", 0)
     )
     if partition != traced:
         notes.append(f"the partition sums to {partition}, not {traced}")
@@ -405,9 +398,7 @@ def _verify_whole_repository(
         notes.append("the examined count does not match the number of rows")
     repos = {row["repo"] for row in data.get("commits", [])}
     if data.get("scanned_repositories") != sorted(repos):
-        notes.append(
-            "scanned_repositories does not match the repositories in the commit rows"
-        )
+        notes.append("scanned_repositories does not match the repositories in the commit rows")
     if not full:
         if notes:
             return "MISMATCH", notes
@@ -668,8 +659,12 @@ def _verify_published_files(root: pathlib.Path) -> tuple[str, list[str]]:
                 # problem. When the tree is the repository itself, anything
                 # else referenced must exist.
                 if value.replace("\\", "/").endswith(
-                    ("corpus.jsonl", "corpus-v1.1.jsonl",
-                     "corpus-v1.1-compare.jsonl", "records.jsonl")
+                    (
+                        "corpus.jsonl",
+                        "corpus-v1.1.jsonl",
+                        "corpus-v1.1-compare.jsonl",
+                        "records.jsonl",
+                    )
                 ):
                     continue
                 # Source-bearing files (recorded answers and prompts) are
@@ -704,15 +699,25 @@ def main(argv: list[str] | None = None) -> int:
         description="Verify that every published measurement is reproduced."
     )
     parser.add_argument("--dataset", default="data/corpus.jsonl")
-    parser.add_argument("--root", default=".",
-                        help="directory holding the published data/ files")
-    parser.add_argument("--full", action="store_true",
-                        help="re-scan the whole repository instead of checking its invariants")
+    parser.add_argument("--root", default=".", help="directory holding the published data/ files")
+    parser.add_argument(
+        "--full",
+        action="store_true",
+        help="re-scan the whole repository instead of checking its invariants",
+    )
     parser.add_argument("--repos", default="experiments/scratch/repos")
-    parser.add_argument("--published-only", action="store_true",
-                        help="check the published files without re-deriving them")
-    parser.add_argument("--only", action="append", default=None, metavar="NAME",
-                        help="verify one check by name (repeatable)")
+    parser.add_argument(
+        "--published-only",
+        action="store_true",
+        help="check the published files without re-deriving them",
+    )
+    parser.add_argument(
+        "--only",
+        action="append",
+        default=None,
+        metavar="NAME",
+        help="verify one check by name (repeatable)",
+    )
     args = parser.parse_args(argv)
 
     root = pathlib.Path(args.root).resolve()

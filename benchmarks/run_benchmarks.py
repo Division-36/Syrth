@@ -239,8 +239,12 @@ def _significant_tokens(source: str) -> list[tuple]:
         return []
 
     layout = (
-        tokenize.INDENT, tokenize.DEDENT, tokenize.COMMENT, tokenize.ENCODING,
-        tokenize.NEWLINE, tokenize.NL,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.COMMENT,
+        tokenize.ENCODING,
+        tokenize.NEWLINE,
+        tokenize.NL,
     )
 
     # Reduce to the tokens that matter, keeping their original positions.
@@ -258,8 +262,7 @@ def _significant_tokens(source: str) -> list[tuple]:
         previous_string = previous.string if previous is not None else ""
         line = token.start[0]
 
-        after_dot = previous is not None and previous.type == tokenize.OP \
-            and previous.string == "."
+        after_dot = previous is not None and previous.type == tokenize.OP and previous.string == "."
         after_as = previous_string == "as"
 
         # An import statement spans one logical line, unless it is parenthesised.
@@ -273,17 +276,17 @@ def _significant_tokens(source: str) -> list[tuple]:
 
         is_kwarg = False
         if token.type == tokenize.NAME and not in_import and not after_dot:
-            following = (
-                significant[index + 1][1]
-                if index + 1 < len(significant) else None
-            )
+            following = significant[index + 1][1] if index + 1 < len(significant) else None
             # ``name=`` is a keyword argument only inside a call. A statement
             # level ``name = ...`` must not match: treating the assignment target
             # as a kwarg excluded it from renaming while its uses were still
             # renamed, which rewrote the program and silently deleted a real
             # finding. The preceding token therefore has to be ``,`` or ``(``.
-            opens_call = previous is not None and previous.type == tokenize.OP \
+            opens_call = (
+                previous is not None
+                and previous.type == tokenize.OP
                 and previous.string in ("(", ",")
+            )
             is_kwarg = (
                 opens_call
                 and following is not None
@@ -326,12 +329,14 @@ def import_bound_names(source: str) -> set:
         return set()
 
     layout = (
-        tokenize.INDENT, tokenize.DEDENT, tokenize.COMMENT, tokenize.ENCODING,
-        tokenize.NEWLINE, tokenize.NL,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.COMMENT,
+        tokenize.ENCODING,
+        tokenize.NEWLINE,
+        tokenize.NL,
     )
-    significant = [
-        (index, token) for index, token in enumerate(raw) if token.type not in layout
-    ]
+    significant = [(index, token) for index, token in enumerate(raw) if token.type not in layout]
 
     bound: set = set()
     in_import = False
@@ -344,8 +349,7 @@ def import_bound_names(source: str) -> set:
         previous = significant[index - 1][1] if index > 0 else None
         previous_string = previous.string if previous is not None else ""
         line = token.start[0]
-        after_dot = previous is not None and previous.type == tokenize.OP \
-            and previous.string == "."
+        after_dot = previous is not None and previous.type == tokenize.OP and previous.string == "."
 
         if in_import and bracket_depth == 0 and line != import_line:
             in_import = False
@@ -539,10 +543,7 @@ def alpha_rename(source: str, seed: int = 0) -> str:
     rng = random.Random(seed)
     # A bijection onto fresh names, so two identifiers never collide and the
     # mapping stays injective.
-    table = {
-        name: f"zz{index}_{rng.randrange(16 ** 6):06x}"
-        for index, name in enumerate(unique)
-    }
+    table = {name: f"zz{index}_{rng.randrange(16**6):06x}" for index, name in enumerate(unique)}
 
     import_bound = import_bound_names(source)
     classified = _significant_tokens(source)
@@ -656,9 +657,7 @@ def _kills_flow(source: str, finding: Finding, scanner: SyrthScanner) -> bool:
             start = position + len(token)
             end = line.find(")", start)
             if start < end:
-                lines[index] = (
-                    line[:start] + f"{patch}({line[start:end]})" + line[end:]
-                )
+                lines[index] = line[:start] + f"{patch}({line[start:end]})" + line[end:]
                 break
     else:
         return None
@@ -691,24 +690,17 @@ def _metrics(outcomes: Sequence[Outcome]) -> Metrics:
     metrics.precision = true_positive / reported if reported else 0.0
     metrics.recall = true_positive / len(unsafe) if unsafe else 0.0
     if metrics.precision + metrics.recall > 0:
-        metrics.f1 = 2 * metrics.precision * metrics.recall / (
-            metrics.precision + metrics.recall
-        )
+        metrics.f1 = 2 * metrics.precision * metrics.recall / (metrics.precision + metrics.recall)
 
     confident = [o for o in outcomes if o.confidence >= 0.9]
     metrics.selective_precision = (
         sum(1 for o in confident if o.record.label in o.predicted) / len(confident)
-        if confident else 0.0
+        if confident
+        else 0.0
     )
-    metrics.coverage = (
-        sum(1 for o in unsafe if o.predicted) / len(unsafe) if unsafe else 0.0
-    )
-    metrics.abstention_rate = (
-        sum(1 for o in safe if not o.predicted) / len(safe) if safe else 0.0
-    )
-    metrics.false_positive_rate = (
-        false_positive / len(safe) if safe else 0.0
-    )
+    metrics.coverage = sum(1 for o in unsafe if o.predicted) / len(unsafe) if unsafe else 0.0
+    metrics.abstention_rate = sum(1 for o in safe if not o.predicted) / len(safe) if safe else 0.0
+    metrics.false_positive_rate = false_positive / len(safe) if safe else 0.0
     metrics.rename_invariance = (
         sum(1 for o in outcomes if o.rename_stable) / len(outcomes) if outcomes else 0.0
     )
@@ -812,9 +804,7 @@ def label_ties(records: Sequence[Record]) -> int:
         trace = parser.parse(record.source, record.group)
         if not trace.functions:
             continue
-        vector = tuple(
-            extractor.extract_function(trace.functions[0], trace)
-        )
+        vector = tuple(extractor.extract_function(trace.functions[0], trace))
         by_vector.setdefault(vector, set()).add(record.label)
     return sum(1 for labels in by_vector.values() if len({x for x in labels if x}) > 1)
 
@@ -901,9 +891,7 @@ def render(metrics: Metrics) -> str:
     ]
     support = metrics.support
     lines.append(
-        "records {records} (unsafe {unsafe}, safe {safe}) -> reported {reported}".format(
-            **support
-        )
+        "records {records} (unsafe {unsafe}, safe {safe}) -> reported {reported}".format(**support)
     )
     lines.append("")
     rows = [

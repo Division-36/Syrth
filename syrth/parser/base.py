@@ -237,8 +237,11 @@ class FunctionTrace:
 
     def _amplifier_names(self) -> list[str]:
         return sorted(
-            {trace.notes[0] for trace in self.traces
-             if trace.notes and trace.notes[0].startswith("amp:")}
+            {
+                trace.notes[0]
+                for trace in self.traces
+                if trace.notes and trace.notes[0].startswith("amp:")
+            }
         )
 
     def name_hint_tokens(self) -> list[str]:

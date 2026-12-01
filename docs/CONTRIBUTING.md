@@ -11,15 +11,17 @@ about that distinction.
 
 ```bash
 pip install -e ".[dev,benchmark]"
-python -m pytest tests -q -o addopts=
-python -m ruff check syrth tests benchmarks
+make check          # ruff check + ruff format --check + pytest
+make docs-check     # documentation consistency
+make verify-published
 ```
 
 Required before every hand-off:
 
 ```bash
-python -m pytest tests -q -o addopts=      # expect: all pass; skips are environment-dependent
-python -m ruff check syrth tests benchmarks tools # expect: All checks passed!
+make check                    # expect: all tests pass; skips are environment-dependent
+make docs-check               # expect: docs consistency
+python -m ruff format --check syrth tests benchmarks tools # expect: already formatted
 ```
 
 The skips are environment-dependent: the C-export test needs a C compiler, and

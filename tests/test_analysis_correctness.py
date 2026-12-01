@@ -54,8 +54,7 @@ def assert_flow(source, category, function=None, sink=None):
     found = traces_of(source, function)
     matching = [t for t in found if t.category == category]
     assert matching, (
-        f"expected a {category} flow, got "
-        f"{[(t.category, t.sink) for t in found] or 'no traces'}"
+        f"expected a {category} flow, got {[(t.category, t.sink) for t in found] or 'no traces'}"
     )
     if sink is not None:
         assert matching[0].sink == sink
@@ -66,8 +65,7 @@ def assert_no_flow(source, category, function=None):
     """Assert that no trace of ``category`` is produced."""
     found = traces_of(source, function)
     assert not [t for t in found if t.category == category], (
-        f"expected no {category} flow, got "
-        f"{[(t.category, t.sink, t.sink_arg) for t in found]}"
+        f"expected no {category} flow, got {[(t.category, t.sink, t.sink_arg) for t in found]}"
     )
 
 
@@ -85,9 +83,9 @@ class TestUnicodeSourceSpans:
 
     def test_non_ascii_in_docstring_does_not_corrupt_call_names(self):
         source = (
-            'def handler():\n'
+            "def handler():\n"
             '    """R\u00e9sum\u00e9 \u2192 \u2713"""\n'
-            '    import os\n'
+            "    import os\n"
             '    os.system("ls")\n'
         )
         trace = analyse(source)
@@ -99,7 +97,7 @@ class TestUnicodeSourceSpans:
         assert [f.name for f in trace.functions] == ["f"]
 
     def test_line_numbers_are_preserved(self):
-        source = '# \u2713\ndef a():\n    pass\n\ndef b():\n    pass\n'
+        source = "# \u2713\ndef a():\n    pass\n\ndef b():\n    pass\n"
         trace = analyse(source)
         lines = {f.name: f.lineno for f in trace.functions}
         assert lines == {"a": 2, "b": 5}
@@ -125,7 +123,9 @@ class TestRenameInvariance:
 
     def test_local_variable_rename_does_not_change_verdict(self):
         a = traces_of('def h(z):\n    q = z\n    cur.execute("S" + q)\n')
-        b = traces_of('def h(z):\n    completely_different = z\n    cur.execute("S" + completely_different)\n')
+        b = traces_of(
+            'def h(z):\n    completely_different = z\n    cur.execute("S" + completely_different)\n'
+        )
         assert [t.sink for t in a] == [t.sink for t in b]
         assert [t.category for t in a] == [t.category for t in b]
 
@@ -158,8 +158,8 @@ class TestStringConstruction:
 
     def test_fstring_nested_call_interpolation(self):
         assert_flow(
-            'def v(request):\n'
-            '    cur.execute(f"SELECT * FROM u WHERE n={request.args.get(\'n\')}")\n',
+            "def v(request):\n"
+            "    cur.execute(f\"SELECT * FROM u WHERE n={request.args.get('n')}\")\n",
             Category.SQL,
         )
 
@@ -177,7 +177,7 @@ class TestStringConstruction:
 
     def test_percent_formatting_with_tuple(self):
         assert_flow(
-            "def v(a, b):\n    cur.execute(\"SELECT %s, %s\" % (a, b))\n",
+            'def v(a, b):\n    cur.execute("SELECT %s, %s" % (a, b))\n',
             Category.SQL,
         )
 
@@ -238,7 +238,7 @@ class TestSinkArgumentSchema:
 
     def test_sanitised_params_do_not_launder_tainted_statement(self):
         assert_flow(
-            'def v(uid, other):\n'
+            "def v(uid, other):\n"
             '    cur.execute("SELECT " + shlex.quote(uid) + " FROM t WHERE x=" + other)\n',
             Category.SQL,
         )
@@ -257,7 +257,7 @@ class TestSinkArgumentSchema:
 
     def test_splat_argument_is_treated_as_dangerous(self):
         assert_flow(
-            'def v(args):\n    cur.execute(*args)\n',
+            "def v(args):\n    cur.execute(*args)\n",
             Category.SQL,
         )
 
@@ -306,7 +306,7 @@ class TestSanitisers:
 
     def test_basename_does_not_kill_exec(self):
         assert_flow(
-            'import os\ndef v(x):\n    os.system(os.path.basename(x))\n',
+            "import os\ndef v(x):\n    os.system(os.path.basename(x))\n",
             Category.EXEC,
         )
 
@@ -332,37 +332,33 @@ class TestSanitisers:
 
     def test_safe_load_is_not_a_deserialisation_sink(self):
         assert "DESER_UNSAFE" not in sinks_of(
-            'import yaml\ndef v(x):\n    return yaml.safe_load(x)\n'
+            "import yaml\ndef v(x):\n    return yaml.safe_load(x)\n"
         )
 
     def test_pickle_loads_is_a_deserialisation_sink(self):
-        assert_flow(
-            'import pickle\ndef v(x):\n    return pickle.loads(x)\n', Category.DESER
-        )
+        assert_flow("import pickle\ndef v(x):\n    return pickle.loads(x)\n", Category.DESER)
 
     def test_json_loads_is_not_a_deserialisation_sink(self):
-        assert "DESER_UNSAFE" not in sinks_of('import json\ndef v(x):\n    return json.loads(x)\n')
+        assert "DESER_UNSAFE" not in sinks_of("import json\ndef v(x):\n    return json.loads(x)\n")
 
     def test_import_binding_disambiguates_loads(self):
-        assert_flow(
-            'from pickle import loads\ndef v(x):\n    return loads(x)\n', Category.DESER
-        )
+        assert_flow("from pickle import loads\ndef v(x):\n    return loads(x)\n", Category.DESER)
 
     def test_import_binding_disambiguates_json_loads(self):
         assert "DESER_UNSAFE" not in sinks_of(
-            'from json import loads\ndef v(x):\n    return loads(x)\n'
+            "from json import loads\ndef v(x):\n    return loads(x)\n"
         )
 
     def test_defusedxml_is_not_an_xxe_sink(self):
         assert "XXE_PARSE" not in sinks_of(
-            'import defusedxml\ndef v(x):\n    return defusedxml.fromstring(x)\n'
+            "import defusedxml\ndef v(x):\n    return defusedxml.fromstring(x)\n"
         )
 
     def test_lxml_is_an_xxe_sink(self):
-        assert_flow('import lxml\ndef v(x):\n    return lxml.etree.fromstring(x)\n', Category.XXE)
+        assert_flow("import lxml\ndef v(x):\n    return lxml.etree.fromstring(x)\n", Category.XXE)
 
     def test_re_compile_is_not_a_code_execution_sink(self):
-        assert "EXEC_COMMAND" not in sinks_of('import re\ndef v(x):\n    return re.compile(x)\n')
+        assert "EXEC_COMMAND" not in sinks_of("import re\ndef v(x):\n    return re.compile(x)\n")
 
 
 # ---------------------------------------------------------------------------
@@ -393,18 +389,16 @@ class TestAmplifiers:
         ``Markup("<li class=...>")``, and reporting that put a finding on code
         with no attacker-controlled value in it at all.
         """
-        assert_no_flow(
-            'def v():\n    return mark_safe("<b>x</b>")\n', Category.XSS
-        )
+        assert_no_flow('def v():\n    return mark_safe("<b>x</b>")\n', Category.XSS)
 
     def test_mark_safe_on_tainted_value_is_reported(self):
-        found = assert_flow('def v(x):\n    return mark_safe(x)\n', Category.XSS)
+        found = assert_flow("def v(x):\n    return mark_safe(x)\n", Category.XSS)
         assert found.detector == DETECTOR_AMPLIFIER
         assert Origin.PARAM in found.origins
 
     def test_escaped_then_marked_safe_is_not_reported(self):
         assert_no_flow(
-            'import html\ndef v(x):\n    return mark_safe(html.escape(x))\n', Category.XSS
+            "import html\ndef v(x):\n    return mark_safe(html.escape(x))\n", Category.XSS
         )
 
     def test_mark_safe_is_not_registered_as_a_plain_sink(self):
@@ -444,19 +438,19 @@ class TestCoverage:
 
     def test_for_loop_variable_is_tainted_from_iterable(self):
         assert_flow(
-            'def v(items):\n    for item in items:\n        os.system(item)\n',
+            "def v(items):\n    for item in items:\n        os.system(item)\n",
             Category.EXEC,
         )
 
     def test_with_statement_target_propagates(self):
         assert_flow(
-            'def v(x):\n    with context(x) as handle:\n        os.system(handle)\n',
+            "def v(x):\n    with context(x) as handle:\n        os.system(handle)\n",
             Category.EXEC,
         )
 
     def test_list_comprehension_loop_variable_is_tainted(self):
         assert_flow(
-            'def v(items):\n    return [os.system(i) for i in items]\n',
+            "def v(items):\n    return [os.system(i) for i in items]\n",
             Category.EXEC,
         )
 
@@ -467,35 +461,27 @@ class TestCoverage:
         )
 
     def test_boolean_operator_propagates(self):
-        assert_flow(
-            'def v(a, b):\n    q = a and b\n    cur.execute(q)\n', Category.SQL
-        )
+        assert_flow("def v(a, b):\n    q = a and b\n    cur.execute(q)\n", Category.SQL)
 
     def test_parenthesised_expression_propagates(self):
-        assert_flow(
-            'def v(a):\n    cur.execute(("SELECT " + a))\n', Category.SQL
-        )
+        assert_flow('def v(a):\n    cur.execute(("SELECT " + a))\n', Category.SQL)
 
     def test_walrus_assignment_propagates(self):
-        assert_flow(
-            'def v(a):\n    if (q := a):\n        cur.execute(q)\n', Category.SQL
-        )
+        assert_flow("def v(a):\n    if (q := a):\n        cur.execute(q)\n", Category.SQL)
 
     def test_nested_call_argument_propagates(self):
-        assert_flow(
-            'def v(request):\n    os.system(inner(request.GET["c"]))\n', Category.EXEC
-        )
+        assert_flow('def v(request):\n    os.system(inner(request.GET["c"]))\n', Category.EXEC)
 
     def test_try_except_body_is_analysed(self):
         assert_flow(
-            'def v(a):\n    try:\n        os.system(a)\n    except Exception:\n        pass\n',
+            "def v(a):\n    try:\n        os.system(a)\n    except Exception:\n        pass\n",
             Category.EXEC,
         )
 
     def test_nested_function_is_analysed_separately(self):
         trace = analyse(
-            'def outer(request):\n'
-            '    def inner(x):\n        os.system(x)\n'
+            "def outer(request):\n"
+            "    def inner(x):\n        os.system(x)\n"
             '    inner(request.GET["c"])\n'
         )
         names = [f.name for f in trace.functions]
@@ -508,14 +494,12 @@ class TestCoverage:
 
     def test_class_body_default_argument_is_analysed(self):
         trace = analyse(
-            'import os\nclass A:\n    cmd = os.system\n    def m(self, x):\n        os.system(x)\n'
+            "import os\nclass A:\n    cmd = os.system\n    def m(self, x):\n        os.system(x)\n"
         )
         assert trace.functions
 
     def test_decorator_expression_is_analysed(self):
-        trace = analyse(
-            'import os\n@os.system("ls " + input())\ndef f():\n    pass\n'
-        )
+        trace = analyse('import os\n@os.system("ls " + input())\ndef f():\n    pass\n')
         assert any(t.sink == "EXEC_COMMAND" for t in trace.module_traces)
 
     def test_generator_argument_position_is_respected(self):
@@ -532,7 +516,7 @@ class TestCoverage:
 
 class TestOrigins:
     def test_parameter_origin(self):
-        assert Origin.PARAM in assert_flow('def v(a):\n    os.system(a)\n', Category.EXEC).origins
+        assert Origin.PARAM in assert_flow("def v(a):\n    os.system(a)\n", Category.EXEC).origins
 
     def test_request_origin(self):
         found = assert_flow(
@@ -552,37 +536,36 @@ class TestOrigins:
         assert Origin.ENV in found.origins
 
     def test_stdin_origin(self):
-        found = assert_flow('def v():\n    os.system(input())\n', Category.EXEC)
+        found = assert_flow("def v():\n    os.system(input())\n", Category.EXEC)
         assert Origin.STDIN in found.origins
 
     def test_cli_origin(self):
-        found = assert_flow('import sys\ndef v():\n    os.system(sys.argv[1])\n', Category.EXEC)
+        found = assert_flow("import sys\ndef v():\n    os.system(sys.argv[1])\n", Category.EXEC)
         assert Origin.CLI in found.origins
 
     def test_db_read_origin(self):
-        found = assert_flow(
-            'def v(cur):\n    os.system(cur.fetchone()[0])\n', Category.EXEC
-        )
+        found = assert_flow("def v(cur):\n    os.system(cur.fetchone()[0])\n", Category.EXEC)
         assert Origin.DB_READ in found.origins
 
     def test_file_read_origin(self):
-        found = assert_flow('def v(p):\n    with open(p) as fh:\n        os.system(fh.read())\n',
-                            Category.EXEC)
+        found = assert_flow(
+            "def v(p):\n    with open(p) as fh:\n        os.system(fh.read())\n", Category.EXEC
+        )
         assert Origin.FILE_READ in found.origins
 
     def test_network_read_origin(self):
         found = assert_flow(
-            'import requests\ndef v(u):\n    os.system(requests.get(u).text)\n',
+            "import requests\ndef v(u):\n    os.system(requests.get(u).text)\n",
             Category.EXEC,
         )
         assert Origin.NET_READ in found.origins
 
     def test_module_level_sink_is_reported(self):
-        trace = analyse('import os\ndef _noop():\n    pass\nos.system(input())\n')
+        trace = analyse("import os\ndef _noop():\n    pass\nos.system(input())\n")
         assert any(t.sink == "EXEC_COMMAND" for t in trace.module_traces)
 
     def test_module_scope_is_flagged(self):
-        trace = analyse('import os\nos.system(input())\n')
+        trace = analyse("import os\nos.system(input())\n")
         assert trace.module_level_flag()
 
 
@@ -594,8 +577,7 @@ class TestOrigins:
 class TestFalsePositives:
     def test_django_render_with_dict_context_is_not_reported_as_template_injection(self):
         assert_no_flow(
-            'def view(request, user_id):\n'
-            '    return render(request, "p.html", {"uid": user_id})\n',
+            'def view(request, user_id):\n    return render(request, "p.html", {"uid": user_id})\n',
             Category.XSS,
         )
 
@@ -619,8 +601,8 @@ class TestFalsePositives:
 
     def test_multiple_safe_sinks_produce_no_traces(self):
         source = (
-            'import os\n'
-            'def f():\n'
+            "import os\n"
+            "def f():\n"
             '    open("/etc/config")\n'
             '    os.system("ls")\n'
             '    cur.execute("SELECT 1")\n'
@@ -641,23 +623,23 @@ class TestLabelSpace:
             assert name.scat_token == f"SCAT:{name.category}"
 
     def test_sink_token_and_feature_category_agree(self):
-        trace = analyse('import yaml\ndef v(x):\n    yaml.load(x)\n')
+        trace = analyse("import yaml\ndef v(x):\n    yaml.load(x)\n")
         found = trace.get_function("v")
         assert "DESER_UNSAFE" in found.sinks
         assert "SCAT:DESER" in found.to_token_sequence()
 
     def test_token_sequence_has_no_unknown_sink_names(self):
         source = (
-            'import os, requests, yaml, pickle\n'
-            'def v(a, request):\n'
-            '    os.system(a)\n'
+            "import os, requests, yaml, pickle\n"
+            "def v(a, request):\n"
+            "    os.system(a)\n"
             '    requests.get(request.args["u"])\n'
-            '    yaml.load(a)\n'
-            '    pickle.loads(a)\n'
-            '    open(a)\n'
-            '    eval(a)\n'
-            '    redirect(a)\n'
-            '    mark_safe(a)\n'
+            "    yaml.load(a)\n"
+            "    pickle.loads(a)\n"
+            "    open(a)\n"
+            "    eval(a)\n"
+            "    redirect(a)\n"
+            "    mark_safe(a)\n"
         )
         found = analyse(source).get_function("v")
         for token in found.to_token_sequence():
@@ -701,10 +683,10 @@ class TestDeterminism:
 
     def test_repeated_parsing_is_stable(self):
         source = (
-            'import os, requests, yaml\n'
-            'def v(a, request):\n'
-            '    os.system(a)\n'
-            '    yaml.load(a)\n'
+            "import os, requests, yaml\n"
+            "def v(a, request):\n"
+            "    os.system(a)\n"
+            "    yaml.load(a)\n"
             '    requests.get(request.args["u"])\n'
         )
         first = [t.trace_id for t in analyse(source).all_traces()]
@@ -716,8 +698,8 @@ class TestDeterminism:
             assert kill_for(name) is None
 
     def test_trace_ids_are_line_independent(self):
-        before = 'def v(a):\n    os.system(a)\n'
-        after = 'def v(a):\n    # a new comment\n    # and another\n    os.system(a)\n'
+        before = "def v(a):\n    os.system(a)\n"
+        after = "def v(a):\n    # a new comment\n    # and another\n    os.system(a)\n"
         assert [t.trace_id for t in analyse(before).all_traces()] == [
             t.trace_id for t in analyse(after).all_traces()
         ]

@@ -128,12 +128,14 @@ def load_dataset(
         if label is None:
             continue
         cwe = item.get(cwe_key) if cwe_key else None
-        records.append({
-            "id": f"{name}-{i}",
-            "code": code,
-            "label": int(label),
-            "cwe": str(cwe) if cwe else None,
-        })
+        records.append(
+            {
+                "id": f"{name}-{i}",
+                "code": code,
+                "label": int(label),
+                "cwe": str(cwe) if cwe else None,
+            }
+        )
     return records
 
 
@@ -142,5 +144,4 @@ if __name__ == "__main__":
 
     name = sys.argv[1] if len(sys.argv) > 1 else "synthetic"
     data = load_dataset(name, limit=50)
-    print(f"{name}: {len(data)} samples, "
-          f"{sum(s['label'] for s in data)} vulnerable")
+    print(f"{name}: {len(data)} samples, {sum(s['label'] for s in data)} vulnerable")
