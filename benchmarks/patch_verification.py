@@ -439,6 +439,7 @@ def verify(dataset: str, responses: str, output: str) -> int:
     )
     guard_only = sum(1 for row in results if row["guard_only"])
     replaced = sum(1 for row in results if row["flow_replaced"])
+    replaced_outcome = sum(1 for row in results if row["outcome"] == "flow-replaced")
     new_flow = sum(1 for row in results if row["new_flow"])
     similarities = [row["reference_similarity"] for row in results]
 
@@ -456,7 +457,8 @@ def verify(dataset: str, responses: str, output: str) -> int:
         "flow_gone": gone,
         "verified_kill": verified,
         "guard_only": guard_only,
-        "flow_replaced": replaced,
+        "flow_replaced_flag": replaced,
+        "flow_replaced_outcome": replaced_outcome,
         "new_flow": new_flow,
         "rates": {
             "parsed": {"count": parsed, "of": attempted, "ci95": interval(parsed)},

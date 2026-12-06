@@ -104,7 +104,7 @@ tree.
 
 ```bash
 syrth --file app.py --fix                 # propose and verify, do not write
-syrth --file app.py --fix --fix-apply     # write accepted patches
+syrth --file app.py --fix --fix-apply     # print the verified patched source
 ```
 
 A patch is accepted only when all three hold:

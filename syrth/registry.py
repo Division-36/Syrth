@@ -445,7 +445,6 @@ _SAFE_EXACT: frozenset[str] = frozenset(
         "shlex.quote",
         "shlex.quote_plus",
         "pipes.quote",
-        "jsonpickle.decode",
         "configparser.ConfigParser.read",
         "ast.literal_eval",
         # ``re.compile`` builds a pattern, never code. It shares a base name with

@@ -1080,15 +1080,69 @@ class PythonParser(BaseParser):
                         self._expression(sub, raw)
 
     def _match_statement(self, node: tree_sitter.Node, raw: bytes) -> None:
-        """Analyse ``match`` subjects and case bodies."""
+        """Analyse ``match`` subjects and case bodies.
+
+        Pattern captures (``case [a, b]``, ``case {"k": v}``, ``case C(q) as w``)
+        bind names from the subject, exactly like tuple unpacking does. Without
+        that binding a sink fed by a captured name looked clean.
+        """
+        subject = TaintValue()
+        step = self._step(node, EDGE_ASSIGN)
         for child in node.children:
-            if child.type == "match_block":
-                for case in child.children:
-                    if case.type == "case_clause":
-                        for sub in case.children:
-                            self._expression(sub, raw)
-            else:
-                self._expression(child, raw)
+            if child.type in ("match_block", "block"):
+                continue
+            if child.type in ("match", ":"):
+                continue
+            subject = self._merge(subject, self._expression(child, raw), step)
+        for child in node.children:
+            if child.type != "match_block" and child.type != "block":
+                continue
+            for case in child.children:
+                if case.type != "case_clause":
+                    continue
+                for sub in case.children:
+                    if sub.type == "case_pattern":
+                        self._bind_pattern(sub, subject, raw)
+                    elif sub.type == "block":
+                        self._block(sub, raw)
+                    elif sub.type not in ("case", ":"):
+                        self._expression(sub, raw)
+
+    def _bind_pattern(self, node: tree_sitter.Node, value: TaintValue, raw: bytes) -> None:
+        """Bind every capture name in a ``case`` pattern to the subject value.
+
+        Over-approximates on purpose: a capture gets the whole subject's taint
+        rather than one element of it, which can report more but never less.
+        """
+        kind = node.type
+        if kind == "dotted_name":
+            name = self._get_node_text(node, raw)
+            if "." not in name:
+                self._values[name] = value
+        elif kind == "as_pattern":
+            for child in node.children:
+                if child.type == "identifier":
+                    self._values[self._get_node_text(child, raw)] = value
+                else:
+                    self._bind_pattern(child, value, raw)
+        elif kind == "class_pattern":
+            # The class name is not a capture; only the arguments are.
+            for child in node.children:
+                if child.type == "case_pattern":
+                    self._bind_pattern(child, value, raw)
+        elif kind in (
+            "case_pattern",
+            "list_pattern",
+            "tuple_pattern",
+            "dict_pattern",
+            "or_pattern",
+            "union_pattern",
+            "splat_pattern",
+            "group_pattern",
+            "parenthesized_pattern",
+        ):
+            for child in node.children:
+                self._bind_pattern(child, value, raw)
 
     def _block(self, node: tree_sitter.Node, raw: bytes) -> None:
         """Analyse every statement in a block."""
@@ -1382,7 +1436,7 @@ class PythonParser(BaseParser):
         merged = base
         step = self._step(node, EDGE_INDEX)
         for child in children[1:]:
-            if child.type in ("]", "slice"):
+            if child.type == "]":
                 continue
             merged = self._merge(merged, self._expression(child, raw), step)
         if not base.origins:
@@ -1644,14 +1698,16 @@ class PythonParser(BaseParser):
         structural = self._structural_kill(spec.category, call_name, arguments, raw)
 
         for arg in arguments:
-            if arg.keyword is not None:
-                dangerous = structural is None and spec.is_dangerous_keyword(arg.keyword)
+            if structural is not None:
+                dangerous = self._dangerous_under_structural_kill(arg)
+            elif arg.keyword is not None:
+                dangerous = spec.is_dangerous_keyword(arg.keyword)
             elif arg.index is None:
                 # Splatted argument: the target position is unknown, so the
                 # conservative answer is "dangerous".
-                dangerous = structural is None
+                dangerous = True
             else:
-                dangerous = structural is None and spec.is_dangerous_position(arg.index)
+                dangerous = spec.is_dangerous_position(arg.index)
             if not dangerous:
                 continue
             value = arg.value
@@ -1663,6 +1719,20 @@ class PythonParser(BaseParser):
             self._emit_taint_trace(
                 spec, call_name, arg, value, node, raw, partial=spec.category in value.partial
             )
+
+    @staticmethod
+    def _dangerous_under_structural_kill(arg: _CallArg) -> bool:
+        """Which arguments still matter when ``shell=False`` and argv is a list.
+
+        The list is never re-parsed by a shell, so only the program itself
+        (``argv[0]``), an overriding ``executable``, the child environment and
+        a pre-exec hook can turn a tainted value into code execution.
+        """
+        if arg.keyword is not None:
+            return arg.keyword in ("executable", "env", "preexec_fn")
+        # The kill is only returned when argv[0] is a literal, so no positional
+        # argument can execute code; a splat can still target a keyword.
+        return arg.index is None
 
     def _structural_kill(
         self,
@@ -1690,11 +1760,20 @@ class PythonParser(BaseParser):
         if shell_kwarg is None:
             return None
         text = self._get_node_text(shell_kwarg.node, raw).strip()
+        text = text.replace(" ", "")
         if text in ("shell=False", "shell=0", "shell=()"):
             first = arguments[0] if arguments else None
             if first is not None and first.node is not None:
                 if first.node.type in ("list", "tuple"):
-                    return "argv-list-shell-false"
+                    elements = [
+                        child
+                        for child in first.node.children
+                        if child.type not in ("[", "]", "(", ")", ",", "comment")
+                    ]
+                    # Only a literal program name makes the whole list inert.
+                    # ``[x]`` selects the executable from a tainted value.
+                    if elements and elements[0].type in ("string", "concatenated_string"):
+                        return "argv-list-shell-false"
         return None
 
     def _emit_taint_trace(

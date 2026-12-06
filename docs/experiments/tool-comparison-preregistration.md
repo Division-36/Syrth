@@ -75,4 +75,4 @@ run is not stopped early for a convenient result.
 
 | date | deviation | decided |
 |---|---|---|
-| — | none yet | — |
+| before analysis (exact date not recorded) | The first instrument compared findings at file level only. That run was discarded: a finding in the same file but a different function is not evidence that two instruments looked at the same flow. The harness now derives the enclosing function from the source at each reported line with an AST span lookup, and publishes both the numerator and the number of findings with a recoverable function. The file-only numbers are not part of any result. | after the first scan, before the analysis |

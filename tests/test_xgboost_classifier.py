@@ -139,31 +139,40 @@ class TestPersistence:
             XGBoostClassifier(model_path="does-not-exist.joblib")
 
     def test_bundle_with_a_foreign_label_space_is_refused(self, tmp_path):
-        import joblib
+        import json
 
         X, y = make_dataset(n_per_class=4)
         clf = XGBoostClassifier()
         clf.train(X, y)
         path = tmp_path / "m.joblib"
         clf.save_model(str(path))
-        bundle = joblib.load(path)
+        bundle = json.loads(path.read_text(encoding="utf-8"))
         bundle["cwe_classes"] = ["CWE-1", "CWE-2"]
-        joblib.dump(bundle, path)
+        path.write_text(json.dumps(bundle), encoding="utf-8")
         with pytest.raises(SchemaMismatch) as info:
             XGBoostClassifier(model_path=str(path))
         assert "label space" in str(info.value)
 
     def test_bundle_with_a_foreign_schema_version_is_refused(self, tmp_path):
-        import joblib
+        import json
 
         X, y = make_dataset(n_per_class=4)
         clf = XGBoostClassifier()
         clf.train(X, y)
         path = tmp_path / "m.joblib"
         clf.save_model(str(path))
-        bundle = joblib.load(path)
+        bundle = json.loads(path.read_text(encoding="utf-8"))
         bundle["feature_schema_version"] = 1
-        joblib.dump(bundle, path)
+        path.write_text(json.dumps(bundle), encoding="utf-8")
         with pytest.raises(SchemaMismatch) as info:
             XGBoostClassifier(model_path=str(path))
         assert "feature schema" in str(info.value)
+
+    def test_a_pickle_bundle_is_refused(self, tmp_path):
+        import joblib
+
+        path = tmp_path / "old.joblib"
+        joblib.dump({"model": object()}, path)
+        with pytest.raises(SchemaMismatch) as info:
+            XGBoostClassifier(model_path=str(path))
+        assert "pickle" in str(info.value)

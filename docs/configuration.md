@@ -31,9 +31,10 @@ pattern risk in the tree.
 | Flag | Effect |
 |---|---|
 | `--fix` | propose and verify patches; does not write |
-| `--fix-apply` | write patches that passed verification |
+| `--fix-apply` | print the verified patched source instead of the report |
 
-`--fix-apply` mutates source files. The patch is accepted only when the targeted
+`--fix-apply` does **not** write files. It prints the accepted patch to stdout,
+so you decide whether to apply it. The patch is accepted only when the targeted
 flow is gone, no new flow appeared, and the file still parses.
 
 ### Model

@@ -30,6 +30,8 @@ previous meta-learner silently dead rather than loudly broken.
 
 from __future__ import annotations
 
+import base64
+import json
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -375,47 +377,61 @@ class XGBoostClassifier:
         }
 
     # --------------------------------------------------------- persistence
+    #: The bundle is JSON, never pickle. The model itself is XGBoost's own
+    #: binary format, base64-encoded, so loading a bundle cannot execute code.
+    BUNDLE_FORMAT = "syrth-xgb-json-v1"
+
     def save_model(self, path: str) -> None:
         """Write a self-describing model bundle.
 
         The bundle records the feature schema, the category table and the label
         order, so a loader can refuse a mismatched model instead of silently
-        scoring garbage.
+        scoring garbage. It is JSON with the booster in its native format;
+        a pickle bundle would execute whatever its author put in it.
         """
-        import joblib  # noqa: PLC0415 - keeps import cost off the rules path
-
         if self.model is None:
             raise ValueError("no model to save")
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump(
-            {
-                "model": self.model,
-                "feature_names": list(self.feature_names or FEATURE_NAMES),
-                "feature_schema_version": self.feature_schema_version,
-                "n_features": NUM_FEATURES,
-                "cwe_classes": list(CWE_CLASSES),
-                "categories": list(CATEGORIES),
-                "classes": self.model_classes().tolist(),
-                "syrth_trace_schema": _trace_schema(),
-            },
-            target,
-        )
+        booster = self.model.get_booster()
+        bundle = {
+            "format": self.BUNDLE_FORMAT,
+            "model_ubj": base64.b64encode(booster.save_raw(raw_format="ubj")).decode("ascii"),
+            "feature_names": list(self.feature_names or FEATURE_NAMES),
+            "feature_schema_version": self.feature_schema_version,
+            "n_features": NUM_FEATURES,
+            "cwe_classes": list(CWE_CLASSES),
+            "categories": list(CATEGORIES),
+            "classes": self.model_classes().tolist(),
+            "syrth_trace_schema": _trace_schema(),
+        }
+        target.write_text(json.dumps(bundle), encoding="utf-8")
 
     def load_model(self, path: str) -> None:
-        """Load a model bundle, verifying the feature schema.
+        """Load a JSON model bundle, verifying the feature schema.
 
         Raises:
             FileNotFoundError: If the bundle does not exist.
-            SchemaMismatch: If the bundle's feature layout differs from this
-                build's.
+            SchemaMismatch: If the file is not a SYRTH JSON bundle (including
+                every older pickle bundle) or its feature layout differs from
+                this build's.
         """
-        import joblib  # noqa: PLC0415
-
         target = Path(path)
         if not target.exists():
             raise FileNotFoundError(f"model file not found: {path}")
-        bundle = joblib.load(target)
+        try:
+            bundle = json.loads(target.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise SchemaMismatch(
+                f"model {path} is not a JSON bundle; pickle bundles are refused "
+                "because loading one can execute code. Retrain with "
+                "`python -m syrth.train`."
+            ) from exc
+        if not isinstance(bundle, dict) or bundle.get("format") != self.BUNDLE_FORMAT:
+            raise SchemaMismatch(
+                f"model {path} is not a {self.BUNDLE_FORMAT} bundle. Retrain with "
+                "`python -m syrth.train`."
+            )
 
         version = bundle.get("feature_schema_version")
         if version is not None and int(version) != FEATURE_SCHEMA_VERSION:
@@ -439,7 +455,12 @@ class XGBoostClassifier:
                 f"{list(classes)} != {CWE_CLASSES}"
             )
 
-        self.model = bundle["model"]
+        self.model = _import_xgboost().XGBClassifier(verbosity=0)
+        try:
+            raw = base64.b64decode(bundle["model_ubj"], validate=True)
+        except (KeyError, ValueError) as exc:
+            raise SchemaMismatch(f"model {path} has no readable booster") from exc
+        self.model.load_model(bytearray(raw))
         self.feature_names = bundle.get("feature_names")
         classes_fitted = bundle.get("classes")
         self._classes_ = np.asarray(classes_fitted, dtype=int) if classes_fitted else None

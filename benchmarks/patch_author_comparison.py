@@ -114,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
         }
         summary[name] = {
             "attempted": total,
+            "flow_replaced_flag": counts.pop("flow_replaced"),
             **counts,
             "rates": {
                 key: {
@@ -157,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  parsed                 : {row['parsed']}/{row['attempted']}")
         print(f"  flow gone              : {row['flow_gone']}/{row['attempted']}")
         print(f"  guard-only             : {row['guard_only']}/{row['attempted']}")
-        print(f"  flow replaced          : {row['flow_replaced']}/{row['attempted']}")
+        print(f"  flow replaced (flag)   : {row['flow_replaced_flag']}/{row['attempted']}")
         print(f"  new flow               : {row['new_flow']}/{row['attempted']}")
         print(f"  outcomes               : {row['outcomes']}")
     return 0

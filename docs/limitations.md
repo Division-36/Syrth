@@ -55,14 +55,18 @@ diagnosed per case.
 scope.** Resource exhaustion and information disclosure are not taint flows, and
 this tool does not attempt them.
 
-## Rename invariance is 100% on the measured corpus
+## Rename invariance is 100% on the frozen v1 corpus, not on v1.1
 
 The project's core claim is that a verdict does not depend on identifier
-spelling. Measured over 350 real records, every record keeps its reported class
-set under renaming, and the renamer itself was verified sound (AST-equivalent
-output on every record, free names preserved). That is a result on this corpus,
-not a proof for all Python: the renamer covers the identifier shapes it was built
-to produce.
+spelling. On the frozen v1 corpus (350 records), every record keeps its reported
+class set under renaming, and the renamer itself was verified sound
+(AST-equivalent output on every record, free names preserved).
+
+On the expanded v1.1 corpus the figure is 736/738, not 100%: in one pair
+(`datamodel-code-generator`, `get_body`, CWE-918) the sink receiver is a local
+bound by `httpx = _get_httpx()`, and name-based sink resolution loses it after
+renaming. That is a result on these corpora, not a proof for all Python: the
+renamer covers the identifier shapes it was built to produce.
 
 ## The measurement's scope
 
@@ -92,9 +96,10 @@ so the backend declines. This is a refusal, not a gap in effort.
 **Patches are textual.** The patcher rewrites the sink argument in place. It does
 not refactor, and it does not understand intent beyond the argument expression.
 
-**`--fix --fix-apply` writes to your source.** The three-condition verification
-makes it safe against introducing a parse error or a new flow in the same
-function. It does not make it safe against breaking your test suite.
+**`--fix --fix-apply` prints a patch; it does not write your source.** The
+three-condition verification makes it safe against introducing a parse error or
+a new flow in the same function. It does not make it safe against breaking your
+test suite, and you apply it yourself.
 
 **11% of confirmed flows survive a recognised sanitiser.** A patch that genuinely
 fixes the bug can still be reported as vulnerable, because the kill model does not

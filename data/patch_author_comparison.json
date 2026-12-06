@@ -17,10 +17,10 @@
   "arms": {
     "machine": {
       "attempted": 57,
+      "flow_replaced_flag": 6,
       "parsed": 57,
       "flow_gone": 31,
       "guard_only": 21,
-      "flow_replaced": 6,
       "new_flow": 6,
       "rates": {
         "flow_gone": {
@@ -57,10 +57,10 @@
     },
     "developer": {
       "attempted": 57,
+      "flow_replaced_flag": 4,
       "parsed": 57,
       "flow_gone": 7,
       "guard_only": 44,
-      "flow_replaced": 4,
       "new_flow": 4,
       "rates": {
         "flow_gone": {

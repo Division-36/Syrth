@@ -52,7 +52,6 @@ from dataclasses import dataclass, field
 _CONTAINMENT_NAMES = frozenset(
     {
         "commonpath",
-        "commonprefix",
         "relative_to",
         "isabs",
         "realpath",
@@ -117,7 +116,7 @@ def _has_containment_primitive(node: ast.AST) -> bool:
                 if isinstance(left, ast.Call):
                     func = left.func
                     name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
-                    if name in {"startswith", "commonprefix", "join", "abspath", "normpath"}:
+                    if name in {"startswith", "join", "abspath", "normpath"}:
                         return True
                 if any(
                     isinstance(c, ast.Call)

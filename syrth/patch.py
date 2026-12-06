@@ -390,17 +390,29 @@ def _end_of_expression(body: str, start: int) -> int | None:
 
 
 def _ensure_import(source: str, sanitiser: str) -> str:
-    """Add the import a sanitiser needs, unless it is already present."""
+    """Add the import a sanitiser needs, unless it is already present.
+
+    Presence is decided by parsing the existing imports, not by substring:
+    ``from shlexfoo import x`` contains ``shlex`` and must not suppress
+    ``import shlex``.
+    """
     module, _root = SANITISER_IMPORT.get(sanitiser, ("", ""))
     if not module:
         return source
     root = module.split()[1].split(".")[0]
-    for line in source.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("import ") and root in stripped:
-            return source
-        if stripped.startswith("from ") and root in stripped:
-            return source
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        tree = None
+    if tree is not None:
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import) and any(
+                alias.name.split(".")[0] == root for alias in node.names
+            ):
+                return source
+            if isinstance(node, ast.ImportFrom) and node.module:
+                if node.module.split(".")[0] == root:
+                    return source
     lines = source.splitlines(keepends=True)
     insert_at = 0
     for index, line in enumerate(lines):
@@ -460,8 +472,8 @@ class CommandBackend:
         """
         workspace = Path(tempfile.mkdtemp(prefix="syrth-patch-"))
         target = workspace / "input.py"
-        target.write_text(source, encoding="utf-8")
         try:
+            target.write_text(source, encoding="utf-8")
             completed = subprocess.run(
                 [*self.argv, str(target)],
                 capture_output=True,
@@ -572,13 +584,19 @@ def verify(
     residual = {entry.trace.trace_id for entry in comparison.residual}
     introduced = comparison.introduced
     target = trace.trace_id
+    before_ids = {t.trace_id for t in before.traces} | {t.trace_id for t in before.cross_function}
 
     # The flow must be *gone*, not merely reshaped. A rewrite that swaps one
     # execution sink for another keeps the same trace identity (same function,
     # same canonical sink, same argument, same origins) and the diff reports it
     # as `changed`; treating that as a fix would let a patch trade one injection
     # for another and still be accepted.
-    if target in killed:
+    if target not in before_ids:
+        # Cannot happen for a well-formed call, but a stale source or a report
+        # from another text would otherwise be accepted by the branch below.
+        result.flow_killed = False
+        result.reasons.append("the targeted flow is not present in the source being patched")
+    elif target in killed:
         result.flow_killed = True
     elif target in changed:
         result.flow_killed = False

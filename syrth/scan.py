@@ -39,6 +39,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
+import stat
 import sys
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
@@ -107,13 +110,32 @@ PRUNED_DIRECTORIES = frozenset(
 
 
 def _read_source(path: Path) -> tuple[str | None, str | None]:
-    """Read a scannable file, refusing one that is too large to be trusted."""
+    """Read a scannable file once, refusing anything that is not a small regular file.
+
+    ``O_NOFOLLOW`` plus ``fstat`` on the opened descriptor closes the gap between
+    checking the path and reading it, and the read is bounded so a file that
+    grows after the check cannot exhaust memory.
+    """
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
-        if path.stat().st_size > MAX_FILE_BYTES:
-            return None, f"file exceeds {MAX_FILE_BYTES} bytes"
-        return path.read_text(encoding="utf-8", errors="replace"), None
+        descriptor = os.open(path, flags)
     except OSError as exc:
         return None, f"{type(exc).__name__}: {exc}"
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode):
+            return None, "not a regular file"
+        if info.st_size > MAX_FILE_BYTES:
+            return None, f"file exceeds {MAX_FILE_BYTES} bytes"
+        with os.fdopen(descriptor, "rb", closefd=False) as handle:
+            raw = handle.read(MAX_FILE_BYTES + 1)
+    except OSError as exc:
+        return None, f"{type(exc).__name__}: {exc}"
+    finally:
+        os.close(descriptor)
+    if len(raw) > MAX_FILE_BYTES:
+        return None, f"file exceeds {MAX_FILE_BYTES} bytes"
+    return raw.decode("utf-8", errors="replace"), None
 
 
 class ScanError(RuntimeError):
@@ -459,12 +481,20 @@ class SyrthScanner:
 
     # ------------------------------------------------------------ scanning
     def parse(self, source: str, filename: str = "<source>") -> FileTrace:
-        """Parse ``source`` with the front end matching its extension."""
+        """Parse ``source`` with the front end matching its extension.
+
+        A pathologically nested expression can exhaust the interpreter stack.
+        That is a property of the input, not a reason to abort a repository
+        scan, so it is reported as a parse error for this file.
+        """
         suffix = Path(filename).suffix or ".py"
         parser_cls = SUPPORTED_EXTENSIONS.get(suffix)
         if parser_cls is None:
             parser_cls = PythonParser
-        return parser_cls().parse(source, filename)
+        try:
+            return parser_cls().parse(source, filename)
+        except RecursionError:
+            return FileTrace(path=filename, parse_errors=True)
 
     def scan_source(self, source: str, filename: str = "<source>") -> ScanReport:
         """Scan one source string and return a full report."""
@@ -831,6 +861,10 @@ class SuppressionSet:
             if not stripped or stripped.startswith("#"):
                 continue
             if ":" not in stripped:
+                # The documented shorthand: a bare class suppresses that class.
+                if stripped.upper().startswith("CWE-"):
+                    rules.append(("cwe", {"pattern": stripped.upper()}))
+                    continue
                 raise ValueError(f"{path}:{number}: expected 'kind:pattern', got {stripped!r}")
             kind, _, pattern = stripped.partition(":")
             rules.append((kind.strip(), {"pattern": pattern.strip()}))
@@ -883,15 +917,36 @@ def _walk(root: Path) -> Iterator[Path]:
     """Yield scannable files under ``root``, pruning noise directories.
 
     Deterministic: entries are sorted at every level, so two runs produce the
-    same file list and therefore the same report ordering.
+    same file list and therefore the same report ordering. Symbolic links are
+    never followed: a link can point outside the scanned tree, and reading it
+    would turn a scan of one repository into a read of the whole filesystem.
     """
-    for entry in sorted(root.iterdir(), key=lambda p: str(p).lower()):
-        if entry.is_dir():
-            if entry.name in PRUNED_DIRECTORIES or entry.name.startswith("."):
+    visited: set[tuple[int, int]] = set()
+
+    def descend(directory: Path) -> Iterator[Path]:
+        try:
+            identity = directory.stat()
+        except OSError:
+            return
+        key = (identity.st_dev, identity.st_ino)
+        if key in visited:
+            return
+        visited.add(key)
+        try:
+            entries = sorted(directory.iterdir(), key=lambda p: str(p).lower())
+        except OSError:
+            return
+        for entry in entries:
+            if entry.is_symlink():
                 continue
-            yield from _walk(entry)
-        elif entry.is_file() and entry.suffix in SUPPORTED_EXTENSIONS:
-            yield entry
+            if entry.is_dir():
+                if entry.name in PRUNED_DIRECTORIES or entry.name.startswith("."):
+                    continue
+                yield from descend(entry)
+            elif entry.is_file() and entry.suffix in SUPPORTED_EXTENSIONS:
+                yield entry
+
+    yield from descend(root)
 
 
 # ---------------------------------------------------------------------------
@@ -960,6 +1015,19 @@ def _should_fail(report: ScanReport, level: str) -> bool:
     return any(SEVERITY_RANK.get(f.severity, 0) >= SEVERITY_RANK["high"] for f in report.findings)
 
 
+def _printable(text: str) -> str:
+    """Escape terminal control characters that come from scanned source.
+
+    A file name or a source line can contain ESC, CR or a C1 control. Printed
+    raw, they clear the screen or forge report lines, so a hostile file could
+    hide its own findings.
+    """
+    return _CONTROL.sub(lambda m: f"\\x{ord(m.group()):02x}", text)
+
+
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
 def _render_text(report: ScanReport, show_suppressed: bool = True) -> str:
     """Render a human-readable report.
 
@@ -991,7 +1059,7 @@ def _render_text(report: ScanReport, show_suppressed: bool = True) -> str:
         for path, message in report.errors:
             lines.append(f"[error] {path}: {message}")
         lines.append("")
-        return "\n".join(lines)
+        return "\n".join(_printable(line) for line in lines)
 
     for finding in report.findings:
         lines.extend(_render_finding(finding))
@@ -1003,7 +1071,7 @@ def _render_text(report: ScanReport, show_suppressed: bool = True) -> str:
         for path, message in report.errors:
             lines.append(f"  {path}: {message}")
     lines.append("")
-    return "\n".join(lines)
+    return "\n".join(_printable(line) for line in lines)
 
 
 def _render_finding(finding: Finding) -> list[str]:
@@ -1029,6 +1097,8 @@ def _render_finding(finding: Finding) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     args = build_cli_parser().parse_args(argv)
+    if args.fix_apply:
+        args.fix = True
 
     scanner = SyrthScanner(
         model_path=args.model,
@@ -1043,7 +1113,15 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         if args.stdin:
-            report = scanner.scan_source(sys.stdin.read(), "<stdin>")
+            stream = getattr(sys.stdin, "buffer", None)
+            if stream is not None:
+                raw = stream.read(MAX_FILE_BYTES + 1)
+            else:  # a text stream, e.g. under test
+                raw = sys.stdin.read(MAX_FILE_BYTES + 1).encode("utf-8")
+            if len(raw) > MAX_FILE_BYTES:
+                print(f"[error] stdin exceeds {MAX_FILE_BYTES} bytes", file=sys.stderr)
+                return 2
+            report = scanner.scan_source(raw.decode("utf-8", errors="replace"), "<stdin>")
         elif args.file:
             report = scanner.scan_file(args.file)
         else:
@@ -1066,15 +1144,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.fix:
         from .patch import SanitiserBackend, propose_and_verify, render
 
-        try:
-            source_text = (
-                sys.stdin.read()
-                if args.stdin
-                else Path(args.file).read_text(encoding="utf-8", errors="replace")
-            )
-        except OSError as exc:
-            print(f"[error] cannot read the source to patch: {exc}", file=sys.stderr)
+        if args.stdin:
+            print("[error] --fix needs --file; stdin was already consumed", file=sys.stderr)
             return 2
+        if not args.file:
+            print("[error] --fix needs --file", file=sys.stderr)
+            return 2
+        source_text, error = _read_source(Path(args.file))
+        if error is not None:
+            print(f"[error] cannot read the source to patch: {error}", file=sys.stderr)
+            return 2
+        # Re-scan the exact text the patch is computed from; the file may have
+        # changed since the first scan.
+        report = scanner.scan_source(source_text, str(args.file))
 
         backend: Any = SanitiserBackend()
         if args.patch_command:
@@ -1083,7 +1165,10 @@ def main(argv: list[str] | None = None) -> int:
 
                 from .patch import CommandBackend
 
-                backend = CommandBackend(shlex_parser.split(args.patch_command), name="command")
+                backend = CommandBackend(
+                    shlex_parser.split(args.patch_command, posix=os.name != "nt"),
+                    name="command",
+                )
             except (ValueError, FileNotFoundError) as exc:
                 print(f"[error] unusable --patch-command: {exc}", file=sys.stderr)
                 return 2

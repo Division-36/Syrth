@@ -200,8 +200,7 @@ class CallGraph:
                 for origin in getattr(trace, "param_indices", ()) or ():
                     params.add(int(origin))
                 sink = trace.sink
-                summary.sink_params.setdefault(sink, set())
-                summary.sink_params[sink] = params  # type: ignore[assignment]
+                summary.sink_params.setdefault(sink, set()).update(params)
                 if not params:
                     summary.self_origins.update(trace.origins)
                 elif len(trace.origins) == 1 and Origin.PARAM in trace.origins:

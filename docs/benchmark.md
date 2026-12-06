@@ -316,6 +316,11 @@ tables, so they are comparable to each other.
 | Semgrep 1.180.0 `p/python` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 19.5s |
 | Ruff 0.16.10 `--select S` | 0/116 (0.0%) | 73/217 (33.6%) | 0/0 | 0/0 | 0.2s |
 
+The capability run above used Semgrep 1.180.0. The registered whole-repository
+study (`data/tool_comparison.json`) used Semgrep 1.185.0, and the expanded
+comparison used the same 1.185.0. They are separate runs at different releases,
+which is why the versions differ between tables.
+
 ### Per class
 
 `covered/expected` -- the denominator is what an independent AST scan proves is
@@ -411,7 +416,7 @@ python -m benchmarks.ablation --dataset data/corpus.jsonl --json data/ablation.j
 | Variant | Coverage | Kill | Rename | Determinism |
 | --- | --- | --- | --- | --- |
 | full | 111/116 | 89/100 | 350/350 | 350/350 |
-| no argument schemas | 111/116 | 81/102 | 350/350 | 350/350 |
+| no argument schemas | 111/116 | 82/103 | 350/350 | 350/350 |
 | untyped sanitisers | 111/116 | 89/100 | 350/350 | 350/350 |
 | no inline guards | 111/116 | 89/100 | 350/350 | 350/350 |
 | no containment checks | 111/116 | 89/100 | 350/350 | 350/350 |

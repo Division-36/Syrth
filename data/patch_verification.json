@@ -8,7 +8,8 @@
   "flow_gone": 31,
   "verified_kill": 31,
   "guard_only": 21,
-  "flow_replaced": 6,
+  "flow_replaced_flag": 6,
+  "flow_replaced_outcome": 1,
   "new_flow": 6,
   "rates": {
     "parsed": {

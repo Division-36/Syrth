@@ -20,6 +20,8 @@ What is mapped
 from __future__ import annotations
 
 import json
+import pathlib
+import urllib.parse
 from collections.abc import Sequence
 from typing import Any
 
@@ -58,6 +60,28 @@ _SARIF_LEVEL = {
 }
 
 
+def _artifact_uri(path: str) -> str:
+    """A valid SARIF ``artifactLocation.uri`` for a reported path.
+
+    A raw Windows path with backslashes and spaces is not a URI, so consumers
+    cannot open it. Absolute paths become ``file://`` URIs; relative ones are
+    POSIX-separated and percent-encoded.
+    """
+    if not path:
+        return "unknown"
+    target = pathlib.Path(path)
+    try:
+        if target.is_absolute():
+            return target.as_uri()
+    except ValueError:  # a path the platform cannot express as a URI
+        pass
+    if len(path) > 1 and path[1] == ":":
+        # A Windows path verified on another platform: pathlib does not call
+        # it absolute here, but SARIF consumers still need a file URI.
+        return "file:///" + urllib.parse.quote(path.replace("\\", "/"), safe="/:")
+    return urllib.parse.quote(target.as_posix(), safe="/")
+
+
 def _region(finding: Finding) -> dict[str, int]:
     """Build a SARIF region for the sink call."""
     return {"startLine": max(1, int(finding.lineno or 1))}
@@ -71,7 +95,7 @@ def _thread_flow(finding: Finding) -> dict[str, Any]:
             {
                 "location": {
                     "physicalLocation": {
-                        "artifactLocation": {"uri": finding.file or "unknown"},
+                        "artifactLocation": {"uri": _artifact_uri(finding.file)},
                         "region": {"startLine": max(1, int(step.line or 1))},
                     },
                     "message": {"text": f"{step.edge}: {step.detail}"},
@@ -90,7 +114,7 @@ def _result(finding: Finding, level: str) -> dict[str, Any]:
         "locations": [
             {
                 "physicalLocation": {
-                    "artifactLocation": {"uri": finding.file or "unknown"},
+                    "artifactLocation": {"uri": _artifact_uri(finding.file)},
                     "region": _region(finding),
                 },
                 "logicalLocations": [{"name": finding.function, "kind": "function"}],

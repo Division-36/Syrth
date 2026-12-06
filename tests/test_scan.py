@@ -134,6 +134,20 @@ class TestScanSource:
         assert flows
         assert flows[0].chain == ("entry", "run")
 
+    def test_interprocedural_reaches_one_sink_through_two_parameters(self, scanner):
+        """Two sinks in one helper must keep both parameter indices."""
+        report = scanner.scan_source(
+            "import os\n"
+            "def run2(a, b):\n"
+            "    os.system(a)\n"
+            "    os.system(b)\n"
+            "def caller(u):\n"
+            '    run2(u, "ls")\n',
+            "app.py",
+        )
+        flows = [f for f in report.cross_function if f.sink == "EXEC_COMMAND"]
+        assert flows
+
     def test_interprocedural_external_argument_names_the_caller_as_entry(self, scanner):
         """A read inside the caller must not leak a placeholder into provenance.
 
