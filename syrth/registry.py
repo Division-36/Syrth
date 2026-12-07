@@ -1538,8 +1538,13 @@ class Bindings:
     def bind_import(self, module: str, name: str) -> None:
         """Record ``from <module> import <name>``."""
         qualified = f"{module}.{name}"
-        # Sanitiser first: a safe import must win over a same-named sink import.
+        # A safe import wins over a same-named sink import, but it may still be
+        # a sanitiser: ``from shlex import quote`` is both safe as a sink and a
+        # kill for EXEC.
         if qualified in _SAFE_EXACT:
+            kill = _KILL_EXACT.get(qualified)
+            if kill is not None:
+                self._kill[name] = kill
             return
         sink = _SINK_EXACT.get(qualified)
         if sink is None and name in _SINK_IMPORT:

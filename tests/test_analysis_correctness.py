@@ -292,6 +292,14 @@ class TestSanitisers:
             Category.EXEC,
         )
 
+    def test_imported_quote_kills_exec(self):
+        # ``from shlex import quote`` is both a safe import and a kill; the
+        # safe-import table must not hide the kill binding.
+        assert_no_flow(
+            "import os\nfrom shlex import quote\ndef v(cmd):\n    os.system(quote(cmd))\n",
+            Category.EXEC,
+        )
+
     def test_shlex_quote_does_not_kill_sql(self):
         assert_flow(
             'import shlex\ndef v(x):\n    cur.execute("SELECT " + shlex.quote(x))\n',
