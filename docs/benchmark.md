@@ -549,7 +549,7 @@ separately and never enter the partition. Results are checkpointed after each
 commit, so a killed run resumes without rescanning finished commits.
 
 All 88 fix commits across 24 repositories were scanned: 175/175 pairs,
-`missing_pairs=0`, 15,478 s of scanner time. The largest revision is salt's, at
+`missing_pairs=0`, 12,697 s of scanner time. The largest revision is salt's, at
 3,795 files and 535,936 certificates. The labelled class traces on the
 vulnerable side in 57 pairs:
 
@@ -569,19 +569,19 @@ certificate sets, so this is a context effect, not a contradiction. The partitio
 is the same shape at both scopes; the whole-repository denominator is 57, not 54.
 
 **Cross-function certificates.** In 23 of the 57 traced pairs at least one
-cross-function certificate reaches the labelled sink from a caller: 4,275
-certificates, of which 4,268 keep the same identity after the fix and 7 are
-killed. A single salt helper (`clean_join`, `salt/utils/verify.py`) accounts for
-4,114 of the 4,275 because it is called from thousands of entry points; the pair
+cross-function certificate reaches the labelled sink from a caller: 4,289
+certificates, of which 4,279 keep the same identity after the fix and 10 are
+killed. A single salt helper (`clean_path`, `salt/utils/verify.py`) accounts for
+4,126 of the 4,289 because it is called from thousands of entry points; the pair
 count is the meaningful denominator, and the certificate total is reported only
 with that concentration stated. One pair has cross-function certificates but no
 intraprocedural trace (`cross_only_pairs=1`); it is excluded from the partition.
 Cross-function certificates answer whether the sink remains reachable, not
 whether the fix changed the flow the advisory was about.
 
-**Flows introduced anywhere in the tree.** 26 of 88 fix commits introduced at
+**Flows introduced anywhere in the tree.** 27 of 88 fix commits introduced at
 least one new certificate of some class anywhere in the scanned tree: CWE-22
-569, CWE-94 71, CWE-89 51, CWE-918 49, CWE-79 39, CWE-502 12, CWE-611 10. This is
+590, CWE-94 76, CWE-89 65, CWE-918 59, CWE-79 47, CWE-502 17, CWE-327 5, CWE-611 10. This is
 a repository-wide count, not an attribution: a fix commit can add unrelated code,
 and a new flow in a new module or a test is not a regression caused by the patch.
 The labelled-flow partition is the unit the fix is about.

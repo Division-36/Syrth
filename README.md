@@ -136,7 +136,7 @@ matching certificates rather than line numbers.
 |---|---|
 | real-commit patch study, per function | 54 of 175 pairs trace the labelled class: 46 persist, 7 removed, 1 traded |
 | whole-repository replay, 88 fix commits in 24 repositories | 57 of 175 pairs trace it: 50 persist, 6 removed, 1 traded |
-| cross-function certificates reaching the same sink | 23 pairs; 4,268 of 4,275 keep the same identity |
+| cross-function certificates reaching the same sink | 23 pairs; 4,279 of 4,289 keep the same identity |
 
 A fix that only adds a guard leaves the certificate standing, by design: that is
 what lets a verifier refuse the patch instead of approving it on trust. The

@@ -167,7 +167,7 @@ population the external instruments were run on):
 | certificate identity under renaming | parameters-only 296/312, functions-only 216/332 |
 | real-fix patch study (175 pairs) | 54 traced: 46 persist, 7 removed, 1 traded |
 | whole-repository replay (88 fix commits, 24 repositories) | 57 traced: 50 persist, 6 removed, 1 traded |
-| cross-function certificates to the same sink | 23 pairs; 4,268 of 4,275 keep their identity |
+| cross-function certificates to the same sink | 23 pairs; 4,279 of 4,289 keep their identity |
 
 Every number here is produced by a named harness and published next to the
 documentation that quotes it; [benchmark.md](benchmark.md) lists the command and

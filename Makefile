@@ -36,7 +36,7 @@ HEAD ?= HEAD
         patch-study evidence-audit ablation identity whole-repo verify-published \
         tool-comparison tool-capability competitors-v11 tool-comparison-v11 \
         tool-capability-v11 patch-verification train export-smoke docs-check \
-        build smoke-install clean clean-windows
+        build lock smoke-install clean clean-windows
 
 help:
 	@echo "make check | test | lint | scan FILE= | bench | competitors | corpus"
@@ -194,6 +194,10 @@ docs-check:
 
 build:
 	$(PYTHON) -m build
+
+# Regenerate the hashed runtime lock after changing the runtime dependencies.
+lock:
+	pip-compile --generate-hashes --strip-extras --output-file=requirements.lock pyproject.toml
 
 # Prove the package installs and runs outside this checkout.
 smoke-install:
