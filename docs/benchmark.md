@@ -54,16 +54,16 @@ margin is an absolute count, not an accuracy difference.
 
 | Dimension | SYRTH | Next best | Margin |
 |---|---|---|---|
-| Exact dangerous calls examined | 199/217 | 73/217 (Ruff) | +126 |
-| Vulnerability classes named | 111/116 | 23/116 (Bandit) | +88 |
-| Advisory function covered | 14/24 | 4/24 (Ruff) | +10 |
+| Exact dangerous calls examined | 200/217 | 73/217 (Ruff) | +127 |
+| Vulnerability classes named | 112/116 | 23/116 (Bandit) | +89 |
+| Advisory function covered | 15/24 | 4/24 (Ruff) | +11 |
 | Patch verification decisions | 57 | none | — |
 
 Three specifics:
 
 - **It looks at the exact dangerous call, not merely the file.** Sink coverage
   asks whether the instrument examined the specific call the independent AST
-  scan proves is present. 199/217 against Ruff's 73/217 is the strongest result
+  scan proves is present. 200/217 against Ruff's 73/217 is the strongest result
   and follows from the design: the registry names the sink class before any
   taint decision, so a contact is named even when a flow is not confirmed.
 - **It names classes other instruments do not model.** Two Semgrep
@@ -142,14 +142,14 @@ $ python -m benchmarks.risk_metrics --dataset data/corpus.jsonl
 SYRTH risk-model benchmark
 ==================================================================
 records with sinks found      : 100/350
-category coverage             : 111/116 = 95.7%
+category coverage             : 112/116 = 96.6%
 rank agreement (better-evidence first): 22/22 = 100.0%
 rename invariance             : 350/350 = 100.0%
-patch kill rate (confirmed)   : 89/100 = 89.0%
+patch kill rate (confirmed)   : 90/101 = 89.1%
 determinism (repeat run)      : 350/350 = 100.0%
 
 per class (covered/expected):
-  CWE-22     41/44
+  CWE-22     42/44
   CWE-502    15/15
   CWE-601    17/17
   CWE-79     10/12
@@ -161,7 +161,7 @@ by corpus evidence tier:
   direct-sink     = the labelled source itself calls the sink
   module-proximity= it produces a value for a sink elsewhere in the same module
   direct-sink       93/95 = 97.9%  (134 records)
-  module-proximity  18/21 = 85.7%  (216 records)
+  module-proximity  19/21 = 90.5%  (216 records)
 
 WARN: 4.3% of the vulnerability classes present in the source were not named
 ```
@@ -183,14 +183,14 @@ repo, commit and file.
 
 ### Reading these numbers honestly
 
-- **Coverage denominators are small: 111 and 116.** These are the classes an
+- **Coverage denominators are small: 112 and 116.** These are the classes an
   independent AST scan can prove are present, not every class the corpus could
   contain. A single missed record moves the figure by roughly 0.9 points.
 - **Rank agreement is a consistency check, not a statistic.** 22/22 means that
   whenever two findings in one function differ in evidence strength, the
   better-evidenced one is reported first. It says nothing about how often the
   tool finds a real vulnerability.
-- **Kill rate measures the corpus, not the tool.** 89/100 is the share of patched
+- **Kill rate measures the corpus, not the tool.** 90/101 is the share of patched
   records where the class's own mitigation removed the confirmed flow. A patch
   that replaces a vulnerable call with a validation check leaves the sink call in
   place by design, so the record still reports. Those cases are the boundary
@@ -202,10 +202,11 @@ repo, commit and file.
 
 ## The kill-rate question, adjudicated
 
-The patch kill rate rose from **76.0% to 89.0%** with category coverage
-unchanged at 95.7%. The rise came from three reporting defects the corpus
-exposed, each with a minimal reproduction. They are recorded here because a
-number that changes after a reporting fix is not a result to quote on its own.
+The patch kill rate is **89.1%** (90/101) and category coverage is **96.6%**
+(112/116). The earlier corpus reported a lower kill rate, and the rise came from
+three reporting defects the corpus exposed, each with a minimal reproduction.
+They are recorded here because a number that changes after a reporting fix is
+not a result to quote on its own.
 
 Every one of those three is a *reporting* defect: a sanitiser that was not consulted,
 an import that did not bind, an assertion about a literal. None of them required a
@@ -309,17 +310,17 @@ tables, so they are comparable to each other.
 
 | Tool | Class coverage | Sink coverage | Fix noticed | Still flagged | Time |
 |---|---|---|---|---|---|
-| **SYRTH 1.1** | **111/116** (95.7%) | **199/217** (91.7%) | 8/74 | 66/74 | 3.5s |
-| Bandit 1.9.4 | 23/116 (19.8%) | 11/217 (5.1%) | 8/60 | 52/60 | 19.6s |
-| Semgrep 1.180.0 `p/security-audit` | 17/116 (14.7%) | 14/217 (6.5%) | 11/25 | 14/25 | 99.0s |
-| Semgrep 1.180.0 `p/owasp-top-ten` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 24.0s |
-| Semgrep 1.180.0 `p/python` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 19.5s |
-| Ruff 0.16.10 `--select S` | 0/116 (0.0%) | 73/217 (33.6%) | 0/0 | 0/0 | 0.2s |
+| **SYRTH 1.1** | **112/116** (96.6%) | **200/217** (92.2%) | 8/75 | 67/75 | 0.9s |
+| Bandit 1.9.4 | 23/116 (19.8%) | 11/217 (5.1%) | 8/60 | 52/60 | 1.5s |
+| Semgrep 1.185.0 `p/security-audit` | 17/116 (14.7%) | 14/217 (6.5%) | 11/25 | 14/25 | 8.4s |
+| Semgrep 1.185.0 `p/owasp-top-ten` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 12.9s |
+| Semgrep 1.185.0 `p/python` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 14.0s |
+| Ruff 0.16.10 `--select S` | 0/116 (0.0%) | 73/217 (33.6%) | 0/0 | 0/0 | 0.1s |
 
-The capability run above used Semgrep 1.180.0. The registered whole-repository
-study (`data/tool_comparison.json`) used Semgrep 1.185.0, and the expanded
-comparison used the same 1.185.0. They are separate runs at different releases,
-which is why the versions differ between tables.
+Every row above is one run at Semgrep 1.185.0. The three framework rule sets
+(`p/flask`, `p/django`, `p/fastapi`) are published in
+`data/competitor_benchmark.json` as separate instruments; none names a class in
+this corpus. Timings are one machine's in-process observations.
 
 ### Per class
 
@@ -328,7 +329,7 @@ present, not what each tool could in principle find.
 
 | Class | syrth | bandit | semgrep | semgrep-owasp | semgrep-python | ruff |
 |---|---|---|---|---|---|---|
-| CWE-22 path traversal | 41/44 | 1/44 | 0/44 | 0/44 | 0/44 | 0/44 |
+| CWE-22 path traversal | 42/44 | 1/44 | 0/44 | 0/44 | 0/44 | 0/44 |
 | CWE-502 deserialisation | 15/15 | 14/15 | 11/15 | 0/15 | 0/15 | 0/15 |
 | CWE-601 open redirect | 17/17 | 0/17 | 0/17 | 0/17 | 0/17 | 0/17 |
 | CWE-79 XSS | 10/12 | 8/12 | 6/12 | 0/12 | 0/12 | 0/12 |
@@ -415,24 +416,24 @@ python -m benchmarks.ablation --dataset data/corpus.jsonl --json data/ablation.j
 
 | Variant | Coverage | Kill | Rename | Determinism |
 | --- | --- | --- | --- | --- |
-| full | 111/116 | 89/100 | 350/350 | 350/350 |
-| no argument schemas | 111/116 | 82/103 | 350/350 | 350/350 |
-| untyped sanitisers | 111/116 | 89/100 | 350/350 | 350/350 |
-| no inline guards | 111/116 | 89/100 | 350/350 | 350/350 |
-| no containment checks | 111/116 | 89/100 | 350/350 | 350/350 |
-| no guards (both) | 111/116 | 89/100 | 350/350 | 350/350 |
-| name-seeded sources | 111/116 | 39/47 | 350/350 | 350/350 |
-| no call graph | 111/116 | 89/100 | 350/350 | 350/350 |
+| full | 112/116 | 90/101 | 350/350 | 350/350 |
+| no argument schemas | 112/116 | 83/104 | 350/350 | 350/350 |
+| untyped sanitisers | 112/116 | 90/101 | 350/350 | 350/350 |
+| no inline guards | 112/116 | 90/101 | 350/350 | 350/350 |
+| no containment checks | 112/116 | 90/101 | 350/350 | 350/350 |
+| no guards (both) | 112/116 | 90/101 | 350/350 | 350/350 |
+| name-seeded sources | 112/116 | 39/47 | 350/350 | 350/350 |
+| no call graph | 112/116 | 90/101 | 350/350 | 350/350 |
 
 What this says, including the parts that are not flattering:
 
 - **Coverage is insensitive to every ablation.** A class is named from the
   registry as soon as a sink contact is seen, whether or not a flow was confirmed.
-  The 111/116 figure therefore measures the registry and the pattern path; it is
-  not evidence that the taint engine found 111 flows.
+  The 112/116 figure therefore measures the registry and the pattern path; it is
+  not evidence that the taint engine found 112 flows.
 - **The kill rate moves only when the number of confirmed flows changes.** With
-  name-seeded sources, 47 flows are confirmed instead of 100, and the rate falls
-  to 83%. Argument schemas add two confirmed flows (102 attempts, 81 kills).
+  name-seeded sources, 47 flows are confirmed instead of 101, and the rate falls
+  to 83%. Argument schemas add three confirmed flows (104 attempts, 83 kills).
 - **Guard evidence, sanitiser typing and the call graph move no published
   number.** A guard changes confidence, and confidence is not one of the five
   metrics. An untyped sanitiser would only differ if one value reached two sinks
@@ -603,12 +604,12 @@ diff never does. Full method, pre-registration and results are in
 
 | Outcome | Pairs | Meaning |
 | --- | --- | --- |
-| certificate-verified kill | 31/57 | the source parses, the labelled flow is gone, and no new flow appeared |
-| guard-only | 21/57 | the source parses but the targeted flow still holds — the certificate refuses the patch |
+| certificate-verified kill | 30/57 | the source parses, the labelled flow is gone, and no new flow appeared |
+| guard-only | 22/57 | the source parses but the targeted flow still holds — the certificate refuses the patch |
 | flow replaced | 1/57 | the labelled flow was replaced by another one of the same class |
-| new flow (overlapping flag) | 6/57 | a new flow of the same class appeared; all six also leave the original flow standing |
+| new flow (overlapping flag) | 7/57 | a new flow of the same class appeared; all seven also leave the original flow standing |
 
-All 57 answers parse. The 21 guard-only patches are the finding: a parse
+All 57 answers parse. The 22 guard-only patches are the finding: a parse
 check or a passing test suite would accept them, and the certificate refuses
 them because the flow is still standing. The generator is an agent
 configuration, not a fixed public checkpoint, so the raw answers are in the
@@ -619,7 +620,7 @@ novelty.
 
 **Direct comparison with the real fixes.** Applying the same contract to the
 real developer patch of each of the same 57 pairs gives a like-for-like result:
-machine 31/57 verified kills and 21/57 guard-only; developer 7/57 verified kills
+machine 30/57 verified kills and 22/57 guard-only; developer 7/57 verified kills
 and 44/57 guard-only. The guard-only difference is not a quality score — real
 fixes often add a containment guard, which leaves the certificate standing by
 design. Both arms share the population, the analyser and the conditions.
@@ -638,19 +639,19 @@ not a function; the function is derived from the source at that line.
 
 | Instrument | Findings | Co-located with a certificate | Labelled file hit |
 |---|---|---|---|
-| SYRTH (with call graph) | 579,497 | 8,075/8,075 | 23/24 |
-| Bandit 1.9.4 | 103,575 | 2,203/44,208 | 17/24 |
-| Semgrep 1.185.0 | 1,205 | 241/500 | 11/24 |
-| Ruff 0.15.15 | 61,339 | 1,837/26,602 | 17/24 |
+| SYRTH (with call graph) | 639,207 | 8,305/8,305 | 23/24 |
+| Bandit 1.9.4 | 103,575 | 2,307/44,208 | 17/24 |
+| Semgrep 1.185.0 | 1,205 | 250/500 | 11/24 |
+| Ruff 0.15.15 | 61,339 | 1,938/26,602 | 17/24 |
 
-Semgrep's higher share (48.2%) sits on a much smaller denominator (500
+Semgrep's higher share (50.0%) sits on a much smaller denominator (500
 findings with a recoverable function) than Bandit's 44,208, so the percentage
 alone would flatter the narrower instrument. Both counts are published. This
 is agreement on location, not a detection-quality ranking.
 
 **Direct comparison.** On the same 24 repositories, asking whether each tool
 reported in the advisory's file and in the advisory's function gives a
-like-for-like result: SYRTH 23/24 file, 14/24 function; Bandit 17/24, 3/24;
+like-for-like result: SYRTH 23/24 file, 15/24 function; Bandit 17/24, 3/24;
 Semgrep 11/24, 2/24; Ruff 17/24, 4/24. The denominator is 24 for every arm. This
 is the closest the study gets to a head-to-head result, and it still measures
 where findings land, not detection quality. Method, pre-registration and

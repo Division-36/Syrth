@@ -83,27 +83,27 @@ against an **independent AST scan** that shares no code with the analyser:
 
 | Measurement | Result |
 |---|---|
-| category coverage | **95.7%** (111/116) |
+| category coverage | **96.6%** (112/116) |
 | rank agreement | **100%** (22/22) |
 | rename invariance | **100%** (350/350) |
-| patch kill rate | **89.0%** (89/100) |
+| patch kill rate | **89.1%** (90/101) |
 | determinism | **100%** (350/350) |
 
-Against the same corpus, the same ground truth, and six instruments. This table
-is the frozen **v1 measurement at SYRTH 1.1**; the package is now **1.2.0** and
-the expanded **v1.1 corpus** figures are published separately. **Sink coverage**
-is the stronger axis: it asks only whether each tool looked at the same
-dangerous call the AST scan proves is present, so it scores tools that publish no
-CWE metadata.
+Against the same corpus, the same ground truth, and the instruments below. This
+table is the frozen **v1 measurement at SYRTH 1.1**; the package is now **1.2.0**
+and the expanded **v1.1 corpus** figures are published separately. **Sink
+coverage** is the stronger axis: it asks only whether each tool looked at the
+same dangerous call the AST scan proves is present, so it scores tools that
+publish no CWE metadata.
 
 | Tool | Class coverage | Sink coverage | Fix noticed | Still flagged | Time |
 |---|---|---|---|---|---|
-| **SYRTH 1.1** | **111/116** (95.7%) | **199/217** (91.7%) | 8/74 | 66/74 | 3.5s |
-| Bandit 1.9.4 | 23/116 (19.8%) | 11/217 (5.1%) | 8/60 | 52/60 | 19.6s |
-| Semgrep 1.180.0 `p/security-audit` | 17/116 (14.7%) | 14/217 (6.5%) | 11/25 | 14/25 | 99.0s |
-| Semgrep `p/owasp-top-ten` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 24.0s |
-| Semgrep `p/python` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 19.5s |
-| Ruff 0.16.10 `--select S` | 0/116 (0.0%) | 73/217 (33.6%) | 0/0 | 0/0 | 0.2s |
+| **SYRTH 1.1** | **112/116** (96.6%) | **200/217** (92.2%) | 8/75 | 67/75 | 0.9s |
+| Bandit 1.9.4 | 23/116 (19.8%) | 11/217 (5.1%) | 8/60 | 52/60 | 1.5s |
+| Semgrep 1.185.0 `p/security-audit` | 17/116 (14.7%) | 14/217 (6.5%) | 11/25 | 14/25 | 8.4s |
+| Semgrep `p/owasp-top-ten` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 12.9s |
+| Semgrep `p/python` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 14.0s |
+| Ruff 0.16.10 `--select S` | 0/116 (0.0%) | 73/217 (33.6%) | 0/0 | 0/0 | 0.1s |
 
 Four caveats stated plainly, because the table is easy to misread:
 
@@ -162,7 +162,7 @@ harness again and compares the result with the file the documentation quotes.
 syrth/        the analyser: parser, taint, registry, guards, reporting
 benchmarks/   the measurement surface and the corpus comparison harness
 tools/        the corpus builder
-tests/        698 tests
+tests/        699 tests
 docs/         the contract, the measurements, and their limits
 data/         the published measurement files the documentation quotes
 RLTESTS/      smoke-test fixtures: deliberately vulnerable modules

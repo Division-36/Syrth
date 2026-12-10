@@ -3,24 +3,24 @@
   "tier_coverage": {
     "direct-sink": {
       "expected": 286,
-      "covered": 278,
+      "covered": 282,
       "records": 368
     },
     "module-proximity": {
       "expected": 80,
-      "covered": 77,
+      "covered": 78,
       "records": 370
     }
   },
-  "category_coverage": 0.9699453551912568,
+  "category_coverage": 0.9836065573770492,
   "rank_discordance": 0.0,
   "rename_invariance": 0.997289972899729,
-  "kill_rate": 0.8932806324110671,
+  "kill_rate": 0.89453125,
   "determinism": 1.0,
   "by_cwe": {
     "CWE-22": {
       "expected": 165,
-      "covered": 158
+      "covered": 163
     },
     "CWE-502": {
       "expected": 29,
@@ -55,13 +55,13 @@
     "records": 738,
     "records_with_expected": 306,
     "expected_classes": 366,
-    "covered_classes": 355,
+    "covered_classes": 360,
     "rank_pairs": 64,
     "rename_checked": 738,
-    "patch_attempts": 253
+    "patch_attempts": 256
   },
   "warnings": [
     "0.3% of reports changed under renaming, which breaks the invariance guarantee",
-    "3.0% of the vulnerability classes present in the source were not named"
+    "1.6% of the vulnerability classes present in the source were not named"
   ]
 }

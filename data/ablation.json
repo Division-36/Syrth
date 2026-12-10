@@ -4,13 +4,13 @@
     "full": {
       "records": 350,
       "coverage": [
-        111,
+        112,
         116
       ],
-      "coverage_rate": 0.9569,
+      "coverage_rate": 0.9655,
       "spurious": [
-        59,
-        170
+        61,
+        173
       ],
       "rank": [
         22,
@@ -21,25 +21,25 @@
         350
       ],
       "kill": [
-        89,
-        100
+        90,
+        101
       ],
       "determinism": [
         350,
         350
       ],
-      "seconds": 10.338
+      "seconds": 7.19
     },
     "no-schemas": {
       "records": 350,
       "coverage": [
-        111,
+        112,
         116
       ],
-      "coverage_rate": 0.9569,
+      "coverage_rate": 0.9655,
       "spurious": [
-        59,
-        170
+        61,
+        173
       ],
       "rank": [
         22,
@@ -50,25 +50,25 @@
         350
       ],
       "kill": [
-        82,
-        103
+        83,
+        104
       ],
       "determinism": [
         350,
         350
       ],
-      "seconds": 7.463
+      "seconds": 7.931
     },
     "untyped-kills": {
       "records": 350,
       "coverage": [
-        111,
+        112,
         116
       ],
-      "coverage_rate": 0.9569,
+      "coverage_rate": 0.9655,
       "spurious": [
-        59,
-        170
+        61,
+        173
       ],
       "rank": [
         22,
@@ -79,25 +79,25 @@
         350
       ],
       "kill": [
-        89,
-        100
+        90,
+        101
       ],
       "determinism": [
         350,
         350
       ],
-      "seconds": 5.292
+      "seconds": 7.908
     },
     "no-inline-guards": {
       "records": 350,
       "coverage": [
-        111,
+        112,
         116
       ],
-      "coverage_rate": 0.9569,
+      "coverage_rate": 0.9655,
       "spurious": [
-        59,
-        170
+        61,
+        173
       ],
       "rank": [
         22,
@@ -108,25 +108,25 @@
         350
       ],
       "kill": [
-        89,
-        100
+        90,
+        101
       ],
       "determinism": [
         350,
         350
       ],
-      "seconds": 5.106
+      "seconds": 6.965
     },
     "no-containment": {
       "records": 350,
       "coverage": [
-        111,
+        112,
         116
       ],
-      "coverage_rate": 0.9569,
+      "coverage_rate": 0.9655,
       "spurious": [
-        59,
-        170
+        61,
+        173
       ],
       "rank": [
         22,
@@ -137,25 +137,25 @@
         350
       ],
       "kill": [
-        89,
-        100
+        90,
+        101
       ],
       "determinism": [
         350,
         350
       ],
-      "seconds": 5.279
+      "seconds": 6.024
     },
     "no-guards": {
       "records": 350,
       "coverage": [
-        111,
+        112,
         116
       ],
-      "coverage_rate": 0.9569,
+      "coverage_rate": 0.9655,
       "spurious": [
-        59,
-        170
+        61,
+        173
       ],
       "rank": [
         22,
@@ -166,25 +166,25 @@
         350
       ],
       "kill": [
-        89,
-        100
+        90,
+        101
       ],
       "determinism": [
         350,
         350
       ],
-      "seconds": 5.985
+      "seconds": 5.271
     },
     "name-sources": {
       "records": 350,
       "coverage": [
-        111,
+        112,
         116
       ],
-      "coverage_rate": 0.9569,
+      "coverage_rate": 0.9655,
       "spurious": [
-        61,
-        172
+        63,
+        175
       ],
       "rank": [
         22,
@@ -202,18 +202,18 @@
         350,
         350
       ],
-      "seconds": 4.423
+      "seconds": 4.691
     },
     "no-interproc": {
       "records": 350,
       "coverage": [
-        111,
+        112,
         116
       ],
-      "coverage_rate": 0.9569,
+      "coverage_rate": 0.9655,
       "spurious": [
-        59,
-        170
+        61,
+        173
       ],
       "rank": [
         22,
@@ -224,17 +224,17 @@
         350
       ],
       "kill": [
-        89,
-        100
+        90,
+        101
       ],
       "determinism": [
         350,
         350
       ],
-      "seconds": 4.897
+      "seconds": 5.342
     },
     "interprocedural": {
-      "cross_function_on": 116,
+      "cross_function_on": 117,
       "cross_function_off": 0
     }
   }

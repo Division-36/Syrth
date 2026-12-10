@@ -1,3 +1,27 @@
+## Unreleased
+
+### Fixed
+
+- `--model` bundles are JSON with XGBoost's native booster format; pickle
+  bundles are refused, because loading one executes code.
+- Repository walking does not follow symbolic links, and source is read once
+  through a bounded descriptor (`O_NOFOLLOW`, regular files, 4 MiB cap).
+- Terminal control characters from scanned source are escaped in text output,
+  and SARIF artifact URIs are valid URI references.
+- Match-statement captures bind taint, slice bounds are analysed, and a sink
+  used as a receiver is checked.
+- `subprocess(..., shell=False)` with a literal argv list no longer hides
+  tainted `executable`, `env` or `preexec_fn` arguments.
+- Interprocedural summaries keep every parameter index that reaches a sink.
+- Patch verification checks existing imports by parsing, and refuses a target
+  flow that is not present in the source being patched.
+- `jsonpickle.decode` is an unsafe-deserialisation sink again; `re.escape` and
+  numeric coercion no longer claim kills they do not provide; `from shlex
+  import quote` is recognised as a kill.
+- Containment no longer accepts `os.path.commonprefix`; a bare `CWE-89`
+  suppression line is accepted.
+- `--fail-on` accepts `critical`, `medium` and `low` as documented.
+
 ## v1.2.0 — 2026-11-24
 
 **The expanded-evidence and standalone-hardening release.** The corpus grows

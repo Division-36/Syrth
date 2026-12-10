@@ -7,24 +7,24 @@
       "classes_stable": 611,
       "identities_stable": 572,
       "origins_stable": 592,
-      "confirmed_before": 547,
-      "confirmed_after": 520
+      "confirmed_before": 552,
+      "confirmed_after": 525
     },
     "functions": {
       "checked": 703,
       "classes_stable": 703,
-      "identities_stable": 406,
+      "identities_stable": 403,
       "origins_stable": 703,
-      "confirmed_before": 601,
-      "confirmed_after": 601
+      "confirmed_before": 606,
+      "confirmed_after": 606
     },
     "all": {
       "checked": 738,
       "classes_stable": 736,
-      "identities_stable": 428,
+      "identities_stable": 425,
       "origins_stable": 629,
-      "confirmed_before": 626,
-      "confirmed_after": 597
+      "confirmed_before": 631,
+      "confirmed_after": 602
     }
   }
 }

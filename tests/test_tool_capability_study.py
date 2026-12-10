@@ -34,9 +34,9 @@ class TestCapabilityProfile:
     def test_the_strengths_are_absolute_counts_on_the_same_population(self):
         data = json.loads(RESULT.read_text(encoding="utf-8"))
         profile = data["strength_profile"]
-        assert profile["sink_coverage"]["ours"] == 199
+        assert profile["sink_coverage"]["ours"] == 200
         assert profile["sink_coverage"]["next_best"] == 73
-        assert profile["sink_coverage"]["margin"] == 126
+        assert profile["sink_coverage"]["margin"] == 127
         for lead in profile.values():
             assert lead["ours"] <= lead["population"]
             assert lead["next_best"] <= lead["population"]

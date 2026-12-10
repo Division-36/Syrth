@@ -151,6 +151,25 @@ only under a compiler the matrix does not have, can still land silently.
 **No type checking is enforced.** The package ships `py.typed` and is fully
 annotated, but `mypy` is not wired up.
 
+## Known analysis gaps
+
+**`format_html` is treated as fully safe.** Django's `format_html(fmt, *args)`
+escapes the substituted arguments but not the format string itself, so
+`format_html(user_input)` is an XSS sink that this tool does not report.
+Fixing it needs a dedicated sink specification (position 0 dangerous, the
+remaining keyword arguments safe), because the shared template-body
+specification has the opposite semantics.
+
+**Hardcoded credentials are not detected.** The `CRED` category and its CWE-798
+mapping exist in the registry, but no pass emits a `CRED_HARDCODED` finding, so
+`API_KEY = "..."` is silently missed. Implementing it changes the finding set,
+so it needs its own measurement round.
+
+**Two sanitisers protect more than they should.** `re.escape` used to count as a
+SQL/EXEC kill and numeric coercion as a FILE kill; both were removed, and the
+published measurements were regenerated. Remaining kills are still a model of
+what a sanitiser does, not a proof.
+
 ## What this tool will not tell you
 
 Whether your application is secure. Whether a report is a true positive. Whether

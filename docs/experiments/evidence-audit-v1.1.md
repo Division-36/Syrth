@@ -20,7 +20,7 @@ Expected class instances are found by the independent AST scan in
 independent scan finds but SYRTH does not name. Denominator is provable class
 instances, not vulnerable records.
 
-On v1.1: `missed = 11`, `expected_total = 366`, `covered = 355`, consistent
+On v1.1: `missed = 6`, `expected_total = 366`, `covered = 360`, consistent
 with `data/risk_benchmark-v1.1.json`. The missed classes are CWE-22, CWE-611,
 CWE-79. Each item records `pair_id`, `repo`, `commit`, `file`, `function`,
 `tier`, `reported_classes`, `expected_classes` so the case can be inspected.
@@ -31,7 +31,7 @@ expected sink class was not named.
 
 SYRTH reports a class where the independent AST scan finds no matching sink.
 Denominator is reported class labels `(record, class)`, not sink contacts.
-On v1.1: `numerator = 177`, `denominator = 532`, consistent with
+On v1.1: `numerator = 179`, `denominator = 539`, consistent with
 `data/ablation-v1.1.json` `rows.full.spurious`. **This is not a
 false-positive rate.** There is no reliable negative class; a reported class can
 be correct while the independent scanner is incomplete. Each item records the

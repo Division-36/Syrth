@@ -42,8 +42,8 @@ class TestDirectComparison:
         data = json.loads(RESULT.read_text(encoding="utf-8"))
         machine = data["arms"]["machine"]
         developer = data["arms"]["developer"]
-        assert (machine["flow_gone"], developer["flow_gone"]) == (31, 7)
-        assert (machine["guard_only"], developer["guard_only"]) == (21, 44)
+        assert (machine["flow_gone"], developer["flow_gone"]) == (30, 7)
+        assert (machine["guard_only"], developer["guard_only"]) == (22, 44)
 
     def test_no_quality_claim_is_made(self):
         data = json.loads(RESULT.read_text(encoding="utf-8"))

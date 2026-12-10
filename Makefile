@@ -28,12 +28,15 @@ TARGET ?= syrth
 THRESHOLD ?= 0.5
 DATASET ?= data/corpus.jsonl
 FILE ?=
+BASE ?= HEAD~1
+HEAD ?= HEAD
 
-.PHONY: help install install-dev install-benchmark test test-verbose lint \
+.PHONY: help install install-dev install-benchmark test test-verbose lint format \
         check scan scan-json scan-sarif fix diff bench competitors corpus \
-        patch-study ablation identity whole-repo verify-published \
-        tool-comparison tool-capability patch-verification \
-        train export-smoke docs-check build clean clean-windows
+        patch-study evidence-audit ablation identity whole-repo verify-published \
+        tool-comparison tool-capability competitors-v11 tool-comparison-v11 \
+        tool-capability-v11 patch-verification train export-smoke docs-check \
+        build smoke-install clean clean-windows
 
 help:
 	@echo "make check | test | lint | scan FILE= | bench | competitors | corpus"
@@ -72,13 +75,13 @@ scan-json:
 	$(TARGET) --file "$(FILE)" --threshold $(THRESHOLD) --json
 
 scan-sarif:
-	$(TARGET) --file "$(FILE)" --threshold $(THRESHOLD) --format sarif
+	$(TARGET) --file "$(FILE)" --threshold $(THRESHOLD) --sarif
 
 fix:
 	$(TARGET) --file "$(FILE)" --fix
 
 diff:
-	$(TARGET) --file "$(FILE)" --diff
+	$(PYTHON) -m benchmarks.revision_diff --base "$(BASE)" --head "$(HEAD)"
 
 # The contract-defined measurements: coverage, rank agreement, rename invariance,
 # kill rate, determinism. Precision is deliberately absent -- docs/risk-model.md

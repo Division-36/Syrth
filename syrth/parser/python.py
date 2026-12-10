@@ -1393,6 +1393,16 @@ class PythonParser(BaseParser):
         finally:
             self._depth -= 1
 
+    def _check_receiver_call(self, node: tree_sitter.Node, raw: bytes) -> None:
+        """Evaluate a call used as a receiver, so its sink is still checked.
+
+        ``open(x).read()`` and ``open(x).name`` reach ``open`` through an
+        attribute, and name resolution alone never visits the inner call.
+        """
+        receiver = node.children[0] if node.children else None
+        if receiver is not None and receiver.type == "call":
+            self._expression(receiver, raw)
+
     def _resolve_value(self, node: tree_sitter.Node, raw: bytes) -> TaintValue:
         """Resolve an attribute access to a value.
 
@@ -1400,6 +1410,7 @@ class PythonParser(BaseParser):
         a known source object is itself a source (``request.method``).
         """
         name = self._resolve_name(node, raw)
+        self._check_receiver_call(node, raw)
         if not name:
             return TaintValue()
         if name in self._values:
@@ -1484,6 +1495,9 @@ class PythonParser(BaseParser):
     # ================================================================= calls
     def _call(self, node: tree_sitter.Node, raw: bytes) -> TaintValue:
         """Evaluate a call: resolve callee, evaluate arguments, apply schema."""
+        function = node.children[0] if node.children else None
+        if function is not None:
+            self._check_receiver_call(function, raw)
         call_name = self._get_call_name(node, raw)
         if call_name in ("unknown", ""):
             return TaintValue()

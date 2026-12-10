@@ -135,7 +135,17 @@ class TestPublishedComparisonIsComplete:
     mention, or if a published figure disagrees with the JSON it came from.
     """
 
-    EXPECTED = {"syrth", "bandit", "semgrep", "semgrep-owasp", "semgrep-python", "ruff"}
+    EXPECTED = {
+        "syrth",
+        "bandit",
+        "semgrep",
+        "semgrep-owasp",
+        "semgrep-python",
+        "semgrep-flask",
+        "semgrep-django",
+        "semgrep-fastapi",
+        "ruff",
+    }
 
     @staticmethod
     def _report() -> dict:

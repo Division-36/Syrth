@@ -4,17 +4,17 @@
   "pairs": 369,
   "examined": 369,
   "unparseable": 0,
-  "flow_traced": 141,
-  "flow_persists": 112,
+  "flow_traced": 142,
+  "flow_persists": 113,
   "flow_persists_partial": 8,
   "flow_persists_new": 5,
   "flow_removed": 21,
   "flow_traded": 8,
   "any_killed": 37,
   "killed_pairs_all": 41,
-  "regression_any": 22,
+  "regression_any": 23,
   "introduced_by_cwe": {
-    "CWE-22": 16,
+    "CWE-22": 17,
     "CWE-79": 3,
     "CWE-918": 1,
     "CWE-94": 3,
@@ -22,8 +22,8 @@
   },
   "by_cwe": {
     "CWE-22": {
-      "traced": 85,
-      "persists": 60,
+      "traced": 86,
+      "persists": 61,
       "removed": 18,
       "traded": 7
     },
@@ -62,8 +62,8 @@
   },
   "by_tier": {
     "direct-sink": {
-      "traced": 140,
-      "persists": 111,
+      "traced": 141,
+      "persists": 112,
       "removed": 21,
       "traded": 8
     },
@@ -72,7 +72,7 @@
       "persists": 1
     }
   },
-  "unnoticed": 104,
+  "unnoticed": 105,
   "notes": [
     {
       "pair_id": "GHSA-5h86-8mv2-jq9f:1c335944d6a8b1298baf179b7c0b3069f10c514b:aiohttp/web_urldispatcher.py:StaticResource._handle:CWE-22",
@@ -342,6 +342,13 @@
     },
     {
       "pair_id": "GHSA-p34x-fmph-9fjx:bbb6f1cfec22fee1ea0e6ecf1129d7103c85e09f:src/core/modules/atomic/meta/update_docs.py:UpdateModuleDocsModule.execute:CWE-22",
+      "cwe": "CWE-22",
+      "tier": "direct-sink",
+      "target_traces": 1,
+      "target_alive": 1
+    },
+    {
+      "pair_id": "GHSA-p34x-fmph-9fjx:bbb6f1cfec22fee1ea0e6ecf1129d7103c85e09f:src/core/modules/atomic/verify/annotate.py:draw_annotations:CWE-22",
       "cwe": "CWE-22",
       "tier": "direct-sink",
       "target_traces": 1,

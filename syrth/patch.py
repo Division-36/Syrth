@@ -79,7 +79,7 @@ CATEGORY_FIX: dict[str, str | None] = {
     Category.CRYPTO: None,
     Category.CRED: None,
     Category.UPLOAD: None,
-    Category.XXE: "defusedxml.fromstring",
+    Category.XXE: None,
 }
 
 #: Why the backend declines, per category. Recorded so a refusal is actionable.
@@ -100,7 +100,47 @@ REFUSAL_REASON: dict[str, str] = {
     Category.CRYPTO: "requires choosing an algorithm and a migration path",
     Category.CRED: "requires moving the secret into a secret store",
     Category.UPLOAD: "requires defining the validation and storage policy",
+    Category.XXE: (
+        "wrapping the parser in defusedxml changes the return type and no "
+        "import is declared; the call itself must be converted"
+    ),
 }
+
+#: Calls where a shell-quoting sanitiser is the right rewrite: the argument is
+#: a shell command string. ``eval``, ``exec``, ``__import__`` and argv lists are
+#: not shell strings, so quoting them changes behaviour without removing risk.
+_SHELL_SINKS = frozenset({"os.system", "os.popen"})
+
+#: Calls where ``os.path.basename`` is a defensible read-side rewrite. A delete,
+#: rename, copy or rmtree gets the same canonical sink (``FILE_OPEN``), but
+#: ``basename`` does not contain it: ``shutil.rmtree(basename(p))`` still removes
+#: any directory in the working directory.
+_READ_FILE_SINKS = frozenset(
+    {"open", "io.open", "FileResponse", "send_file", "send_from_directory"}
+)
+
+
+def _sanitiser_for(finding: Finding) -> tuple[str | None, str]:
+    """The sanitiser to use for this finding, and the reason when there is none.
+
+    The category alone is too coarse: one canonical sink covers a read and a
+    delete, or a shell string and ``eval``.
+    """
+    category = finding.category
+    sanitiser = CATEGORY_FIX.get(category)
+    if sanitiser is None:
+        return None, REFUSAL_REASON.get(category, "no mechanical fix is known for this category")
+    if category == Category.FILE and finding.sink_call not in _READ_FILE_SINKS:
+        return None, (
+            "basename does not contain a delete, rename or copy; only read-side "
+            "file sinks are rewritten"
+        )
+    if category == Category.EXEC and finding.sink_call not in _SHELL_SINKS:
+        return None, (
+            "shell quoting only fixes a shell command string; eval, exec, "
+            "imports and argv lists need a real rewrite"
+        )
+    return sanitiser, ""
 
 
 @dataclass
@@ -205,15 +245,14 @@ class SanitiserBackend:
     def propose(self, source: str, finding: Finding, trace: Trace) -> PatchProposal:
         """Propose a sanitiser insertion, or decline with a reason."""
         category = finding.category
-        sanitiser = CATEGORY_FIX.get(category)
+        sanitiser, refusal = _sanitiser_for(finding)
         if sanitiser is None:
             return PatchProposal(
                 trace_id=trace.trace_id,
                 function=finding.function,
                 category=category,
                 backend=self.name,
-                rationale="declined: "
-                + REFUSAL_REASON.get(category, "no mechanical fix is known for this category"),
+                rationale="declined: " + refusal,
                 refused=True,
             )
 

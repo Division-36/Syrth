@@ -134,6 +134,10 @@ class TestScanSource:
         assert flows
         assert flows[0].chain == ("entry", "run")
 
+    def test_a_sink_used_as_a_receiver_is_still_reported(self, scanner):
+        report = scanner.scan_source("def f(x):\n    return open(x).read()\n", "app.py")
+        assert [trace.sink for trace in report.traces] == ["FILE_OPEN"]
+
     def test_interprocedural_reaches_one_sink_through_two_parameters(self, scanner):
         """Two sinks in one helper must keep both parameter indices."""
         report = scanner.scan_source(

@@ -5,12 +5,12 @@
   "attempted": 57,
   "not_attempted": 118,
   "parsed": 57,
-  "flow_gone": 31,
-  "verified_kill": 31,
-  "guard_only": 21,
-  "flow_replaced_flag": 6,
+  "flow_gone": 30,
+  "verified_kill": 30,
+  "guard_only": 22,
+  "flow_replaced_flag": 7,
   "flow_replaced_outcome": 1,
-  "new_flow": 6,
+  "new_flow": 7,
   "rates": {
     "parsed": {
       "count": 57,
@@ -21,27 +21,27 @@
       ]
     },
     "verified_kill": {
-      "count": 31,
+      "count": 30,
       "of": 57,
       "ci95": [
-        0.4159,
-        0.6663
+        0.3992,
+        0.6501
       ]
     },
     "guard_only": {
-      "count": 21,
+      "count": 22,
       "of": 57,
       "ci95": [
-        0.2552,
-        0.4982
+        0.2706,
+        0.5157
       ]
     },
     "new_flow": {
-      "count": 6,
+      "count": 7,
       "of": 57,
       "ci95": [
-        0.0491,
-        0.2112
+        0.0608,
+        0.2325
       ]
     }
   },
@@ -53,8 +53,8 @@
   },
   "by_class": {
     "CWE-22": {
-      "verified-kill": 17,
-      "guard-only": 10,
+      "verified-kill": 16,
+      "guard-only": 11,
       "flow-replaced": 1,
       "flow-persists": 1
     },
@@ -427,22 +427,22 @@
       "evidence": "direct-sink",
       "attempted": true,
       "parsed": true,
-      "flow_gone": true,
-      "flow_replaced": false,
-      "new_flow": false,
+      "flow_gone": false,
+      "flow_replaced": true,
+      "new_flow": true,
       "sink_call_present": true,
-      "guard_only": false,
+      "guard_only": true,
       "lines_changed": 27,
       "reference_similarity": 0.2024,
       "before_traces": 1,
-      "after_traces": 0,
+      "after_traces": 1,
       "parse_errors": 0,
       "model": "minimax-m3.1-flash-free",
       "provider": "opencode",
       "agent": "opencode subagent",
       "date": "2026-11-17",
       "attempt": 1,
-      "outcome": "verified-kill"
+      "outcome": "guard-only"
     },
     {
       "pair_id": "GHSA-5rjg-fvgr-3xxf:250a6d17978f9f6ac3ac887091f2d32886fbbb0b:setuptools/package_index.py:PackageIndex._resolve_download_filename:CWE-22",

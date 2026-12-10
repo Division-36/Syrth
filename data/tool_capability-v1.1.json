@@ -16,19 +16,19 @@
       "label": "SYRTH 1.1",
       "snippet": {
         "class_coverage": {
-          "count": 309,
+          "count": 314,
           "of": 320,
-          "share": 0.9656
+          "share": 0.9812
         },
         "sink_coverage": {
-          "count": 605,
+          "count": 612,
           "of": 648,
-          "share": 0.9336
+          "share": 0.9444
         },
         "fix_noticed": {
           "count": 20,
-          "of": 202,
-          "share": 0.099
+          "of": 204,
+          "share": 0.098
         }
       },
       "tree": {
@@ -42,10 +42,10 @@
           "of": 43,
           "share": 0.4884
         },
-        "findings": 603797,
-        "named_findings": 10596,
-        "co_located_findings": 10596,
-        "seconds": 911.46
+        "findings": 663104,
+        "named_findings": 10890,
+        "co_located_findings": 10890,
+        "seconds": 860.57
       },
       "capability": {
         "path": true,
@@ -85,8 +85,8 @@
         },
         "findings": 148840,
         "named_findings": 63224,
-        "co_located_findings": 2825,
-        "seconds": 458.49
+        "co_located_findings": 2942,
+        "seconds": 425.05
       },
       "capability": {
         "path": false,
@@ -126,8 +126,8 @@
         },
         "findings": 1608,
         "named_findings": 658,
-        "co_located_findings": 350,
-        "seconds": 1226.43
+        "co_located_findings": 358,
+        "seconds": 601.6
       },
       "capability": {
         "path": false,
@@ -167,8 +167,8 @@
         },
         "findings": 101861,
         "named_findings": 43961,
-        "co_located_findings": 2197,
-        "seconds": 9.59
+        "co_located_findings": 2297,
+        "seconds": 8.84
       },
       "capability": {
         "path": false,
@@ -180,17 +180,17 @@
   "strength_profile": {
     "sink_coverage": {
       "leader": "SYRTH 1.1",
-      "ours": 605,
+      "ours": 612,
       "next_best": 97,
       "population": 648,
-      "margin": 508
+      "margin": 515
     },
     "class_coverage": {
       "leader": "SYRTH 1.1",
-      "ours": 309,
+      "ours": 314,
       "next_best": 38,
       "population": 320,
-      "margin": 271
+      "margin": 276
     },
     "advisory_function": {
       "leader": "SYRTH 1.1",

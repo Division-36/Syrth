@@ -114,13 +114,13 @@ survival studies.
 
 | Question | Number | Where the detail is |
 |---|---|---|
-| Does it name the class whose sink the source proves is present? | 111/116 (95.7%) | [benchmark.md#frozen-v1-results-the-external-tool-population](benchmark.md#frozen-v1-results-the-external-tool-population) |
-| Does it look at the same dangerous call? | 199/217 (91.7%) | [benchmark.md#competitor-comparison](benchmark.md#competitor-comparison) |
+| Does it name the class whose sink the source proves is present? | 112/116 (96.6%) | [benchmark.md#frozen-v1-results-the-external-tool-population](benchmark.md#frozen-v1-results-the-external-tool-population) |
+| Does it look at the same dangerous call? | 200/217 (92.2%) | [benchmark.md#competitor-comparison](benchmark.md#competitor-comparison) |
 | Is repeat output identical, and stable under renaming? | 350/350, 350/350 | [benchmark.md#frozen-v1-results-the-external-tool-population](benchmark.md#frozen-v1-results-the-external-tool-population) |
-| Does its own mitigation remove a confirmed flow? | 89/100 | [benchmark.md#the-kill-rate-question-adjudicated](benchmark.md#the-kill-rate-question-adjudicated) |
+| Does its own mitigation remove a confirmed flow? | 90/101 | [benchmark.md#the-kill-rate-question-adjudicated](benchmark.md#the-kill-rate-question-adjudicated) |
 | What happens to the certificate under a real fix? | 46/54 persist, 7 removed, 1 traded | [benchmark.md#real-commit-patch-study](benchmark.md#real-commit-patch-study) |
 | What happens at repository scale? | 57 traced: 50 persist, 6 removed, 1 traded | [benchmark.md#whole-repository-patch-study](benchmark.md#whole-repository-patch-study) |
-| Does a machine's patch pass the certificate? | 31/57 verified kills, 21 guard-only refusals | [benchmark.md#certificate-verified-patch-verification](benchmark.md#certificate-verified-patch-verification) |
+| Does a machine's patch pass the certificate? | 30/57 verified kills, 22 guard-only refusals | [benchmark.md#certificate-verified-patch-verification](benchmark.md#certificate-verified-patch-verification) |
 | Where do other tools' findings land on whole trees? | [benchmark.md#cross-tool-comparison-on-full-worktrees](benchmark.md#cross-tool-comparison-on-full-worktrees) | co-location, not precision |
 
 Every number is `n/N` with its denominator. **None of these is an accuracy
@@ -146,7 +146,7 @@ omission.
 
 ## Status
 
-698 tests; how many pass depends on the environment: the export test skips
+699 tests; how many pass depends on the environment: the export test skips
 without a C compiler (`gcc` on Linux runs it instead), and the measurement-table
 and freeze tests skip without `data/corpus.jsonl`, which CI does not generate.
 `ruff check syrth tests benchmarks tools` and `ruff format --check syrth tests benchmarks tools`
@@ -159,12 +159,12 @@ population the external instruments were run on):
 
 | metric | value |
 |---|---|
-| category coverage | 95.7% (111/116) |
+| category coverage | 96.6% (112/116) |
 | rank agreement | 100% (22/22) |
 | rename invariance | 100% (350/350) |
-| patch kill rate | 89.0% (89/100) |
+| patch kill rate | 89.1% (90/101) |
 | determinism | 100% (350/350) |
-| certificate identity under renaming | parameters-only 296/312, functions-only 217/332 |
+| certificate identity under renaming | parameters-only 296/312, functions-only 216/332 |
 | real-fix patch study (175 pairs) | 54 traced: 46 persist, 7 removed, 1 traded |
 | whole-repository replay (88 fix commits, 24 repositories) | 57 traced: 50 persist, 6 removed, 1 traded |
 | cross-function certificates to the same sink | 23 pairs; 4,268 of 4,275 keep their identity |

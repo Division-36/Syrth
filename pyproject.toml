@@ -42,7 +42,7 @@ classifiers = [
 # rules-only install stays small and has no heavyweight dependency.
 dependencies = [
     "tree-sitter>=0.23,<0.27",
-    "tree-sitter-python>=0.23",
+    "tree-sitter-python>=0.23,<0.26",
 ]
 
 [project.optional-dependencies]

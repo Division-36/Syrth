@@ -31,8 +31,9 @@ Design decisions
     silently changed every subsequent answer in the same file.
 *   **Out-of-distribution is not "low confidence".** ``ood`` records that the
     classifier could not place the record in its training distribution;
-    ``below_threshold`` records that the report policy suppressed it. They are
-    separate fields and never conflated.
+    ``below_threshold`` records that the finding is below the report
+    threshold. It is a label, not a suppression: the finding is still reported.
+    They are separate fields and never conflated.
 """
 
 from __future__ import annotations
@@ -164,7 +165,8 @@ class Finding:
         trace_id: Identity of the primary trace.
         model: ``"rule"``, ``"ml"`` or ``"hybrid"``.
         reasons: Human-readable evidence lines.
-        below_threshold: True when the report policy suppressed the finding.
+        below_threshold: True when the finding's confidence is below the report
+            threshold. It is still reported, marked rather than removed.
         ood: True when the classifier could not place the record.
     """
 
@@ -230,7 +232,7 @@ class ScanReport:
         file: File scanned, or ``""`` for a repository scan.
         mode: ``dev`` when the ML classifier was available, else ``rule``.
         findings: Reportable findings, most severe first.
-        suppressed: Findings the report policy withheld.
+        suppressed: Findings withheld by the user's suppression rules.
         traces: Every trace produced, including suppressed ones.
         cross_function: Traces resolved across function boundaries.
         files_scanned: Number of files analysed.
@@ -423,8 +425,9 @@ class SyrthScanner:
             model_path: Optional path to an XGBoost model bundle. When absent or
                 unloadable the scanner runs rules-only, which is a fully
                 supported mode: the trace set is produced either way.
-            threshold: Confidence below which a finding is moved to
-                ``suppressed`` instead of ``findings``.
+            threshold: Confidence below which a finding is marked
+                ``below_threshold``. Marked findings are still reported; only
+                an explicit suppression removes one.
             interprocedural: Whether to build a call graph. For a single file
                 this resolves helpers called only with clean data; it costs one
                 extra parse pass over the same file.
@@ -566,10 +569,10 @@ class SyrthScanner:
         Report policy is applied here, once:
 
         *   A trace whose confidence clears :attr:`threshold` becomes a finding.
-        *   A trace below the threshold becomes a suppressed entry, so the
-            information is not lost and the reader can see what was withheld.
+        *   A trace below the threshold is also a finding, marked
+            ``below_threshold``: the contract reports it rather than hiding it.
         *   A function that reaches a sink with no confirmed flow becomes a
-            suppressed review item, never a finding.
+            weak pattern finding, never a confirmed one.
         """
         run_interproc = self.interprocedural if use_interproc is None else use_interproc
         report = ScanReport(
@@ -974,7 +977,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
         "--threshold",
         type=float,
         default=DEFAULT_THRESHOLD,
-        help="Confidence below which findings are withheld",
+        help="Confidence below which a finding is marked as below threshold (it is still reported)",
     )
     parser.add_argument(
         "--no-interprocedural", action="store_true", help="Disable cross-function resolution"
@@ -998,7 +1001,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--fail-on",
-        choices=["never", "high", "any"],
+        choices=["never", "critical", "high", "medium", "low", "any"],
         default="never",
         help="Exit non-zero when a finding at or above this level exists",
     )
@@ -1012,7 +1015,8 @@ def _should_fail(report: ScanReport, level: str) -> bool:
         return False
     if level == "any":
         return bool(report.findings)
-    return any(SEVERITY_RANK.get(f.severity, 0) >= SEVERITY_RANK["high"] for f in report.findings)
+    floor = SEVERITY_RANK.get(level, SEVERITY_RANK["high"])
+    return any(SEVERITY_RANK.get(f.severity, 0) >= floor for f in report.findings)
 
 
 def _printable(text: str) -> str:

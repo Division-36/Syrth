@@ -86,7 +86,8 @@ Class D (24 records) is the only part of this that speaks to the engine. It is
 small, and the 6 unique functions behind it are defensive code that *should*
 produce no finding. There is no evidence here of a systematic engine defect.
 The real engine defects found in this session were separate and are fixed:
-the renamer deleting findings, and unbounded recursion (see `fixes_report.txt`).
+the renamer deleting findings, and unbounded recursion (the fixes are recorded in
+[withdrawn-v1.md](withdrawn-v1.md) and in the changelog).
 
 ## Ruling on the rebuild question
 

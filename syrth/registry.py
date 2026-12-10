@@ -1035,7 +1035,6 @@ def _register_all_kills() -> None:
             kills=[
                 Category.SQL,
                 Category.EXEC,
-                Category.FILE,
                 Category.XSS,
                 Category.REDIRECT,
                 Category.NET,
@@ -1065,11 +1064,6 @@ def _register_all_kills() -> None:
         description="Parses literals only; no code construction",
     )
     # ---- SQL ------------------------------------------------------------------------------
-    _KILL_EXACT["re.escape"] = _kill(
-        "re.escape",
-        kills=[Category.SQL, Category.EXEC],
-        description="Regex metacharacter escaping",
-    )
     _KILL_EXACT["sqlalchemy.sql.text"] = _kill(
         "sqlalchemy.sql.text",
         kills=[Category.SQL],

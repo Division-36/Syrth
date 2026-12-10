@@ -42,7 +42,7 @@ the class before the fix.
 
 | Instrument | Classes named | Sinks flagged | Fix noticed |
 |---|---|---|---|
-| SYRTH | 309/320 | 605/648 | 20/202 |
+| SYRTH | 314/320 | 612/648 | 20/204 |
 | Bandit 1.9.4 | 38/320 | 17/648 | 13/121 |
 | Semgrep security-audit | 31/320 | 86/648 | 11/42 |
 | Semgrep owasp-top-ten | 4/320 | 4/648 | 3/11 |
@@ -63,15 +63,15 @@ certificate. It is not precision or recall.
 
 | Instrument | Findings | Co-located | Labelled file | Labelled function |
 |---|---|---|---|---|
-| SYRTH | 603,797 | 10,596/10,596 | 39/43 | 21/43 |
-| Bandit | 148,840 | 2,825/63,224 | 30/43 | 9/43 |
-| Semgrep | 1,608 | 350/658 | 16/43 | 4/43 |
-| Ruff | 101,861 | 2,197/43,961 | 29/43 | 9/43 |
+| SYRTH | 663,104 | 10,890/10,890 | 39/43 | 21/43 |
+| Bandit | 148,840 | 2,942/63,224 | 30/43 | 9/43 |
+| Semgrep | 1,608 | 358/658 | 16/43 | 4/43 |
+| Ruff | 101,861 | 2,297/43,961 | 29/43 | 9/43 |
 
 The matched capability profile in `data/tool_capability-v1.1.json` reports the
 absolute margins over the next-best instrument on the same populations:
-sink coverage 605/648 vs 97/648 (+508), class coverage 309/320 vs 38/320
-(+271), and labelled function 21/43 vs 9/43 (+12). These are counts on a fixed
+sink coverage 612/648 vs 97/648 (+515), class coverage 314/320 vs 38/320
+(+276), and labelled function 21/43 vs 9/43 (+12). These are counts on a fixed
 population, not accuracy differences.
 
 ## Reproduction

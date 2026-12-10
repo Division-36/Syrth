@@ -4,27 +4,9 @@
   "records": 738,
   "class_gaps": {
     "expected_total": 366,
-    "covered": 355,
-    "missed": 11,
+    "covered": 360,
+    "missed": 6,
     "items": [
-      {
-        "record_index": 67,
-        "pair_id": "GHSA-g5hv-r743-v8pm:8159f6e24704f5e0e3b3217cf79ecf5083dce531:airflow/models/dag.py:DAG.get_doc_md:CWE-94",
-        "kind": "patched",
-        "group": "GHSA-g5hv-r743-v8pm",
-        "tier": "module-proximity",
-        "repo": "apache-airflow",
-        "commit": "8159f6e24704f5e0e3b3217cf79ecf5083dce531",
-        "file": "airflow/models/dag.py",
-        "function": "get_doc_md",
-        "qualname": "DAG.get_doc_md",
-        "label": "",
-        "class": "CWE-22",
-        "reported_classes": [],
-        "expected_classes": [
-          "CWE-22"
-        ]
-      },
       {
         "record_index": 125,
         "pair_id": "GHSA-6fmw-82m7-jq6p:417d57e5749441e4be9acc4010369bded805d66f:changedetectionio/forms.py:ValidateCSSJSONXPATHInput.__call__:CWE-94",
@@ -136,90 +118,12 @@
         "expected_classes": [
           "CWE-79"
         ]
-      },
-      {
-        "record_index": 349,
-        "pair_id": "GHSA-p34x-fmph-9fjx:bbb6f1cfec22fee1ea0e6ecf1129d7103c85e09f:src/core/modules/atomic/verify/annotate.py:draw_annotations:CWE-22",
-        "kind": "patched",
-        "group": "GHSA-p34x-fmph-9fjx",
-        "tier": "direct-sink",
-        "repo": "flyto-core",
-        "commit": "bbb6f1cfec22fee1ea0e6ecf1129d7103c85e09f",
-        "file": "src/core/modules/atomic/verify/annotate.py",
-        "function": "draw_annotations",
-        "qualname": "draw_annotations",
-        "label": "",
-        "class": "CWE-22",
-        "reported_classes": [],
-        "expected_classes": [
-          "CWE-22"
-        ]
-      },
-      {
-        "record_index": 350,
-        "pair_id": "GHSA-p34x-fmph-9fjx:bbb6f1cfec22fee1ea0e6ecf1129d7103c85e09f:src/core/modules/atomic/verify/annotate.py:draw_annotations:CWE-22",
-        "kind": "vulnerable",
-        "group": "GHSA-p34x-fmph-9fjx",
-        "tier": "direct-sink",
-        "repo": "flyto-core",
-        "commit": "bbb6f1cfec22fee1ea0e6ecf1129d7103c85e09f",
-        "file": "src/core/modules/atomic/verify/annotate.py",
-        "function": "draw_annotations",
-        "qualname": "draw_annotations",
-        "label": "CWE-22",
-        "class": "CWE-22",
-        "reported_classes": [],
-        "expected_classes": [
-          "CWE-22"
-        ]
-      },
-      {
-        "record_index": 421,
-        "pair_id": "GHSA-2g6r-c272-w58r:2b4b1dc29a833d4053deba4c2b77a3848c834565:libs/partners/openai/langchain_openai/chat_models/base.py:_url_to_size:CWE-918",
-        "kind": "patched",
-        "group": "GHSA-2g6r-c272-w58r",
-        "tier": "direct-sink",
-        "repo": "langchain",
-        "commit": "2b4b1dc29a833d4053deba4c2b77a3848c834565",
-        "file": "libs/partners/openai/langchain_openai/chat_models/base.py",
-        "function": "_url_to_size",
-        "qualname": "_url_to_size",
-        "label": "",
-        "class": "CWE-22",
-        "reported_classes": [
-          "CWE-918"
-        ],
-        "expected_classes": [
-          "CWE-22",
-          "CWE-918"
-        ]
-      },
-      {
-        "record_index": 422,
-        "pair_id": "GHSA-2g6r-c272-w58r:2b4b1dc29a833d4053deba4c2b77a3848c834565:libs/partners/openai/langchain_openai/chat_models/base.py:_url_to_size:CWE-918",
-        "kind": "vulnerable",
-        "group": "GHSA-2g6r-c272-w58r",
-        "tier": "direct-sink",
-        "repo": "langchain",
-        "commit": "2b4b1dc29a833d4053deba4c2b77a3848c834565",
-        "file": "libs/partners/openai/langchain_openai/chat_models/base.py",
-        "function": "_url_to_size",
-        "qualname": "_url_to_size",
-        "label": "CWE-918",
-        "class": "CWE-22",
-        "reported_classes": [
-          "CWE-918"
-        ],
-        "expected_classes": [
-          "CWE-22",
-          "CWE-918"
-        ]
       }
     ]
   },
   "spurious_class_labels": {
-    "numerator": 177,
-    "denominator": 532,
+    "numerator": 179,
+    "denominator": 539,
     "items": [
       {
         "record_index": 1,
@@ -5278,6 +5182,64 @@
               "PARAM"
             ],
             "trace_id": "68c9c6f68c9f2f3f"
+          }
+        ]
+      },
+      {
+        "record_index": 581,
+        "pair_id": "GHSA-r374-rxx8-8654:a4489456b6f65281e172380cc4826cee5e851dbb:paramiko/config.py:SSHConfig._tokenize:CWE-327",
+        "kind": "patched",
+        "group": "GHSA-r374-rxx8-8654",
+        "tier": "direct-sink",
+        "repo": "paramiko",
+        "commit": "a4489456b6f65281e172380cc4826cee5e851dbb",
+        "file": "paramiko/config.py",
+        "function": "_tokenize",
+        "qualname": "SSHConfig._tokenize",
+        "label": "",
+        "class": "CWE-327",
+        "reported_classes": [
+          "CWE-327"
+        ],
+        "expected_classes": [],
+        "findings_for_class": [
+          {
+            "lineno": 12,
+            "sink": "CRYPTO_WEAK",
+            "sink_call": "sha1",
+            "confidence": 0.4,
+            "detector": "pattern",
+            "origins": [],
+            "trace_id": ""
+          }
+        ]
+      },
+      {
+        "record_index": 582,
+        "pair_id": "GHSA-r374-rxx8-8654:a4489456b6f65281e172380cc4826cee5e851dbb:paramiko/config.py:SSHConfig._tokenize:CWE-327",
+        "kind": "vulnerable",
+        "group": "GHSA-r374-rxx8-8654",
+        "tier": "direct-sink",
+        "repo": "paramiko",
+        "commit": "a4489456b6f65281e172380cc4826cee5e851dbb",
+        "file": "paramiko/config.py",
+        "function": "_tokenize",
+        "qualname": "SSHConfig._tokenize",
+        "label": "CWE-327",
+        "class": "CWE-327",
+        "reported_classes": [
+          "CWE-327"
+        ],
+        "expected_classes": [],
+        "findings_for_class": [
+          {
+            "lineno": 12,
+            "sink": "CRYPTO_WEAK",
+            "sink_call": "sha1",
+            "confidence": 0.4,
+            "detector": "pattern",
+            "origins": [],
+            "trace_id": ""
           }
         ]
       },
