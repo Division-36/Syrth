@@ -90,7 +90,7 @@ against an **independent AST scan** that shares no code with the analyser:
 | determinism | **100%** (350/350) |
 
 Against the same corpus, the same ground truth, and the instruments below. This
-table is the frozen **v1 measurement at SYRTH 1.1**; the package is now **1.2.0**
+table is the frozen **v1 measurement at SYRTH 1.1**; the package is now **1.2.1**
 and the expanded **v1.1 corpus** figures are published separately. **Sink
 coverage** is the stronger axis: it asks only whether each tool looked at the
 same dangerous call the AST scan proves is present, so it scores tools that
