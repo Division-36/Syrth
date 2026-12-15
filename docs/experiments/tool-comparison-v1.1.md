@@ -63,10 +63,10 @@ certificate. It is not precision or recall.
 
 | Instrument | Findings | Co-located | Labelled file | Labelled function |
 |---|---|---|---|---|
-| SYRTH | 663,104 | 10,890/10,890 | 39/43 | 21/43 |
-| Bandit | 148,840 | 2,942/63,224 | 30/43 | 9/43 |
+| SYRTH | 663,247 | 11,010/11,010 | 39/43 | 21/43 |
+| Bandit | 148,840 | 3,024/63,224 | 30/43 | 9/43 |
 | Semgrep | 1,608 | 358/658 | 16/43 | 4/43 |
-| Ruff | 101,861 | 2,297/43,961 | 29/43 | 9/43 |
+| Ruff | 101,861 | 2,364/43,961 | 29/43 | 9/43 |
 
 The matched capability profile in `data/tool_capability-v1.1.json` reports the
 absolute margins over the next-best instrument on the same populations:

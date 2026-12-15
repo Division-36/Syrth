@@ -42,10 +42,10 @@
           "of": 24,
           "share": 0.625
         },
-        "findings": 639207,
-        "named_findings": 8305,
-        "co_located_findings": 8305,
-        "seconds": 809.19
+        "findings": 639314,
+        "named_findings": 8394,
+        "co_located_findings": 8394,
+        "seconds": 1164.13
       },
       "capability": {
         "path": true,
@@ -85,8 +85,8 @@
         },
         "findings": 103575,
         "named_findings": 44208,
-        "co_located_findings": 2307,
-        "seconds": 357.75
+        "co_located_findings": 2368,
+        "seconds": 442.66
       },
       "capability": {
         "path": false,
@@ -127,7 +127,7 @@
         "findings": 1205,
         "named_findings": 500,
         "co_located_findings": 250,
-        "seconds": 439.34
+        "seconds": 745.67
       },
       "capability": {
         "path": false,
@@ -167,8 +167,8 @@
         },
         "findings": 61339,
         "named_findings": 26602,
-        "co_located_findings": 1938,
-        "seconds": 6.47
+        "co_located_findings": 1998,
+        "seconds": 10.51
       },
       "capability": {
         "path": false,

@@ -639,10 +639,10 @@ not a function; the function is derived from the source at that line.
 
 | Instrument | Findings | Co-located with a certificate | Labelled file hit |
 |---|---|---|---|
-| SYRTH (with call graph) | 639,207 | 8,305/8,305 | 23/24 |
-| Bandit 1.9.4 | 103,575 | 2,307/44,208 | 17/24 |
+| SYRTH (with call graph) | 639,314 | 8,394/8,394 | 23/24 |
+| Bandit 1.9.4 | 103,575 | 2,368/44,208 | 17/24 |
 | Semgrep 1.185.0 | 1,205 | 250/500 | 11/24 |
-| Ruff 0.15.15 | 61,339 | 1,938/26,602 | 17/24 |
+| Ruff 0.15.15 | 61,339 | 1,998/26,602 | 17/24 |
 
 Semgrep's higher share (50.0%) sits on a much smaller denominator (500
 findings with a recoverable function) than Bandit's 44,208, so the percentage

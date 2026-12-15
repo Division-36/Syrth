@@ -17,7 +17,7 @@
   "per_tool": {
     "syrth": {
       "repositories": 43,
-      "total_findings": 663104,
+      "total_findings": 663247,
       "median_findings_per_repository": 504,
       "labelled_file_hits": [
         39,
@@ -28,10 +28,10 @@
         43
       ],
       "certificate_co_location": [
-        10890,
-        10890
+        11010,
+        11010
       ],
-      "seconds": 860.57
+      "seconds": 958.87
     },
     "bandit": {
       "repositories": 43,
@@ -46,10 +46,10 @@
         43
       ],
       "certificate_co_location": [
-        2942,
+        3024,
         63224
       ],
-      "seconds": 425.05
+      "seconds": 477.02
     },
     "semgrep": {
       "repositories": 43,
@@ -67,7 +67,7 @@
         358,
         658
       ],
-      "seconds": 601.6
+      "seconds": 726.6
     },
     "ruff": {
       "repositories": 43,
@@ -82,10 +82,10 @@
         43
       ],
       "certificate_co_location": [
-        2297,
+        2364,
         43961
       ],
-      "seconds": 8.84
+      "seconds": 9.29
     }
   },
   "rows": [
@@ -137,7 +137,7 @@
             "tests/test_websocket_parser.py:test_pickle",
             "tools/gen.py:calc_headers"
           ],
-          "seconds": 2.55,
+          "seconds": 3.43,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -2226,7 +2226,7 @@
             "tools/cleanup_changes.py:main",
             "tools/gen.py:calc_headers"
           ],
-          "seconds": 3.86,
+          "seconds": 4.94,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -2258,7 +2258,7 @@
             "aiohttp/web_ws.py:_handshake",
             "tools/gen.py:calc_headers"
           ],
-          "seconds": 11.04,
+          "seconds": 30.13,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -4348,7 +4348,7 @@
             "tools/cleanup_changes.py:main",
             "tools/gen.py:calc_headers"
           ],
-          "seconds": 0.25,
+          "seconds": 0.27,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -4372,9 +4372,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 2940,
-          "files_touched": 243,
-          "functions_touched": 576,
+          "findings": 2944,
+          "files_touched": 245,
+          "functions_touched": 579,
           "files": [
             "hacking/azp/download.py",
             "hacking/azp/incidental.py",
@@ -4509,6 +4509,7 @@
             "test/integration/targets/ansible-test-no-tty/ansible_collections/ns/col/run-with-pty.py",
             "test/integration/targets/ansible-test-no-tty/ansible_collections/ns/col/vendored_pty.py",
             "test/integration/targets/ansible-vault/faux-editor.py",
+            "test/integration/targets/ansible-vault/password-script.py",
             "test/integration/targets/builtin_vars_prompt/test-vars_prompt.py",
             "test/integration/targets/collections/collections/ansible_collections/testns/content_adj/plugins/cache/custom_jsonfile.py",
             "test/integration/targets/debugger/test_run_once.py",
@@ -4614,6 +4615,7 @@
             "test/units/module_utils/facts/system/distribution/test_parse_distribution_file_Slackware.py",
             "test/units/module_utils/urls/test_channel_binding.py",
             "test/units/modules/test_hostname.py",
+            "test/units/parsing/vault/test_vault.py",
             "test/units/parsing/vault/test_vault_editor.py",
             "test/units/playbook/role/test_include_role.py",
             "test/units/plugins/cache/test_cache.py",
@@ -4961,6 +4963,7 @@
             "test/integration/targets/ansible-test-no-tty/ansible_collections/ns/col/vendored_pty.py:slave_open",
             "test/integration/targets/ansible-test-no-tty/ansible_collections/ns/col/vendored_pty.py:spawn",
             "test/integration/targets/ansible-vault/faux-editor.py:main",
+            "test/integration/targets/ansible-vault/password-script.py:<module>",
             "test/integration/targets/builtin_vars_prompt/test-vars_prompt.py:run_test",
             "test/integration/targets/collections/collections/ansible_collections/testns/content_adj/plugins/cache/custom_jsonfile.py:_dump",
             "test/integration/targets/collections/collections/ansible_collections/testns/content_adj/plugins/cache/custom_jsonfile.py:_load",
@@ -5188,6 +5191,8 @@
             "test/units/modules/test_hostname.py:test_set_permanent_hostname_existing_whitespace",
             "test/units/modules/test_hostname.py:test_set_permanent_hostname_line_missing",
             "test/units/modules/test_hostname.py:test_set_permanent_hostname_missing",
+            "test/units/parsing/vault/test_vault.py:test_file",
+            "test/units/parsing/vault/test_vault.py:test_file_encrypted",
             "test/units/parsing/vault/test_vault_editor.py:_assert_file_is_encrypted",
             "test/units/parsing/vault/test_vault_editor.py:_create_file",
             "test/units/parsing/vault/test_vault_editor.py:_faux_editor",
@@ -5198,14 +5203,14 @@
             "test/units/template/test_template_utilities.py:test_backslash_escaping",
             "test/units/utils/collection_loader/test_collection_loader.py:extend_paths"
           ],
-          "seconds": 11.75,
+          "seconds": 15.88,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            576,
-            576
+            579,
+            579
           ]
         },
         "bandit": {
@@ -6773,17 +6778,17 @@
             "test/units/vars/test_module_response_deepcopy.py:test_module_response_deepcopy_tuple",
             "test/units/vars/test_module_response_deepcopy.py:test_module_response_deepcopy_tuple_of_immutables"
           ],
-          "seconds": 11.93,
+          "seconds": 13.38,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            143,
+            145,
             1189
           ],
           "files_in_common_with_syrth": [
-            117,
+            119,
             367
           ]
         },
@@ -6839,7 +6844,7 @@
             "lib/ansible/vars/manager.py:__init__",
             "lib/ansible/vars/manager.py:__setstate__"
           ],
-          "seconds": 18.49,
+          "seconds": 19.54,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -8409,17 +8414,17 @@
             "test/units/vars/test_module_response_deepcopy.py:test_module_response_deepcopy_tuple",
             "test/units/vars/test_module_response_deepcopy.py:test_module_response_deepcopy_tuple_of_immutables"
           ],
-          "seconds": 0.28,
+          "seconds": 0.43,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            140,
+            142,
             1177
           ],
           "files_in_common_with_syrth": [
-            117,
+            119,
             370
           ]
         }
@@ -8433,9 +8438,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 9027,
-          "files_touched": 418,
-          "functions_touched": 956,
+          "findings": 9038,
+          "files_touched": 426,
+          "functions_touched": 967,
           "files": [
             "airflow/__main__.py",
             "airflow/api/auth/backend/basic_auth.py",
@@ -8781,6 +8786,7 @@
             "tests/operators/test_latest_only_operator.py",
             "tests/plugins/test_plugin_ignore.py",
             "tests/providers/amazon/aws/hooks/test_cloud_formation.py",
+            "tests/providers/amazon/aws/hooks/test_glacier.py",
             "tests/providers/amazon/aws/log/test_s3_task_handler.py",
             "tests/providers/amazon/aws/operators/test_appflow.py",
             "tests/providers/amazon/aws/operators/test_batch.py",
@@ -8809,10 +8815,15 @@
             "tests/providers/exasol/hooks/test_exasol.py",
             "tests/providers/ftp/hooks/test_ftp.py",
             "tests/providers/ftp/operators/test_ftp.py",
+            "tests/providers/google/cloud/hooks/test_automl.py",
             "tests/providers/google/cloud/hooks/test_bigquery.py",
+            "tests/providers/google/cloud/hooks/test_bigquery_dts.py",
+            "tests/providers/google/cloud/hooks/test_stackdriver.py",
+            "tests/providers/google/cloud/operators/test_automl.py",
             "tests/providers/google/cloud/operators/test_bigquery.py",
             "tests/providers/google/cloud/operators/test_dataproc.py",
             "tests/providers/google/cloud/operators/test_looker.py",
+            "tests/providers/google/cloud/secrets/test_secret_manager.py",
             "tests/providers/google/cloud/secrets/test_secret_manager_system.py",
             "tests/providers/google/cloud/transfers/test_facebook_ads_to_gcs_system.py",
             "tests/providers/google/cloud/transfers/test_local_to_gcs.py",
@@ -8825,11 +8836,13 @@
             "tests/providers/microsoft/azure/operators/test_azure_data_factory.py",
             "tests/providers/microsoft/azure/operators/test_azure_synapse.py",
             "tests/providers/microsoft/azure/sensors/test_wasb.py",
+            "tests/providers/mongo/hooks/test_mongo.py",
             "tests/providers/postgres/hooks/test_postgres.py",
             "tests/providers/sftp/hooks/test_sftp.py",
             "tests/providers/sftp/operators/test_sftp.py",
             "tests/providers/slack/hooks/test_slack.py",
             "tests/providers/snowflake/hooks/test_snowflake_sql_api.py",
+            "tests/providers/tabular/hooks/test_tabular.py",
             "tests/sensors/test_external_task_sensor.py",
             "tests/serialization/test_dag_serialization.py",
             "tests/system/providers/amazon/aws/example_dms.py",
@@ -9590,6 +9603,7 @@
             "tests/cli/commands/test_task_command.py:test_logging_with_run_task",
             "tests/cli/commands/test_task_command.py:test_logging_with_run_task_stdout_k8s_executor_pod",
             "tests/cli/commands/test_task_command.py:test_logging_with_run_task_subprocess",
+            "tests/cli/commands/test_task_command.py:test_test_filters_secrets",
             "tests/cli/commands/test_webserver_command.py:_prepare_test_file",
             "tests/conftest.py:initialize_airflow_tests",
             "tests/conftest.py:skip_if_credential_file_missing",
@@ -9632,6 +9646,7 @@
             "tests/plugins/test_plugin_ignore.py:teardown_method",
             "tests/providers/amazon/aws/hooks/test_cloud_formation.py:test_create_stack",
             "tests/providers/amazon/aws/hooks/test_cloud_formation.py:test_delete_stack",
+            "tests/providers/amazon/aws/hooks/test_glacier.py:<module>",
             "tests/providers/amazon/aws/log/test_s3_task_handler.py:setup_tests",
             "tests/providers/amazon/aws/log/test_s3_task_handler.py:test_close",
             "tests/providers/amazon/aws/log/test_s3_task_handler.py:test_set_context_not_raw",
@@ -9701,7 +9716,12 @@
             "tests/providers/exasol/hooks/test_exasol.py:test_bulk_load",
             "tests/providers/ftp/hooks/test_ftp.py:test_list_directory",
             "tests/providers/ftp/operators/test_ftp.py:test_file_transfer_with_intermediate_dir_put",
+            "tests/providers/google/cloud/hooks/test_automl.py:<module>",
+            "tests/providers/google/cloud/hooks/test_bigquery.py:<module>",
             "tests/providers/google/cloud/hooks/test_bigquery.py:test_rowcount",
+            "tests/providers/google/cloud/hooks/test_bigquery_dts.py:<module>",
+            "tests/providers/google/cloud/hooks/test_stackdriver.py:<module>",
+            "tests/providers/google/cloud/operators/test_automl.py:<module>",
             "tests/providers/google/cloud/operators/test_bigquery.py:test_on_kill_after_execution_timeout",
             "tests/providers/google/cloud/operators/test_dataproc.py:test_dataproc_operator_execute_async_done_before_defer",
             "tests/providers/google/cloud/operators/test_dataproc.py:test_execute",
@@ -9718,6 +9738,7 @@
             "tests/providers/google/cloud/operators/test_looker.py:test_execute_async",
             "tests/providers/google/cloud/operators/test_looker.py:test_materialization_id_returned_as_empty_str",
             "tests/providers/google/cloud/operators/test_looker.py:test_on_kill",
+            "tests/providers/google/cloud/secrets/test_secret_manager.py:<module>",
             "tests/providers/google/cloud/secrets/test_secret_manager_system.py:teardown_method",
             "tests/providers/google/cloud/secrets/test_secret_manager_system.py:test_should_read_secret_from_variable",
             "tests/providers/google/cloud/transfers/test_facebook_ads_to_gcs_system.py:<module>",
@@ -9742,6 +9763,8 @@
             "tests/providers/microsoft/azure/operators/test_azure_synapse.py:test_azure_synapse_run_spark_batch_operator_success",
             "tests/providers/microsoft/azure/sensors/test_wasb.py:test_wasb_blob_sensor_async",
             "tests/providers/microsoft/azure/sensors/test_wasb.py:test_wasb_prefix_sensor_async",
+            "tests/providers/mongo/hooks/test_mongo.py:test_create_uri_srv_true",
+            "tests/providers/mongo/hooks/test_mongo.py:test_create_uri_with_all_creds",
             "tests/providers/postgres/hooks/test_postgres.py:teardown_method",
             "tests/providers/postgres/hooks/test_postgres.py:test_bulk_dump",
             "tests/providers/postgres/hooks/test_postgres.py:test_bulk_load",
@@ -9770,6 +9793,7 @@
             "tests/providers/slack/hooks/test_slack.py:test_send_file_wrong_parameters",
             "tests/providers/snowflake/hooks/test_snowflake_sql_api.py:test_execute_query",
             "tests/providers/snowflake/hooks/test_snowflake_sql_api.py:test_execute_query_exception_without_statement_handel",
+            "tests/providers/tabular/hooks/test_tabular.py:test_tabular_hook",
             "tests/sensors/test_external_task_sensor.py:__exit__",
             "tests/serialization/test_dag_serialization.py:mock__import__",
             "tests/system/providers/amazon/aws/example_dms.py:create_sample_table",
@@ -9814,14 +9838,14 @@
             "tests/www/views/test_views_home.py:working_dags_with_edit_perm",
             "tests/www/views/test_views_home.py:working_dags_with_read_perm"
           ],
-          "seconds": 40.87,
+          "seconds": 55.86,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            956,
-            956
+            967,
+            967
           ]
         },
         "bandit": {
@@ -18897,17 +18921,17 @@
             "tests/www/views/test_views_variable.py:test_import_variables_failed",
             "tests/www/views/test_views_variable.py:test_import_variables_success"
           ],
-          "seconds": 31.68,
+          "seconds": 42.2,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            279,
+            283,
             7857
           ],
           "files_in_common_with_syrth": [
-            214,
+            220,
             1207
           ]
         },
@@ -18978,7 +19002,7 @@
             "dev/stats/get_important_pr_candidates.py:issues",
             "dev/stats/get_important_pr_candidates.py:main"
           ],
-          "seconds": 24.95,
+          "seconds": 44.94,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -18999,7 +19023,7 @@
           "functions_touched": 0,
           "files": [],
           "functions": [],
-          "seconds": 0.07,
+          "seconds": 0.06,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -19047,7 +19071,7 @@
             "tests/test_file_registry.py:populated_registry",
             "tests/test_prompt.py:test_ctor_async"
           ],
-          "seconds": 0.17,
+          "seconds": 0.24,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -19206,7 +19230,7 @@
             "tests/test_xml.py:xml_string_from_edge_case",
             "tests/test_xml.py:xml_string_from_other"
           ],
-          "seconds": 0.37,
+          "seconds": 0.61,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -19233,7 +19257,7 @@
             "src/banks/cache.py:get",
             "src/banks/cache.py:set"
           ],
-          "seconds": 7.86,
+          "seconds": 8.05,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -19254,7 +19278,7 @@
           "functions_touched": 0,
           "files": [],
           "functions": [],
-          "seconds": 0.05,
+          "seconds": 0.07,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -19363,7 +19387,7 @@
             "users/views.py:debug_email",
             "users/views.py:reset_password"
           ],
-          "seconds": 1.19,
+          "seconds": 1.57,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -19448,7 +19472,7 @@
             "theme/templatetags/issues.py:format_var",
             "theme/templatetags/issues.py:pygmentize"
           ],
-          "seconds": 1.39,
+          "seconds": 1.71,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -19491,7 +19515,7 @@
             "theme/templatetags/issues.py:pygmentize",
             "users/views.py:reset_password"
           ],
-          "seconds": 14.74,
+          "seconds": 17.23,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -19973,7 +19997,7 @@
             "changedetectionio/worker.py:cleanup_error_artifacts",
             "setup.py:run"
           ],
-          "seconds": 2.27,
+          "seconds": 2.63,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -20543,7 +20567,7 @@
             "changedetectionio/widgets/test_custom_text.py:test_custom_text",
             "changedetectionio/widgets/test_custom_text.py:test_data_processing"
           ],
-          "seconds": 2.82,
+          "seconds": 3.39,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -20590,7 +20614,7 @@
             "changedetectionio/html_tools.py:cdata_in_document_to_text",
             "changedetectionio/rss_tools.py:cdata_in_document_to_text"
           ],
-          "seconds": 17.0,
+          "seconds": 27.09,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -21160,7 +21184,7 @@
             "changedetectionio/widgets/test_custom_text.py:test_custom_text",
             "changedetectionio/widgets/test_custom_text.py:test_data_processing"
           ],
-          "seconds": 0.15,
+          "seconds": 0.18,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -21241,7 +21265,7 @@
             "cherrypy/wsgiserver/__init__.py:tick",
             "ez_setup.py:download_setuptools"
           ],
-          "seconds": 0.56,
+          "seconds": 0.73,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -21297,7 +21321,7 @@
             "cherrypy/test/test_static.py:teardown_server",
             "cherrypy/test/test_tutorials.py:test10HTTPErrors"
           ],
-          "seconds": 0.65,
+          "seconds": 0.8,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -21327,7 +21351,7 @@
             "cherrypy/lib/sessions.py:_load",
             "cherrypy/lib/sessions.py:_save"
           ],
-          "seconds": 10.05,
+          "seconds": 10.12,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -21404,7 +21428,7 @@
             "cherrypy/test/test_static.py:teardown_server",
             "cherrypy/test/test_tutorials.py:test10HTTPErrors"
           ],
-          "seconds": 0.06,
+          "seconds": 0.07,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -21491,7 +21515,7 @@
             "tests/test_updatediff.py:test_update_inline_changed_answers_and_questions",
             "tests/test_vcs.py:test_shallow_clone"
           ],
-          "seconds": 0.55,
+          "seconds": 0.67,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -21771,7 +21795,7 @@
             "tests/test_vcs.py:test_shallow_clone",
             "tests/test_vcs.py:test_update_using_local_source_path_with_tilde"
           ],
-          "seconds": 1.02,
+          "seconds": 1.14,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -21792,7 +21816,7 @@
           "functions_touched": 0,
           "files": [],
           "functions": [],
-          "seconds": 7.46,
+          "seconds": 12.42,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -22286,7 +22310,7 @@
             "tests/util.py:<module>",
             "tests/util.py:subdir"
           ],
-          "seconds": 1.99,
+          "seconds": 2.29,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -22563,7 +22587,7 @@
             "tests/util.py:get_ramdisk",
             "tests/util.py:runcmd"
           ],
-          "seconds": 2.47,
+          "seconds": 3.14,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -22609,7 +22633,7 @@
             "copyparty/up2k.py:_build_dir",
             "scripts/sfx.py:hashfile"
           ],
-          "seconds": 12.9,
+          "seconds": 32.31,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -22890,7 +22914,7 @@
             "tests/util.py:get_ramdisk",
             "tests/util.py:runcmd"
           ],
-          "seconds": 0.07,
+          "seconds": 0.09,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -23128,7 +23152,7 @@
             "tests/test_validate_release_draft_analysis_script.py:test_script_rejects_partial_artifact_read",
             "tests/test_validate_release_draft_analysis_script.py:test_script_writes_validated_analysis"
           ],
-          "seconds": 34.22,
+          "seconds": 59.89,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -24948,7 +24972,7 @@
             "tests/test_yaml_fast_constructor.py:_fuzz_documents",
             "tests/test_yaml_fast_constructor.py:test_fast_constructor_preserves_custom_map_seq_constructors"
           ],
-          "seconds": 17.64,
+          "seconds": 23.4,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -24992,7 +25016,7 @@
             "src/datamodel_code_generator/parser/base.py:_get_source_data_fingerprint",
             "src/datamodel_code_generator/reference.py:_load_private_inflect"
           ],
-          "seconds": 18.39,
+          "seconds": 25.59,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -25048,7 +25072,7 @@
             "src/datamodel_code_generator/reference.py:_load_private_inflect",
             "src/datamodel_code_generator/remote_lock.py:_display_url"
           ],
-          "seconds": 0.11,
+          "seconds": 0.13,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -25072,9 +25096,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 4239,
-          "files_touched": 277,
-          "functions_touched": 677,
+          "findings": 4253,
+          "files_touched": 278,
+          "functions_touched": 682,
           "files": [
             "django/contrib/admin/actions.py",
             "django/contrib/admin/helpers.py",
@@ -25266,6 +25290,7 @@
             "tests/asgi/tests.py",
             "tests/asgi/urls.py",
             "tests/auth_tests/test_decorators.py",
+            "tests/auth_tests/test_tokens.py",
             "tests/auth_tests/urls.py",
             "tests/backends/base/test_base.py",
             "tests/backends/postgresql/test_server_side_cursors.py",
@@ -25652,6 +25677,7 @@
             "django/forms/renderers.py:get_template",
             "django/forms/renderers.py:render",
             "django/forms/utils.py:render",
+            "django/forms/widgets.py:__str__",
             "django/forms/widgets.py:_render",
             "django/forms/widgets.py:render",
             "django/http/request.py:body",
@@ -25802,6 +25828,10 @@
             "tests/asgi/urls.py:post_echo",
             "tests/auth_tests/test_decorators.py:async_view",
             "tests/auth_tests/test_decorators.py:sync_view",
+            "tests/auth_tests/test_tokens.py:test_check_token_secret_fallbacks",
+            "tests/auth_tests/test_tokens.py:test_check_token_secret_key_fallbacks",
+            "tests/auth_tests/test_tokens.py:test_check_token_secret_key_fallbacks_override",
+            "tests/auth_tests/test_tokens.py:test_token_with_different_secret_subclass",
             "tests/auth_tests/urls.py:remote_user_auth_view",
             "tests/backends/base/test_base.py:call_execute",
             "tests/backends/base/test_base.py:wrap_with_comment",
@@ -26033,14 +26063,14 @@
             "tests/utils_tests/test_safestring.py:test_mark_safe_object_implementing_dunder_str",
             "tests/view_tests/views.py:raises_template_does_not_exist"
           ],
-          "seconds": 30.97,
+          "seconds": 42.63,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            677,
-            677
+            682,
+            682
           ]
         },
         "bandit": {
@@ -27147,17 +27177,17 @@
             "tests/view_tests/tests/test_debug.py:test_reporting_of_nested_exceptions",
             "tests/view_tests/tests/test_debug.py:test_request_meta_filtering"
           ],
-          "seconds": 28.96,
+          "seconds": 38.84,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            118,
+            122,
             792
           ],
           "files_in_common_with_syrth": [
-            109,
+            110,
             303
           ]
         },
@@ -27433,7 +27463,7 @@
             "django/utils/translation/trans_real.py:gettext",
             "django/utils/translation/trans_real.py:pgettext"
           ],
-          "seconds": 16.19,
+          "seconds": 27.85,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -28290,17 +28320,17 @@
             "tests/view_tests/tests/test_debug.py:test_reporting_frames_source_not_match",
             "tests/view_tests/tests/test_debug.py:test_reporting_frames_without_source"
           ],
-          "seconds": 0.19,
+          "seconds": 0.28,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            115,
+            119,
             593
           ],
           "files_in_common_with_syrth": [
-            105,
+            106,
             241
           ]
         }
@@ -28314,9 +28344,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 505,
-          "files_touched": 97,
-          "functions_touched": 151,
+          "findings": 513,
+          "files_touched": 100,
+          "functions_touched": 157,
           "files": [
             "demo.py",
             "examples/demo_video/render.py",
@@ -28399,7 +28429,9 @@
             "src/core/modules/quality/baseline.py",
             "src/core/modules/registry/catalog.py",
             "src/core/modules/third_party/cloud/azure.py",
+            "src/core/modules/third_party/communication/twilio.py",
             "src/core/modules/third_party/database/connectors/mysql.py",
+            "src/core/modules/types/enums.py",
             "src/core/plugin/loader.py",
             "src/core/plugin/manifest.py",
             "src/core/plugin/registry.py",
@@ -28412,6 +28444,7 @@
             "tests/lint_fixtures/valid_eval_breakpoint.py",
             "tests/modules/test_new_modules.py",
             "tests/runtime/test_manager.py",
+            "tests/test_engine_features.py",
             "tests/test_evolution.py",
             "tests/test_verify_annotate.py",
             "tests/test_verify_visual_diff.py"
@@ -28535,11 +28568,14 @@
             "src/core/modules/quality/baseline.py:save_to_file",
             "src/core/modules/registry/catalog.py:export_to_json_file",
             "src/core/modules/third_party/cloud/azure.py:execute",
+            "src/core/modules/third_party/communication/twilio.py:execute",
             "src/core/modules/third_party/database/connectors/mysql.py:mysql_query",
+            "src/core/modules/types/enums.py:<module>",
             "src/core/plugin/loader.py:install_plugin",
             "src/core/plugin/loader.py:load_state",
             "src/core/plugin/loader.py:save_state",
             "src/core/plugin/loader.py:uninstall_plugin",
+            "src/core/plugin/manifest.py:<module>",
             "src/core/plugin/manifest.py:load_manifest_from_file",
             "src/core/plugin/registry.py:_fetch_remote",
             "src/core/quickstart.py:_run_demo",
@@ -28552,6 +28588,7 @@
             "tests/lint_fixtures/invalid_eval_usage.py:execute",
             "tests/lint_fixtures/valid_eval_breakpoint.py:execute",
             "tests/modules/test_new_modules.py:git_repo",
+            "tests/modules/test_new_modules.py:test_create_verify_roundtrip",
             "tests/modules/test_new_modules.py:test_git_commit",
             "tests/modules/test_new_modules.py:test_git_diff_with_changes",
             "tests/modules/test_new_modules.py:test_image_crop",
@@ -28559,6 +28596,8 @@
             "tests/runtime/test_manager.py:test_discover_json_manifest",
             "tests/runtime/test_manager.py:test_discover_multiple_languages",
             "tests/runtime/test_manager.py:test_discover_yaml_manifest",
+            "tests/test_engine_features.py:test_hmac_verification_github_sha256_prefix",
+            "tests/test_engine_features.py:test_hmac_verification_valid_signature",
             "tests/test_evolution.py:_make_memory",
             "tests/test_evolution.py:test_apply_add_param",
             "tests/test_evolution.py:test_apply_replace_param",
@@ -28569,14 +28608,14 @@
             "tests/test_verify_visual_diff.py:test_screenshot_custom_viewport",
             "tests/test_verify_visual_diff.py:test_screenshot_public_url"
           ],
-          "seconds": 8.57,
+          "seconds": 12.32,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            151,
-            151
+            157,
+            157
           ]
         },
         "bandit": {
@@ -31180,17 +31219,17 @@
             "tests/test_verify_visual_diff.py:test_screenshot_public_url",
             "tests/test_verify_visual_diff.py:test_zero_percent"
           ],
-          "seconds": 9.49,
+          "seconds": 14.01,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            41,
+            44,
             2332
           ],
           "files_in_common_with_syrth": [
-            40,
+            41,
             260
           ]
         },
@@ -31214,7 +31253,7 @@
             "src/core/browser/captcha.py:_http_post",
             "src/core/plugin/registry.py:_fetch_remote"
           ],
-          "seconds": 14.41,
+          "seconds": 32.09,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -33772,17 +33811,17 @@
             "tests/test_verify_visual_diff.py:test_screenshot_public_url",
             "tests/test_verify_visual_diff.py:test_zero_percent"
           ],
-          "seconds": 0.31,
+          "seconds": 0.35,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            39,
+            42,
             2311
           ],
           "files_in_common_with_syrth": [
-            38,
+            39,
             224
           ]
         }
@@ -33796,9 +33835,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 410,
+          "findings": 412,
           "files_touched": 55,
-          "functions_touched": 148,
+          "functions_touched": 150,
           "files": [
             "fuzzing/fuzz-targets/fuzz_diff.py",
             "fuzzing/fuzz-targets/utils.py",
@@ -33946,6 +33985,7 @@
             "test/performance/test_streams.py:test_large_data_streaming",
             "test/test_base.py:test_add_unicode",
             "test/test_clone.py:test_clone_from_pathlike",
+            "test/test_clone.py:test_leaking_password_in_clone_logs",
             "test/test_config.py:_to_memcache",
             "test/test_config.py:test_comment_backslash_does_not_continue_value",
             "test/test_config.py:test_conditional_includes_do_not_treat_backslashes_as_separators",
@@ -34004,16 +34044,17 @@
             "test/test_submodule.py:test_ignore_non_submodule_file",
             "test/test_submodule.py:test_list_only_valid_submodules",
             "test/test_submodule.py:test_update_after_deinit_refuses_non_empty_checkout",
-            "test/test_util.py:_run_parse"
+            "test/test_util.py:_run_parse",
+            "test/test_util.py:test_remove_password_from_command_line"
           ],
-          "seconds": 1.72,
+          "seconds": 2.06,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            148,
-            148
+            150,
+            150
           ]
         },
         "bandit": {
@@ -34505,13 +34546,13 @@
             "test/test_util.py:test_remove_password_from_command_line",
             "test/test_util.py:test_with_missing_uname"
           ],
-          "seconds": 2.3,
+          "seconds": 2.71,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            59,
+            61,
             398
           ],
           "files_in_common_with_syrth": [
@@ -34530,7 +34571,7 @@
           "functions": [
             "gitdb/gitdb/util.py:make_sha"
           ],
-          "seconds": 5.02,
+          "seconds": 10.87,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -34945,13 +34986,13 @@
             "test/test_util.py:test_remove_password_from_command_line",
             "test/test_util.py:test_with_missing_uname"
           ],
-          "seconds": 0.09,
+          "seconds": 0.1,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            43,
+            45,
             340
           ],
           "files_in_common_with_syrth": [
@@ -34969,9 +35010,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 1186,
-          "files_touched": 195,
-          "functions_touched": 458,
+          "findings": 1187,
+          "files_touched": 196,
+          "functions_touched": 459,
           "files": [
             "IPython/__init__.py",
             "IPython/config/application.py",
@@ -35087,6 +35128,7 @@
             "IPython/nbformat/__init__.py",
             "IPython/nbformat/sign.py",
             "IPython/nbformat/tests/base.py",
+            "IPython/nbformat/tests/test_sign.py",
             "IPython/nbformat/v3/tests/formattest.py",
             "IPython/nbformat/v4/tests/formattest.py",
             "IPython/parallel/apps/baseapp.py",
@@ -35443,6 +35485,7 @@
             "IPython/nbformat/sign.py:sign_notebook",
             "IPython/nbformat/sign.py:start",
             "IPython/nbformat/tests/base.py:fopen",
+            "IPython/nbformat/tests/test_sign.py:test_change_secret",
             "IPython/nbformat/v3/tests/formattest.py:open_utf8",
             "IPython/nbformat/v3/tests/formattest.py:tearDown",
             "IPython/nbformat/v4/tests/formattest.py:open_utf8",
@@ -35629,14 +35672,14 @@
             "tools/toollib.py:sh",
             "tools/update_whatsnew.py:getmtime"
           ],
-          "seconds": 7.23,
+          "seconds": 9.1,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            458,
-            458
+            459,
+            459
           ]
         },
         "bandit": {
@@ -36398,7 +36441,7 @@
             "tools/toollib.py:sh",
             "tools/update_whatsnew.py:getmtime"
           ],
-          "seconds": 7.55,
+          "seconds": 9.27,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -36554,7 +36597,7 @@
             "tools/test_pr.py:load_results",
             "tools/toollib.py:execfile"
           ],
-          "seconds": 10.18,
+          "seconds": 16.78,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -37291,7 +37334,7 @@
             "tools/toollib.py:sh",
             "tools/update_whatsnew.py:getmtime"
           ],
-          "seconds": 0.15,
+          "seconds": 0.24,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -37435,7 +37478,7 @@
             "joblib/test/test_store_backends.py:write_func",
             "joblib/testing.py:check_subprocess_call"
           ],
-          "seconds": 0.78,
+          "seconds": 1.15,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -37758,7 +37801,7 @@
             "joblib/test/test_store_backends.py:load_func",
             "joblib/testing.py:check_subprocess_call"
           ],
-          "seconds": 1.24,
+          "seconds": 1.77,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -37803,7 +37846,7 @@
             "joblib/numpy_pickle.py:write_array",
             "joblib/parallel.py:__call__"
           ],
-          "seconds": 5.67,
+          "seconds": 8.43,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -38119,7 +38162,7 @@
             "joblib/test/test_store_backends.py:load_func",
             "joblib/testing.py:check_subprocess_call"
           ],
-          "seconds": 0.08,
+          "seconds": 0.09,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -38367,7 +38410,7 @@
             "keras/src/wrappers/sklearn_test.py:dynamic_model",
             "pip_build.py:install_whl"
           ],
-          "seconds": 33.23,
+          "seconds": 44.94,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -38503,7 +38546,7 @@
             "pip_build.py:build_and_save_output",
             "pip_build.py:install_whl"
           ],
-          "seconds": 15.98,
+          "seconds": 18.09,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -38551,7 +38594,7 @@
             "keras/src/utils/python_utils.py:func_load",
             "keras/src/utils/python_utils_test.py:test_func_load_valid_encoded_code"
           ],
-          "seconds": 19.04,
+          "seconds": 37.11,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -38661,7 +38704,7 @@
             "pip_build.py:build_and_save_output",
             "pip_build.py:install_whl"
           ],
-          "seconds": 0.14,
+          "seconds": 0.15,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -38685,9 +38728,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 294,
-          "files_touched": 25,
-          "functions_touched": 42,
+          "findings": 297,
+          "files_touched": 28,
+          "functions_touched": 45,
           "files": [
             "libs/core/langchain_core/caches.py",
             "libs/core/langchain_core/callbacks/base.py",
@@ -38697,6 +38740,7 @@
             "libs/core/langchain_core/runnables/graph_mermaid.py",
             "libs/core/langchain_core/utils/json_schema.py",
             "libs/core/langchain_core/utils/mustache.py",
+            "libs/core/tests/unit_tests/language_models/chat_models/test_base.py",
             "libs/core/tests/unit_tests/runnables/test_runnable.py",
             "libs/core/tests/unit_tests/test_imports.py",
             "libs/langchain/langchain_classic/chains/openai_functions/openapi.py",
@@ -38711,6 +38755,8 @@
             "libs/partners/anthropic/langchain_anthropic/middleware/anthropic_tools.py",
             "libs/partners/chroma/tests/integration_tests/test_vectorstores.py",
             "libs/partners/fireworks/langchain_fireworks/llms.py",
+            "libs/partners/groq/tests/unit_tests/test_chat_models.py",
+            "libs/partners/ollama/langchain_ollama/_utils.py",
             "libs/partners/openai/langchain_openai/chat_models/base.py",
             "libs/standard-tests/langchain_tests/integration_tests/chat_models.py",
             "libs/text-splitters/langchain_text_splitters/html.py"
@@ -38727,6 +38773,7 @@
             "libs/core/langchain_core/runnables/graph_mermaid.py:_render_mermaid_using_api",
             "libs/core/langchain_core/utils/json_schema.py:_dereference_refs_helper",
             "libs/core/langchain_core/utils/mustache.py:render",
+            "libs/core/tests/unit_tests/language_models/chat_models/test_base.py:<module>",
             "libs/core/tests/unit_tests/runnables/test_runnable.py:sometimes_fail",
             "libs/core/tests/unit_tests/test_imports.py:try_to_import",
             "libs/langchain/langchain_classic/chains/openai_functions/openapi.py:default_call_api",
@@ -38754,19 +38801,21 @@
             "libs/partners/anthropic/langchain_anthropic/middleware/anthropic_tools.py:_handle_delete",
             "libs/partners/chroma/tests/integration_tests/test_vectorstores.py:is_api_accessible",
             "libs/partners/fireworks/langchain_fireworks/llms.py:_call",
+            "libs/partners/groq/tests/unit_tests/test_chat_models.py:test_chat_groq_secret",
+            "libs/partners/ollama/langchain_ollama/_utils.py:parse_url_with_auth",
             "libs/partners/openai/langchain_openai/chat_models/base.py:_url_to_size",
             "libs/standard-tests/langchain_tests/integration_tests/chat_models.py:_get_base64_from_url",
             "libs/text-splitters/langchain_text_splitters/html.py:convert_possible_tags_to_header",
             "libs/text-splitters/langchain_text_splitters/html.py:split_text_from_url"
           ],
-          "seconds": 11.84,
+          "seconds": 13.78,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            42,
-            42
+            45,
+            45
           ]
         },
         "bandit": {
@@ -43024,17 +43073,17 @@
             "libs/text-splitters/tests/unit_tests/test_text_splitters.py:test_visualbasic6_code_splitter",
             "libs/text-splitters/tests/unit_tests/test_text_splitters.py:test_vue_text_splitter"
           ],
-          "seconds": 13.4,
+          "seconds": 14.84,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            13,
+            14,
             3743
           ],
           "files_in_common_with_syrth": [
-            11,
+            13,
             503
           ]
         },
@@ -43054,7 +43103,7 @@
             "libs/core/langchain_core/indexing/api.py:_hash_string_to_uuid",
             "libs/langchain/langchain_classic/embeddings/cache.py:_sha1_hash_to_uuid"
           ],
-          "seconds": 11.63,
+          "seconds": 12.71,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -43232,7 +43281,7 @@
             "libs/standard-tests/langchain_tests/unit_tests/tools.py:test_init_from_env",
             "libs/standard-tests/langchain_tests/unit_tests/tools.py:test_input_schema_matches_invoke_params"
           ],
-          "seconds": 0.12,
+          "seconds": 0.14,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -43256,9 +43305,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 1159,
-          "files_touched": 40,
-          "functions_touched": 61,
+          "findings": 1165,
+          "files_touched": 42,
+          "functions_touched": 67,
           "files": [
             "docs/conf.py",
             "lemur/__init__.py",
@@ -43286,6 +43335,7 @@
             "lemur/plugins/lemur_acme/cloudflare.py",
             "lemur/plugins/lemur_acme/nsone.py",
             "lemur/plugins/lemur_acme/powerdns.py",
+            "lemur/plugins/lemur_acme/tests/test_acme_dns.py",
             "lemur/plugins/lemur_acme/ultradns.py",
             "lemur/plugins/lemur_atlas/plugin.py",
             "lemur/plugins/lemur_aws/plugin.py",
@@ -43299,6 +43349,7 @@
             "lemur/plugins/lemur_vault_dest/plugin.py",
             "lemur/roles/views.py",
             "lemur/sources/cli.py",
+            "lemur/tests/test_auth.py",
             "lemur/tests/test_authorities.py"
           ],
           "functions": [
@@ -43341,6 +43392,7 @@
             "lemur/plugins/lemur_acme/nsone.py:delete_txt_record",
             "lemur/plugins/lemur_acme/powerdns.py:_get",
             "lemur/plugins/lemur_acme/powerdns.py:_patch",
+            "lemur/plugins/lemur_acme/tests/test_acme_dns.py:test_create_certificate",
             "lemur/plugins/lemur_acme/ultradns.py:_delete",
             "lemur/plugins/lemur_acme/ultradns.py:_get",
             "lemur/plugins/lemur_acme/ultradns.py:_post",
@@ -43362,16 +43414,21 @@
             "lemur/plugins/lemur_vault_dest/plugin.py:upload",
             "lemur/roles/views.py:get",
             "lemur/sources/cli.py:execute_clean",
+            "lemur/tests/test_auth.py:test_algorithm_confusion_header_tampering",
+            "lemur/tests/test_auth.py:test_decode_with_integer_sub_backward_compat",
+            "lemur/tests/test_auth.py:test_decode_with_multiple_secrets",
+            "lemur/tests/test_auth.py:test_server_algorithm_pin_accepts_hs256",
+            "lemur/tests/test_auth.py:test_server_algorithm_pin_rejects_wrong_alg",
             "lemur/tests/test_authorities.py:test_user_authority"
           ],
-          "seconds": 1.8,
+          "seconds": 1.98,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            61,
-            61
+            67,
+            67
           ]
         },
         "bandit": {
@@ -43945,17 +44002,17 @@
             "lemur/tests/test_utils.py:test_is_selfsigned",
             "lemur/tests/test_verify.py:test_verify_simple_cert"
           ],
-          "seconds": 2.35,
+          "seconds": 2.56,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            22,
+            28,
             476
           ],
           "files_in_common_with_syrth": [
-            15,
+            17,
             86
           ]
         },
@@ -43973,7 +44030,7 @@
           "functions": [
             "lemur/factory.py:from_file"
           ],
-          "seconds": 7.18,
+          "seconds": 6.56,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -44552,11 +44609,11 @@
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            25,
+            31,
             467
           ],
           "files_in_common_with_syrth": [
-            18,
+            20,
             83
           ]
         }
@@ -44817,7 +44874,7 @@
             "tests/indices/struct_store/test_base.py:_delete_table_items",
             "tests/vector_stores/test_docarray.py:test_in_memory"
           ],
-          "seconds": 3.8,
+          "seconds": 4.14,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -45718,7 +45775,7 @@
             "tests/vector_stores/test_timescalevector.py:test_time_partitioning_explicit_uuid",
             "tests/vector_stores/test_weaviate.py:test_weaviate_add"
           ],
-          "seconds": 4.5,
+          "seconds": 4.54,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -45750,7 +45807,7 @@
             "llama_index/program/predefined/evaporate/extractor.py:run_fn_on_nodes",
             "llama_index/query_engine/cogniswitch_query_engine.py:query_knowledge"
           ],
-          "seconds": 15.44,
+          "seconds": 12.88,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -46853,7 +46910,7 @@
             "setup.py:parse_require_file",
             "tests/test_lmdeploy/test_auto_backend.py:test_autoget_backend"
           ],
-          "seconds": 6.64,
+          "seconds": 8.06,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -48086,7 +48143,7 @@
             "tests/test_lmdeploy/test_vl/test_vl_encode.py:test_video_encode_decode",
             "tests/test_lmdeploy/test_vl/test_vl_encode.py:test_video_sampling_params"
           ],
-          "seconds": 7.42,
+          "seconds": 8.28,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -48137,7 +48194,7 @@
             "lmdeploy/pytorch/kernels/dispatcher.py:make_caller",
             "lmdeploy/vl/model/utils.py:_set_func"
           ],
-          "seconds": 11.28,
+          "seconds": 10.89,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -49305,7 +49362,7 @@
             "tests/test_lmdeploy/test_vl/test_vl_encode.py:test_video_encode_decode",
             "tests/test_lmdeploy/test_vl/test_vl_encode.py:test_video_sampling_params"
           ],
-          "seconds": 0.18,
+          "seconds": 0.19,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -49374,7 +49431,7 @@
             "test/test_template.py:test_accept_relative_normalizing_inside_root",
             "test/test_template.py:write_module"
           ],
-          "seconds": 0.55,
+          "seconds": 0.61,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -49712,7 +49769,7 @@
             "test/testing/test_config.py:test_coercions",
             "test/testing/test_config.py:test_values"
           ],
-          "seconds": 0.84,
+          "seconds": 0.93,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -49755,7 +49812,7 @@
             "mako/testing/fixtures.py:_do_memory_test",
             "mako/testing/fixtures.py:_file_template"
           ],
-          "seconds": 6.82,
+          "seconds": 5.63,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -50097,7 +50154,7 @@
             "test/testing/test_config.py:test_coercions",
             "test/testing/test_config.py:test_values"
           ],
-          "seconds": 0.06,
+          "seconds": 0.07,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -50121,9 +50178,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 77,
-          "files_touched": 9,
-          "functions_touched": 31,
+          "findings": 89,
+          "files_touched": 15,
+          "functions_touched": 41,
           "files": [
             "src/mcp_atlassian/confluence/attachments.py",
             "src/mcp_atlassian/jira/attachments.py",
@@ -50132,8 +50189,14 @@
             "src/mcp_atlassian/utils/oauth.py",
             "tests/e2e/cloud/conftest.py",
             "tests/e2e/conftest.py",
+            "tests/integration/test_authentication.py",
             "tests/integration/test_real_api.py",
-            "tests/unit/jira/test_attachments.py"
+            "tests/unit/jira/test_attachments.py",
+            "tests/unit/jira/test_client_oauth.py",
+            "tests/unit/jira/test_forms_api.py",
+            "tests/unit/servers/test_dependencies.py",
+            "tests/unit/utils/test_oauth.py",
+            "tests/unit/utils/test_oauth_setup.py"
           ],
           "functions": [
             "src/mcp_atlassian/confluence/attachments.py:_upload_attachment_direct",
@@ -50157,6 +50220,8 @@
             "tests/e2e/conftest.py:_create_jira_pat",
             "tests/e2e/conftest.py:_find_or_create_test_issue",
             "tests/e2e/conftest.py:_find_or_create_test_page",
+            "tests/integration/test_authentication.py:test_authentication_retry_on_401",
+            "tests/integration/test_authentication.py:test_shared_oauth_config_both_services",
             "tests/integration/test_real_api.py:test_attachment_handling",
             "tests/integration/test_real_api.py:test_attachment_upload_download",
             "tests/integration/test_real_api.py:test_complete_issue_lifecycle",
@@ -50166,16 +50231,24 @@
             "tests/integration/test_real_api.py:test_large_content_handling",
             "tests/integration/test_real_api.py:test_page_hierarchy",
             "tests/integration/test_real_api.py:test_page_lifecycle",
-            "tests/unit/jira/test_attachments.py:test_download_attachment_rejects_relative_path_traversal"
+            "tests/unit/jira/test_attachments.py:test_download_attachment_rejects_relative_path_traversal",
+            "tests/unit/jira/test_client_oauth.py:test_from_env_with_byo_token_oauth",
+            "tests/unit/jira/test_client_oauth.py:test_from_env_with_oauth",
+            "tests/unit/jira/test_forms_api.py:mixin_with_cloud_id",
+            "tests/unit/jira/test_forms_api.py:test_basic_authentication",
+            "tests/unit/servers/test_dependencies.py:test_multi_tenant_config_isolation",
+            "tests/unit/utils/test_oauth.py:test_configure_oauth_session_success_with_oauth_config",
+            "tests/unit/utils/test_oauth_setup.py:test_run_oauth_flow_success_external_redirect",
+            "tests/unit/utils/test_oauth_setup.py:test_run_oauth_flow_success_localhost"
           ],
-          "seconds": 2.27,
+          "seconds": 2.42,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            31,
-            31
+            41,
+            41
           ]
         },
         "bandit": {
@@ -51813,17 +51886,17 @@
             "tests/utils/factories.py:create_basic_auth_config",
             "tests/utils/factories.py:create_oauth_config"
           ],
-          "seconds": 3.43,
+          "seconds": 3.66,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            11,
+            21,
             1518
           ],
           "files_in_common_with_syrth": [
-            5,
+            11,
             108
           ]
         },
@@ -51834,7 +51907,7 @@
           "functions_touched": 0,
           "files": [],
           "functions": [],
-          "seconds": 9.23,
+          "seconds": 4.89,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -51907,7 +51980,7 @@
             "tests/fixtures/__init__.py:load_examples",
             "tests/fixtures/__init__.py:load_json"
           ],
-          "seconds": 0.32,
+          "seconds": 0.34,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -51953,7 +52026,7 @@
             "src/mistune/plugins/table.py:parse_table",
             "src/mistune/toc.py:normalize_toc_item"
           ],
-          "seconds": 0.47,
+          "seconds": 0.53,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -51974,7 +52047,7 @@
           "functions_touched": 0,
           "files": [],
           "functions": [],
-          "seconds": 6.15,
+          "seconds": 5.0,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -52024,7 +52097,7 @@
             "src/mistune/plugins/table.py:parse_table",
             "src/mistune/toc.py:normalize_toc_item"
           ],
-          "seconds": 0.05,
+          "seconds": 0.04,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -52048,9 +52121,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 552,
+          "findings": 553,
           "files_touched": 86,
-          "functions_touched": 201,
+          "functions_touched": 202,
           "files": [
             "nltk/app/chartparser_app.py",
             "nltk/app/collocations_app.py",
@@ -52320,6 +52393,7 @@
             "nltk/test/unit/test_pathsec.py:test_restrictive_guard_allows_pure_primitives",
             "nltk/test/unit/test_pathsec.py:test_restrictive_guard_blocks_boolean_discrepancy_open",
             "nltk/test/unit/test_pathsec.py:test_restrictive_guard_blocks_interface_desync_open",
+            "nltk/test/unit/test_pathsec.py:test_ssrf_dns_rebinding_blocked_at_connect",
             "nltk/test/unit/test_senna_security.py:_plant_senna_binaries",
             "nltk/test/unit/test_tnt.py:test_pickle_round_trip_preserves_model_state_and_tags",
             "nltk/tokenize/punkt.py:_train_tokens",
@@ -52342,14 +52416,14 @@
             "tools/huggingface/push_stopwords.py:build_per_language",
             "web/conf.py:generate_custom_files"
           ],
-          "seconds": 9.29,
+          "seconds": 9.92,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            201,
-            201
+            202,
+            202
           ]
         },
         "bandit": {
@@ -53370,13 +53444,13 @@
             "nltk/util.py:set_proxy",
             "tools/huggingface/push_stopwords.py:main"
           ],
-          "seconds": 6.55,
+          "seconds": 6.77,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            44,
+            45,
             809
           ],
           "files_in_common_with_syrth": [
@@ -53424,7 +53498,7 @@
             "nltk/tbl/demo.py:postag",
             "nltk/tokenize/texttiling.py:smooth"
           ],
-          "seconds": 10.14,
+          "seconds": 8.14,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -54437,13 +54511,13 @@
             "nltk/util.py:binary_search_file",
             "tools/huggingface/push_stopwords.py:main"
           ],
-          "seconds": 0.13,
+          "seconds": 0.14,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            43,
+            44,
             801
           ],
           "files_in_common_with_syrth": [
@@ -54624,7 +54698,7 @@
             "setupbase.py:run",
             "tools/secure_notebook.py:create_self_signed_cert"
           ],
-          "seconds": 0.93,
+          "seconds": 0.88,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -54766,7 +54840,7 @@
             "setupbase.py:run",
             "setupbase.py:target_outdated"
           ],
-          "seconds": 1.35,
+          "seconds": 1.24,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -54802,7 +54876,7 @@
             "notebook/nbextensions.py:install_nbextension",
             "notebook/notebookapp.py:init_webapp"
           ],
-          "seconds": 10.56,
+          "seconds": 6.8,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -54992,7 +55066,7 @@
             "openapi_python_client/__init__.py:update",
             "tests/test_templates/conftest.py:env"
           ],
-          "seconds": 0.2,
+          "seconds": 0.21,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -55117,7 +55191,7 @@
             "tests/test_utils.py:test_generate_canary_word_params",
             "tests/test_utils.py:test_strtobool_error"
           ],
-          "seconds": 0.43,
+          "seconds": 0.44,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -55138,7 +55212,7 @@
           "functions_touched": 0,
           "files": [],
           "functions": [],
-          "seconds": 7.78,
+          "seconds": 3.85,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -55304,9 +55378,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 227,
+          "findings": 231,
           "files_touched": 19,
-          "functions_touched": 80,
+          "functions_touched": 84,
           "files": [
             "paramiko/agent.py",
             "paramiko/client.py",
@@ -55362,7 +55436,11 @@
             "tests/test_file.py:test_write",
             "tests/test_file.py:test_write_buffer",
             "tests/test_file.py:test_write_memoryview",
+            "tests/test_pkey.py:_test_keyfile_race",
             "tests/test_pkey.py:assert_keyfile_is_encrypted",
+            "tests/test_pkey.py:test_keyfile_is_actually_encrypted",
+            "tests/test_pkey.py:test_new_keyfiles_avoid_descriptor_race_integration",
+            "tests/test_pkey.py:test_salt_size",
             "tests/test_sftp.py:test_append",
             "tests/test_sftp.py:test_bad_readv",
             "tests/test_sftp.py:test_chdir",
@@ -55410,14 +55488,14 @@
             "tests/test_sftp_big.py:test_prefetch_seek",
             "tests/test_sftp_big.py:test_readv_seek"
           ],
-          "seconds": 1.06,
+          "seconds": 1.05,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            80,
-            80
+            84,
+            84
           ]
         },
         "bandit": {
@@ -55702,13 +55780,13 @@
             "tests/test_transport.py:test_simple",
             "tests/test_transport.py:test_x11"
           ],
-          "seconds": 1.63,
+          "seconds": 1.53,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            41,
+            45,
             239
           ],
           "files_in_common_with_syrth": [
@@ -55733,7 +55811,7 @@
             "paramiko/kex_gss.py:_parse_kexgss_gex_init",
             "paramiko/kex_gss.py:_parse_kexgss_init"
           ],
-          "seconds": 6.8,
+          "seconds": 5.31,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -56019,7 +56097,7 @@
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            41,
+            45,
             225
           ],
           "files_in_common_with_syrth": [
@@ -56377,7 +56455,7 @@
             "winbuild/build_prepare.py:find_msvs",
             "winbuild/build_prepare.py:write_script"
           ],
-          "seconds": 2.79,
+          "seconds": 2.97,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -57545,7 +57623,7 @@
             "winbuild/build_prepare.py:extract_dep",
             "winbuild/build_prepare.py:find_msvs"
           ],
-          "seconds": 3.41,
+          "seconds": 3.55,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -57591,7 +57669,7 @@
             "Tests/test_pickle.py:test_pickle_tell",
             "winbuild/build_prepare.py:extract_dep"
           ],
-          "seconds": 11.93,
+          "seconds": 7.47,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -59298,7 +59376,7 @@
             "tools/tox_pip.py:<module>",
             "tools/tox_pip.py:pip"
           ],
-          "seconds": 9.38,
+          "seconds": 9.87,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -60529,7 +60607,7 @@
             "tests/unit/test_wheel.py:test_wheel_with_build_tag",
             "tools/tox_pip.py:pip"
           ],
-          "seconds": 7.0,
+          "seconds": 7.26,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -60580,7 +60658,7 @@
             "src/pip/_vendor/urllib3/util/ssl_.py:wrap_socket",
             "src/pip/_vendor/webencodings/mklabels.py:generate"
           ],
-          "seconds": 33.85,
+          "seconds": 14.08,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -61810,7 +61888,7 @@
             "tests/unit/test_wheel.py:test_wheel_with_build_tag",
             "tools/tox_pip.py:pip"
           ],
-          "seconds": 0.17,
+          "seconds": 0.16,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -61834,9 +61912,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 18637,
-          "files_touched": 500,
-          "functions_touched": 1168,
+          "findings": 18639,
+          "files_touched": 501,
+          "functions_touched": 1170,
           "files": [
             "examples/agent_tools/agent_centric_example.py",
             "examples/benchmark/benchmark_example.py",
@@ -62315,6 +62393,7 @@
             "src/praisonai/tests/integration/bots/test_pairing_agent_e2e.py",
             "src/praisonai/tests/integration/bots/test_pairing_owner_dm.py",
             "src/praisonai/tests/integration/bots/test_pairing_ui_approval.py",
+            "src/praisonai/tests/integration/gateway/test_magic_link_flow.py",
             "src/praisonai/tests/integration/test_doctor_cli.py",
             "src/praisonai/tests/integration/test_neon_live.py",
             "src/praisonai/tests/integration/test_rag_integration.py",
@@ -63472,6 +63551,8 @@
             "src/praisonai/tests/integration/bots/test_pairing_agent_e2e.py:teardown_method",
             "src/praisonai/tests/integration/bots/test_pairing_owner_dm.py:teardown_method",
             "src/praisonai/tests/integration/bots/test_pairing_ui_approval.py:teardown_method",
+            "src/praisonai/tests/integration/gateway/test_magic_link_flow.py:test_concurrent_consumption_protection",
+            "src/praisonai/tests/integration/gateway/test_magic_link_flow.py:test_persistence_across_restarts",
             "src/praisonai/tests/integration/test_doctor_cli.py:run_doctor",
             "src/praisonai/tests/integration/test_neon_live.py:tearDown",
             "src/praisonai/tests/integration/test_rag_integration.py:mock_index_documents",
@@ -63509,14 +63590,14 @@
             "src/praisonai/tests/unit/test_security_fixes_core.py:safe_sandbox_path_standalone",
             "src/praisonai/tests/unit/test_tools_and_ui.py:calculator_tool"
           ],
-          "seconds": 56.89,
+          "seconds": 61.34,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            1168,
-            1168
+            1170,
+            1170
           ]
         },
         "bandit": {
@@ -77957,17 +78038,17 @@
             "tests/test_wrapper_layer_regression.py:test_praisonai_adapter_finalization_calls",
             "tests/test_wrapper_layer_regression.py:test_tool_resolver_instantiate_parameter"
           ],
-          "seconds": 36.1,
+          "seconds": 38.19,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            340,
+            342,
             13174
           ],
           "files_in_common_with_syrth": [
-            265,
+            266,
             1255
           ]
         },
@@ -78068,7 +78149,7 @@
             "src/praisonai/praisonai/templates/registry.py:_make_request",
             "src/praisonai/scripts/bump_and_release.py:get_pypi_version"
           ],
-          "seconds": 34.39,
+          "seconds": 29.93,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -92452,17 +92533,17 @@
             "tests/test_wrapper_layer_regression.py:test_praisonai_adapter_finalization_calls",
             "tests/test_wrapper_layer_regression.py:test_tool_resolver_instantiate_parameter"
           ],
-          "seconds": 1.85,
+          "seconds": 1.84,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            335,
+            337,
             13100
           ],
           "files_in_common_with_syrth": [
-            252,
+            253,
             1261
           ]
         }
@@ -92476,9 +92557,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 440,
-          "files_touched": 88,
-          "functions_touched": 189,
+          "findings": 453,
+          "files_touched": 100,
+          "functions_touched": 202,
           "files": [
             "setup.py",
             "src/pyload/__main__.py",
@@ -92506,6 +92587,8 @@
             "src/pyload/core/utils/fs.py",
             "src/pyload/core/utils/misc.py",
             "src/pyload/core/utils/system.py",
+            "src/pyload/plugins/accounts/FshareVn.py",
+            "src/pyload/plugins/accounts/LinkifierCom.py",
             "src/pyload/plugins/addons/AntiCaptcha.py",
             "src/pyload/plugins/addons/AntiStandby.py",
             "src/pyload/plugins/addons/AntiVirus.py",
@@ -92542,14 +92625,23 @@
             "src/pyload/plugins/containers/TXT.py",
             "src/pyload/plugins/decrypters/AlldebridComTorrent.py",
             "src/pyload/plugins/decrypters/DebridlinkFrTorrent.py",
+            "src/pyload/plugins/decrypters/GooGl.py",
+            "src/pyload/plugins/decrypters/GoogledriveComDereferer.py",
+            "src/pyload/plugins/decrypters/GoogledriveComFolder.py",
             "src/pyload/plugins/decrypters/RealdebridComTorrent.py",
             "src/pyload/plugins/decrypters/TorboxAppNzb.py",
             "src/pyload/plugins/decrypters/TorboxAppTorrent.py",
+            "src/pyload/plugins/decrypters/YoutubeComFolder.py",
+            "src/pyload/plugins/downloaders/DdownloadCom.py",
             "src/pyload/plugins/downloaders/FastshareCz.py",
+            "src/pyload/plugins/downloaders/FshareVn.py",
+            "src/pyload/plugins/downloaders/GoogledriveCom.py",
             "src/pyload/plugins/downloaders/Keep2ShareCc.py",
             "src/pyload/plugins/downloaders/LetsuploadCo.py",
+            "src/pyload/plugins/downloaders/LinkifierCom.py",
             "src/pyload/plugins/downloaders/MegaCoNz.py",
             "src/pyload/plugins/downloaders/PremiumTo.py",
+            "src/pyload/plugins/downloaders/StreamCz.py",
             "src/pyload/plugins/downloaders/XDCC.py",
             "src/pyload/plugins/downloaders/YoutubeCom.py",
             "src/pyload/plugins/downloaders/ZbigzCom.py",
@@ -92566,6 +92658,7 @@
             "src/pyload/webui/app/filters.py",
             "src/pyload/webui/app/handlers.py",
             "src/pyload/webui/app/helpers.py",
+            "tests/unit/test_account_fixes.py",
             "tests/unit/test_api_rate_limit.py",
             "tests/unit/test_zip_slip_protection.py"
           ],
@@ -92645,6 +92738,8 @@
             "src/pyload/core/utils/fs.py:safepath",
             "src/pyload/core/utils/misc.py:_run_js",
             "src/pyload/core/utils/system.py:exec_cmd",
+            "src/pyload/plugins/accounts/FshareVn.py:<module>",
+            "src/pyload/plugins/accounts/LinkifierCom.py:<module>",
             "src/pyload/plugins/addons/AntiCaptcha.py:_process_captcha",
             "src/pyload/plugins/addons/AntiStandby.py:deactivate",
             "src/pyload/plugins/addons/AntiStandby.py:max_mtime",
@@ -92705,17 +92800,26 @@
             "src/pyload/plugins/decrypters/AlldebridComTorrent.py:exit_error",
             "src/pyload/plugins/decrypters/AlldebridComTorrent.py:send_request_to_server",
             "src/pyload/plugins/decrypters/DebridlinkFrTorrent.py:exit_error",
+            "src/pyload/plugins/decrypters/GooGl.py:<module>",
+            "src/pyload/plugins/decrypters/GoogledriveComDereferer.py:<module>",
+            "src/pyload/plugins/decrypters/GoogledriveComFolder.py:<module>",
             "src/pyload/plugins/decrypters/RealdebridComTorrent.py:exit_error",
             "src/pyload/plugins/decrypters/RealdebridComTorrent.py:send_request_to_server",
             "src/pyload/plugins/decrypters/TorboxAppNzb.py:exit_error",
             "src/pyload/plugins/decrypters/TorboxAppTorrent.py:exit_error",
             "src/pyload/plugins/decrypters/TorboxAppTorrent.py:send_request_to_server",
+            "src/pyload/plugins/decrypters/YoutubeComFolder.py:<module>",
+            "src/pyload/plugins/downloaders/DdownloadCom.py:<module>",
             "src/pyload/plugins/downloaders/FastshareCz.py:check_download",
+            "src/pyload/plugins/downloaders/FshareVn.py:<module>",
+            "src/pyload/plugins/downloaders/GoogledriveCom.py:<module>",
             "src/pyload/plugins/downloaders/Keep2ShareCc.py:do_download",
             "src/pyload/plugins/downloaders/LetsuploadCo.py:check_download",
+            "src/pyload/plugins/downloaders/LinkifierCom.py:<module>",
             "src/pyload/plugins/downloaders/MegaCoNz.py:checksum_failed",
             "src/pyload/plugins/downloaders/MegaCoNz.py:decrypt_file",
             "src/pyload/plugins/downloaders/PremiumTo.py:check_download",
+            "src/pyload/plugins/downloaders/StreamCz.py:get_api_password",
             "src/pyload/plugins/downloaders/XDCC.py:do_download",
             "src/pyload/plugins/downloaders/XDCC.py:do_download_passive",
             "src/pyload/plugins/downloaders/YoutubeCom.py:_handle_subtitles",
@@ -92753,6 +92857,8 @@
             "src/pyload/webui/app/helpers.py:_read_session_file",
             "src/pyload/webui/app/helpers.py:render_base",
             "src/pyload/webui/app/helpers.py:wrapper",
+            "tests/unit/test_account_fixes.py:test_password_change_clears_cookie_jar",
+            "tests/unit/test_account_fixes.py:test_same_password_does_not_clear",
             "tests/unit/test_api_rate_limit.py:api_download",
             "tests/unit/test_api_rate_limit.py:api_search",
             "tests/unit/test_zip_slip_protection.py:tearDown",
@@ -92760,14 +92866,14 @@
             "tests/unit/test_zip_slip_protection.py:test_extract_returns_non_excluded_files_and_omits_directories",
             "tests/unit/test_zip_slip_protection.py:test_rar_path_traversal_protection_before_extraction"
           ],
-          "seconds": 3.2,
+          "seconds": 3.01,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            189,
-            189
+            202,
+            202
           ]
         },
         "bandit": {
@@ -93004,17 +93110,17 @@
             "tests/unit/test_zip_slip_protection.py:test_malicious_symlink_in_tar_rejected",
             "tests/unit/test_zip_slip_protection.py:test_safe_symlink_in_tar_accepted"
           ],
-          "seconds": 3.31,
+          "seconds": 3.3,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            23,
+            26,
             142
           ],
           "files_in_common_with_syrth": [
-            32,
+            37,
             83
           ]
         },
@@ -93047,7 +93153,7 @@
             "src/pyload/plugins/anticaptchas/CircleCaptcha.py:decrypt_from_web",
             "src/pyload/plugins/containers/TORRENT.py:_extract_info_hash_from_torrent"
           ],
-          "seconds": 10.95,
+          "seconds": 8.25,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -93286,11 +93392,11 @@
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            22,
+            25,
             133
           ],
           "files_in_common_with_syrth": [
-            30,
+            35,
             77
           ]
         }
@@ -93304,9 +93410,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 81,
-          "files_touched": 42,
-          "functions_touched": 59,
+          "findings": 82,
+          "files_touched": 43,
+          "functions_touched": 60,
           "files": [
             "docs/conf.py",
             "docs/narr/myproject/tests/conftest.py",
@@ -93320,6 +93426,7 @@
             "docs/tutorials/wiki/src/installation/tests/conftest.py",
             "docs/tutorials/wiki/src/models/tests/conftest.py",
             "docs/tutorials/wiki/src/tests/tests/conftest.py",
+            "docs/tutorials/wiki/src/tests/tests/test_models.py",
             "docs/tutorials/wiki/src/views/tests/conftest.py",
             "docs/tutorials/wiki2/src/authentication/tests/conftest.py",
             "docs/tutorials/wiki2/src/authorization/tests/conftest.py",
@@ -93364,6 +93471,7 @@
             "docs/tutorials/wiki/src/installation/tests/conftest.py:ini_file",
             "docs/tutorials/wiki/src/models/tests/conftest.py:ini_file",
             "docs/tutorials/wiki/src/tests/tests/conftest.py:ini_file",
+            "docs/tutorials/wiki/src/tests/tests/test_models.py:test_password_hashing",
             "docs/tutorials/wiki/src/views/tests/conftest.py:ini_file",
             "docs/tutorials/wiki2/src/authentication/tests/conftest.py:ini_file",
             "docs/tutorials/wiki2/src/authorization/tests/conftest.py:ini_file",
@@ -93412,14 +93520,14 @@
             "tests/test_response.py:_makeOne",
             "tests/test_session.py:_serialize"
           ],
-          "seconds": 3.17,
+          "seconds": 3.21,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            59,
-            59
+            60,
+            60
           ]
         },
         "bandit": {
@@ -93702,17 +93810,17 @@
             "tests/test_viewderivers.py:test_csrf_view_uses_custom_methods",
             "tests/test_viewderivers.py:test_csrf_view_uses_view_option_override"
           ],
-          "seconds": 3.77,
+          "seconds": 3.67,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            3,
+            4,
             190
           ],
           "files_in_common_with_syrth": [
-            10,
+            11,
             81
           ]
         },
@@ -93738,7 +93846,7 @@
             "src/pyramid/session.py:dumps",
             "src/pyramid/session.py:loads"
           ],
-          "seconds": 5.83,
+          "seconds": 8.48,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -94000,17 +94108,17 @@
             "tests/test_url.py:test_route_prefix_none",
             "tests/test_viewderivers.py:test_csrf_view_uses_custom_csrf_token"
           ],
-          "seconds": 0.07,
+          "seconds": 0.08,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            3,
+            4,
             161
           ],
           "files_in_common_with_syrth": [
-            10,
+            11,
             78
           ]
         }
@@ -94024,9 +94132,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 709,
+          "findings": 712,
           "files_touched": 78,
-          "functions_touched": 228,
+          "functions_touched": 229,
           "files": [
             "frontends/ZRoundup/ZRoundup.py",
             "frontends/ZRoundup/__init__.py",
@@ -94317,6 +94425,7 @@
             "test/test_config.py:testNullableSecret_empty_file",
             "test/test_config.py:testNullableSecret_with_file_value",
             "test/test_config.py:testSecretMandatory_empty_file",
+            "test/test_config.py:testSecretMandatory_load_from_abs_file",
             "test/test_config.py:testSecretMandatory_load_from_file",
             "test/test_config.py:testSetMailPassword_from_file",
             "test/test_demo.py:run_install_demo",
@@ -94337,14 +94446,14 @@
             "website/issues/detectors/rsswriter.py:writeRss",
             "website/issues/extensions/templating.py:get_status_of_module"
           ],
-          "seconds": 4.68,
+          "seconds": 4.49,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            228,
-            228
+            229,
+            229
           ]
         },
         "bandit": {
@@ -94687,7 +94796,7 @@
             "website/issues/detectors/rsswriter.py:newRss",
             "website/issues/detectors/rsswriter.py:writeRss"
           ],
-          "seconds": 4.99,
+          "seconds": 5.14,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -94776,7 +94885,7 @@
             "website/issues/detectors/rsswriter.py:newRss",
             "website/issues/detectors/rsswriter.py:writeRss"
           ],
-          "seconds": 11.96,
+          "seconds": 10.05,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -95072,9 +95181,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 591240,
-          "files_touched": 558,
-          "functions_touched": 1432,
+          "findings": 591280,
+          "files_touched": 571,
+          "functions_touched": 1468,
           "files": [
             "doc/_ext/saltdomain.py",
             "noxfile.py",
@@ -95474,6 +95583,7 @@
             "tests/pytests/conftest.py",
             "tests/pytests/functional/channel/test_server.py",
             "tests/pytests/functional/conftest.py",
+            "tests/pytests/functional/modules/cmd/test_script.py",
             "tests/pytests/functional/modules/file/test_replace.py",
             "tests/pytests/functional/modules/file/test_rmdir.py",
             "tests/pytests/functional/modules/state/test_state.py",
@@ -95515,6 +95625,7 @@
             "tests/pytests/integration/modules/test_mac_sysctl.py",
             "tests/pytests/integration/modules/test_rpmbuild_pkgbuild.py",
             "tests/pytests/integration/modules/test_state.py",
+            "tests/pytests/integration/modules/test_useradd.py",
             "tests/pytests/integration/runners/state/orchestrate/test_orchestrate.py",
             "tests/pytests/integration/sdb/test_vault.py",
             "tests/pytests/integration/ssh/test_pillar_compilation.py",
@@ -95564,11 +95675,13 @@
             "tests/pytests/unit/modules/test_mongodb.py",
             "tests/pytests/unit/modules/test_mount.py",
             "tests/pytests/unit/modules/test_mysql.py",
+            "tests/pytests/unit/modules/test_pcs.py",
             "tests/pytests/unit/modules/test_win_path.py",
             "tests/pytests/unit/modules/win_lgpo/test_admx_policies.py",
             "tests/pytests/unit/modules/win_lgpo/test_mechanisms.py",
             "tests/pytests/unit/pillar/test_file_tree.py",
             "tests/pytests/unit/renderers/test_gpg.py",
+            "tests/pytests/unit/renderers/test_nacl.py",
             "tests/pytests/unit/returners/local_cache/test_local_cache.py",
             "tests/pytests/unit/runners/test_pillar.py",
             "tests/pytests/unit/spm/test_spm.py",
@@ -95577,7 +95690,11 @@
             "tests/pytests/unit/states/file/test_private_functions.py",
             "tests/pytests/unit/states/file/test_tidied.py",
             "tests/pytests/unit/states/test_docker_volume.py",
+            "tests/pytests/unit/states/test_keystone.py",
             "tests/pytests/unit/states/test_ldap.py",
+            "tests/pytests/unit/states/test_mongodb_user.py",
+            "tests/pytests/unit/states/test_nxos.py",
+            "tests/pytests/unit/states/test_slack.py",
             "tests/pytests/unit/test_ext_importers.py",
             "tests/pytests/unit/test_fileserver.py",
             "tests/pytests/unit/tokens/test_localfs.py",
@@ -95588,6 +95705,8 @@
             "tests/pytests/unit/utils/parsers/test_saltfile_mixin.py",
             "tests/pytests/unit/utils/test_files.py",
             "tests/pytests/unit/utils/test_gitfs.py",
+            "tests/pytests/unit/utils/test_pycrypto.py",
+            "tests/pytests/unit/utils/test_slack.py",
             "tests/pytests/unit/utils/win_lgpo/test_auditpol.py",
             "tests/saltsh.py",
             "tests/support/case.py",
@@ -95605,10 +95724,13 @@
             "tests/unit/ext/test_ipaddress.py",
             "tests/unit/modules/nxos/nxos_platform.py",
             "tests/unit/modules/test_boto_lambda.py",
+            "tests/unit/modules/test_bsd_shadow.py",
             "tests/unit/modules/test_k8s.py",
             "tests/unit/modules/test_kernelpkg_linux_apt.py",
             "tests/unit/modules/test_kernelpkg_linux_yum.py",
             "tests/unit/modules/test_kubernetesmod.py",
+            "tests/unit/modules/test_nxos.py",
+            "tests/unit/modules/test_vsphere.py",
             "tests/unit/modules/test_zcbuildout.py",
             "tests/unit/states/test_boto_apigateway.py",
             "tests/unit/states/test_virt.py",
@@ -95807,6 +95929,7 @@
             "salt/ext/tornado/test/template_test.py:render",
             "salt/ext/tornado/test/twisted_test.py:tearDown",
             "salt/ext/tornado/test/util.py:exec_test",
+            "salt/ext/tornado/test/web_test.py:<module>",
             "salt/ext/tornado/test/web_test.py:get_absolute_path",
             "salt/ext/tornado/test/web_test.py:get_content",
             "salt/ext/tornado/test/web_test.py:present",
@@ -96546,6 +96669,7 @@
             "salt/utils/thin.py:thin_sum",
             "salt/utils/timed_subprocess.py:__init__",
             "salt/utils/user.py:_getgrall",
+            "salt/utils/vault.py:_get_token_and_url_from_master",
             "salt/utils/vault.py:make_request",
             "salt/utils/verify.py:clean_join",
             "salt/utils/verify.py:clean_path",
@@ -96687,6 +96811,7 @@
             "tests/integration/utils/test_smb.py:test_write_file_ipv6",
             "tests/integration/utils/test_smb.py:test_write_str_v4",
             "tests/integration/utils/test_smb.py:test_write_str_v6",
+            "tests/integration/utils/test_win_runas.py:<module>",
             "tests/integration/utils/test_win_runas.py:test_runas_powershell_remoting",
             "tests/integration/utils/test_win_runas.py:test_runas_powershell_remoting_admin",
             "tests/integration/utils/test_win_runas.py:test_runas_powershell_remoting_admin_no_pass",
@@ -96713,6 +96838,8 @@
             "tests/pytests/functional/channel/test_server.py:root_dir",
             "tests/pytests/functional/conftest.py:minion_id",
             "tests/pytests/functional/conftest.py:minion_opts",
+            "tests/pytests/functional/modules/cmd/test_script.py:test_windows_script_args_powershell",
+            "tests/pytests/functional/modules/cmd/test_script.py:test_windows_script_args_powershell_runas",
             "tests/pytests/functional/modules/file/test_replace.py:multiline_file",
             "tests/pytests/functional/modules/file/test_replace.py:test_backup",
             "tests/pytests/functional/modules/file/test_rmdir.py:test_rmdir_nested_empty_dirs_recurse_not_older_than",
@@ -96786,6 +96913,7 @@
             "tests/pytests/integration/modules/test_rpmbuild_pkgbuild.py:gpg_agent",
             "tests/pytests/integration/modules/test_rpmbuild_pkgbuild.py:repodir",
             "tests/pytests/integration/modules/test_state.py:test_logging_and_state_output_order",
+            "tests/pytests/integration/modules/test_useradd.py:test_user_setpassword",
             "tests/pytests/integration/runners/state/orchestrate/test_orchestrate.py:test_orchestrate_retcode",
             "tests/pytests/integration/sdb/test_vault.py:vault_container_version",
             "tests/pytests/integration/ssh/test_pillar_compilation.py:gpg_homedir",
@@ -96878,11 +97006,21 @@
             "tests/pytests/unit/modules/test_mount.py:config_file",
             "tests/pytests/unit/modules/test_mount.py:tmp_sub_dir",
             "tests/pytests/unit/modules/test_mysql.py:_test_call",
+            "tests/pytests/unit/modules/test_pcs.py:__init__",
             "tests/pytests/unit/modules/test_win_path.py:_run",
             "tests/pytests/unit/modules/win_lgpo/test_admx_policies.py:lgpo_bin",
             "tests/pytests/unit/modules/win_lgpo/test_mechanisms.py:test_adv_audit",
             "tests/pytests/unit/pillar/test_file_tree.py:test_file_tree_bytes",
+            "tests/pytests/unit/renderers/test_gpg.py:test__decrypt_ciphertext",
+            "tests/pytests/unit/renderers/test_gpg.py:test__decrypt_object",
+            "tests/pytests/unit/renderers/test_gpg.py:test_multi_render",
+            "tests/pytests/unit/renderers/test_gpg.py:test_render",
+            "tests/pytests/unit/renderers/test_gpg.py:test_render_with_binary_data_should_return_binary_data",
             "tests/pytests/unit/renderers/test_gpg.py:test_render_with_cache",
+            "tests/pytests/unit/renderers/test_gpg.py:test_render_with_translate_newlines_should_translate_newlines",
+            "tests/pytests/unit/renderers/test_gpg.py:test_render_without_cache",
+            "tests/pytests/unit/renderers/test_nacl.py:test__decrypt_object",
+            "tests/pytests/unit/renderers/test_nacl.py:test_render",
             "tests/pytests/unit/returners/local_cache/test_local_cache.py:test_empty_jid_dir",
             "tests/pytests/unit/runners/test_pillar.py:pillar_cache_files",
             "tests/pytests/unit/spm/test_spm.py:test_build_install",
@@ -96895,7 +97033,15 @@
             "tests/pytests/unit/states/file/test_private_functions.py:test__check_directory",
             "tests/pytests/unit/states/file/test_tidied.py:test_tidied_filenotfound",
             "tests/pytests/unit/states/test_docker_volume.py:remove_volume",
+            "tests/pytests/unit/states/test_keystone.py:test_user_present",
             "tests/pytests/unit/states/test_ldap.py:dummy_modify",
+            "tests/pytests/unit/states/test_mongodb_user.py:test_present",
+            "tests/pytests/unit/states/test_nxos.py:test_user_present_create_encrypted_password_no_roles_opts_test",
+            "tests/pytests/unit/states/test_nxos.py:test_user_present_create_non_defaults",
+            "tests/pytests/unit/states/test_nxos.py:test_user_present_create_user_exists",
+            "tests/pytests/unit/states/test_nxos.py:test_user_present_create_user_exists_opts_test",
+            "tests/pytests/unit/states/test_slack.py:test_post_message_apikey",
+            "tests/pytests/unit/states/test_slack.py:test_post_message_webhook",
             "tests/pytests/unit/test_ext_importers.py:test_tornado_import_override",
             "tests/pytests/unit/test_fileserver.py:test_future_file_list_cache_file_ignored",
             "tests/pytests/unit/tokens/test_localfs.py:test_get_token_should_raise_SaltDeserializationError_if_token_file_is_empty",
@@ -96930,12 +97076,15 @@
             "tests/pytests/unit/utils/test_files.py:test_fopen_binary_line_buffering",
             "tests/pytests/unit/utils/test_files.py:test_safe_walk_symlink_recursion",
             "tests/pytests/unit/utils/test_gitfs.py:_prepare_remote_repository_pygit2",
+            "tests/pytests/unit/utils/test_pycrypto.py:<module>",
+            "tests/pytests/unit/utils/test_slack.py:test_query",
             "tests/pytests/unit/utils/win_lgpo/test_auditpol.py:test_set_setting",
             "tests/saltsh.py:JINJA",
             "tests/support/case.py:_spm_build_files",
             "tests/support/case.py:_spm_create_update_repo",
             "tests/support/case.py:run_script",
             "tests/support/cli_scripts.py:get_script_path",
+            "tests/support/gitfs.py:<module>",
             "tests/support/gitfs.py:apply_pre_start_states",
             "tests/support/gitfs.py:make_extra_repo",
             "tests/support/gitfs.py:make_repo",
@@ -96963,6 +97112,7 @@
             "tests/unit/ext/test_ipaddress.py:pickle_test",
             "tests/unit/modules/nxos/nxos_platform.py:templatize",
             "tests/unit/modules/test_boto_lambda.py:__exit__",
+            "tests/unit/modules/test_bsd_shadow.py:test_set_password",
             "tests/unit/modules/test_k8s.py:test_create_limit_range",
             "tests/unit/modules/test_k8s.py:test_create_resource_quota",
             "tests/unit/modules/test_k8s.py:test_create_secret",
@@ -96978,6 +97128,14 @@
             "tests/unit/modules/test_kernelpkg_linux_apt.py:test_remove_success",
             "tests/unit/modules/test_kernelpkg_linux_yum.py:test_remove_success",
             "tests/unit/modules/test_kubernetesmod.py:test_setup_kubeconfig_data_overwrite",
+            "tests/unit/modules/test_nxos.py:test_check_password_password_encrypted_false",
+            "tests/unit/modules/test_nxos.py:test_check_password_password_encrypted_true",
+            "tests/unit/modules/test_nxos.py:test_check_password_password_encrypted_true_negative",
+            "tests/unit/modules/test_nxos.py:test_set_password_enc_false_cs_none",
+            "tests/unit/modules/test_nxos.py:test_set_password_enc_false_cs_set",
+            "tests/unit/modules/test_nxos.py:test_set_password_enc_true",
+            "tests/unit/modules/test_nxos.py:test_set_password_role_none",
+            "tests/unit/modules/test_vsphere.py:<module>",
             "tests/unit/modules/test_zcbuildout.py:_remove_dir",
             "tests/unit/modules/test_zcbuildout.py:download_to",
             "tests/unit/modules/test_zcbuildout.py:setUp",
@@ -97069,14 +97227,14 @@
             "tools/testsuite/download.py:test_artifacts",
             "tools/vm.py:destroy"
           ],
-          "seconds": 402.3,
+          "seconds": 415.45,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            1432,
-            1432
+            1468,
+            1468
           ]
         },
         "bandit": {
@@ -110777,17 +110935,17 @@
             "tools/vm.py:rsync",
             "tools/vm.py:ssh_command_args"
           ],
-          "seconds": 60.95,
+          "seconds": 57.88,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            370,
+            400,
             11786
           ],
           "files_in_common_with_syrth": [
-            344,
+            357,
             1903
           ]
         },
@@ -110955,7 +111113,7 @@
             "salt/utils/vt_helper.py:__init__",
             "salt/utils/yamlloader_old.py:construct_scalar"
           ],
-          "seconds": 43.26,
+          "seconds": 38.14,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -124417,17 +124575,17 @@
             "tools/vm.py:get_remote_upload_path",
             "tools/vm.py:rsync"
           ],
-          "seconds": 1.76,
+          "seconds": 1.69,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            363,
+            393,
             11581
           ],
           "files_in_common_with_syrth": [
-            339,
+            352,
             1858
           ]
         }
@@ -124998,7 +125156,7 @@
             "tools/generate_validation_code.py:generate_pyproject_validation",
             "tools/vendored.py:install_deps"
           ],
-          "seconds": 14.46,
+          "seconds": 12.52,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -125978,7 +126136,7 @@
             "tools/generate_validation_code.py:generate_pyproject_validation",
             "tools/vendored.py:install_deps"
           ],
-          "seconds": 5.55,
+          "seconds": 5.62,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -126027,7 +126185,7 @@
             "setuptools/sandbox.py:_execfile",
             "setuptools/sandbox.py:dump"
           ],
-          "seconds": 17.67,
+          "seconds": 14.67,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -126673,9 +126831,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 1140,
+          "findings": 1141,
           "files_touched": 138,
-          "functions_touched": 469,
+          "functions_touched": 470,
           "files": [
             "examples/adjacency_list/adjacency_list.py",
             "examples/custom_attributes/listen_for_events.py",
@@ -127185,6 +127343,7 @@
             "test/orm/test_collection.py:zark",
             "test/orm/test_deprecations.py:test_commit_no_accounting",
             "test/orm/test_deprecations.py:test_rollback_no_accounting",
+            "test/orm/test_dynamic.py:test_no_deref",
             "test/orm/test_dynamic.py:test_persistence",
             "test/orm/test_events.py:test_attr_propagated",
             "test/orm/test_expire.py:test_deferred_notfound",
@@ -127287,14 +127446,14 @@
             "test/sql/test_update.py:test_exec_two_table_plus_alias",
             "test/sql/test_update.py:test_no_defaults_second_table"
           ],
-          "seconds": 24.0,
+          "seconds": 21.05,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            469,
-            469
+            470,
+            470
           ]
         },
         "bandit": {
@@ -129393,13 +129552,13 @@
             "test/sql/test_types.py:test_uppercase_rendering",
             "test/sql/test_unicode.py:test_insert"
           ],
-          "seconds": 19.11,
+          "seconds": 19.77,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            59,
+            60,
             1849
           ],
           "files_in_common_with_syrth": [
@@ -129433,7 +129592,7 @@
             "lib/sqlalchemy/util/langhelpers.py:attrsetter",
             "lib/sqlalchemy/util/langhelpers.py:public_factory"
           ],
-          "seconds": 11.48,
+          "seconds": 11.03,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -131526,13 +131685,13 @@
             "test/sql/test_types.py:test_uppercase_rendering",
             "test/sql/test_unicode.py:test_insert"
           ],
-          "seconds": 0.32,
+          "seconds": 0.35,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            54,
+            55,
             1832
           ],
           "files_in_common_with_syrth": [
@@ -131644,7 +131803,7 @@
             "tests/test_templates.py:test_templates",
             "tests/test_testclient.py:homepage"
           ],
-          "seconds": 0.64,
+          "seconds": 0.77,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -132087,7 +132246,7 @@
             "tests/test_websockets.py:test_websocket_send_and_receive_text",
             "tests/test_websockets.py:test_websocket_url"
           ],
-          "seconds": 0.99,
+          "seconds": 1.04,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -132110,7 +132269,7 @@
             "docs/overrides/partials/nav.html"
           ],
           "functions": [],
-          "seconds": 10.38,
+          "seconds": 8.78,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -132580,9 +132739,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 134,
+          "findings": 135,
           "files_touched": 31,
-          "functions_touched": 58,
+          "functions_touched": 59,
           "files": [
             "demos/blog/blog.py",
             "demos/facebook/facebook.py",
@@ -132662,6 +132821,7 @@
             "tornado/test/log_test.py:logs_present",
             "tornado/test/log_test.py:tearDown",
             "tornado/test/util.py:exec_test",
+            "tornado/test/web_test.py:<module>",
             "tornado/test/web_test.py:test_static_with_range_full_file",
             "tornado/test/web_test.py:test_static_with_range_full_past_end",
             "tornado/test/web_test.py:test_static_with_range_neg_past_start",
@@ -132676,14 +132836,14 @@
             "tornado/web.py:wrapper",
             "tornado/websocket.py:_accept_connection"
           ],
-          "seconds": 1.66,
+          "seconds": 1.83,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            58,
-            58
+            59,
+            59
           ]
         },
         "bandit": {
@@ -132942,7 +133102,7 @@
             "tornado/wsgi.py:handle_request",
             "tornado/wsgi.py:to_wsgi_str"
           ],
-          "seconds": 2.25,
+          "seconds": 2.3,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -132978,7 +133138,7 @@
             "tornado/web.py:compute_etag",
             "tornado/websocket.py:compute_accept_value"
           ],
-          "seconds": 9.05,
+          "seconds": 9.01,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -133235,7 +133395,7 @@
             "tornado/wsgi.py:handle_request",
             "tornado/wsgi.py:to_wsgi_str"
           ],
-          "seconds": 0.08,
+          "seconds": 0.06,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -134724,7 +134884,7 @@
             "utils/update_metadata.py:update_metadata",
             "utils/update_tiny_models.py:get_tiny_model_summary_from_hub"
           ],
-          "seconds": 97.24,
+          "seconds": 98.62,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -140161,7 +140321,7 @@
             "utils/update_metadata.py:update_metadata",
             "utils/update_tiny_models.py:get_tiny_model_summary_from_hub"
           ],
-          "seconds": 75.07,
+          "seconds": 81.36,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -140225,7 +140385,7 @@
             "utils/download_glue_data.py:download_diagnostic",
             "utils/download_glue_data.py:format_mrpc"
           ],
-          "seconds": 44.99,
+          "seconds": 61.13,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -142193,7 +142353,7 @@
             "utils/patch_helper.py:get_prs_by_label",
             "utils/update_tiny_models.py:get_tiny_model_summary_from_hub"
           ],
-          "seconds": 0.5,
+          "seconds": 0.46,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -142217,9 +142377,9 @@
       "tools": {
         "syrth": {
           "tool": "syrth",
-          "findings": 720,
-          "files_touched": 169,
-          "functions_touched": 328,
+          "findings": 736,
+          "files_touched": 174,
+          "functions_touched": 341,
           "files": [
             "admin/_copy.py",
             "docs/conch/benchmarks/buffering_mixin.py",
@@ -142267,6 +142427,7 @@
             "src/twisted/conch/ssh/sexpy.py",
             "src/twisted/conch/ssh/transport.py",
             "src/twisted/conch/test/test_cftp.py",
+            "src/twisted/conch/test/test_checkers.py",
             "src/twisted/conch/test/test_ckeygen.py",
             "src/twisted/conch/test/test_conch.py",
             "src/twisted/conch/test/test_endpoints.py",
@@ -142275,6 +142436,7 @@
             "src/twisted/cred/checkers.py",
             "src/twisted/cred/credentials.py",
             "src/twisted/cred/test/test_digestauth.py",
+            "src/twisted/cred/test/test_strcred.py",
             "src/twisted/enterprise/adbapi.py",
             "src/twisted/internet/_dumbwin32proc.py",
             "src/twisted/internet/_glibbase.py",
@@ -142381,6 +142543,7 @@
             "src/twisted/web/server.py",
             "src/twisted/web/static.py",
             "src/twisted/web/tap.py",
+            "src/twisted/web/test/test_httpauth.py",
             "src/twisted/web/test/test_xmlrpc.py",
             "src/twisted/words/im/basechat.py",
             "src/twisted/words/im/basesupport.py",
@@ -142388,6 +142551,8 @@
             "src/twisted/words/protocols/jabber/sasl_mechanisms.py",
             "src/twisted/words/protocols/jabber/xmlstream.py",
             "src/twisted/words/service.py",
+            "src/twisted/words/test/test_irc.py",
+            "src/twisted/words/test/test_jabbersaslmechanisms.py",
             "src/twisted/words/test/test_service.py",
             "src/twisted/words/xish/xmlstream.py"
           ],
@@ -142470,20 +142635,26 @@
             "src/twisted/conch/ssh/transport.py:_ssh_KEX_ECDH_REPLY",
             "src/twisted/conch/ssh/transport.py:ssh_KEX_DH_GEX_REPLY",
             "src/twisted/conch/test/test_cftp.py:runCommand",
+            "src/twisted/conch/test/test_checkers.py:test_refuteCryptedPassword",
+            "src/twisted/conch/test/test_checkers.py:test_verifyCryptedPassword",
             "src/twisted/conch/test/test_ckeygen.py:_testrun",
             "src/twisted/conch/test/test_conch.py:test_localToRemoteForwarding",
             "src/twisted/conch/test/test_conch.py:test_localToRemoteForwardingV6",
             "src/twisted/conch/test/test_conch.py:test_remoteToLocalForwarding",
             "src/twisted/conch/test/test_endpoints.py:create",
+            "src/twisted/conch/test/test_endpoints.py:setUp",
             "src/twisted/conch/test/test_keys.py:tearDown",
             "src/twisted/conch/test/test_transport.py:verifyHostKey",
             "src/twisted/cred/checkers.py:_loadCredentials",
             "src/twisted/cred/credentials.py:_generateOpaque",
             "src/twisted/cred/credentials.py:_verifyOpaque",
+            "src/twisted/cred/test/test_digestauth.py:setUp",
             "src/twisted/cred/test/test_digestauth.py:test_MD5SessionHashA1",
             "src/twisted/cred/test/test_digestauth.py:test_checkHash",
             "src/twisted/cred/test/test_digestauth.py:test_mismatchedOpaqueChecksum",
             "src/twisted/cred/test/test_digestauth.py:test_oldNonce",
+            "src/twisted/cred/test/test_strcred.py:test_verifyCryptedPassword",
+            "src/twisted/cred/test/test_strcred.py:test_verifyCryptedPasswordOSError",
             "src/twisted/enterprise/adbapi.py:rollback",
             "src/twisted/internet/_dumbwin32proc.py:_findShebang",
             "src/twisted/internet/_glibbase.py:_remove",
@@ -142545,6 +142716,7 @@
             "src/twisted/mail/scripts/mailmail.py:parseOptions",
             "src/twisted/mail/test/test_imap.py:_cbTestFullAppend",
             "src/twisted/mail/test/test_imap.py:_cbTestPartialAppend",
+            "src/twisted/mail/test/test_imap.py:test_authenticatorChallengeResponse",
             "src/twisted/mail/test/test_mail.py:_cbTestFileAlias",
             "src/twisted/mail/test/test_mail.py:createNewMessage",
             "src/twisted/mail/test/test_mail.py:getEnvelopeFile",
@@ -142651,6 +142823,7 @@
             "src/twisted/test/test_dirdbm.py:setUp",
             "src/twisted/test/test_failure.py:assertPicklingRoundtrips",
             "src/twisted/test/test_formmethod.py:test_file",
+            "src/twisted/test/test_ftp.py:setUp",
             "src/twisted/test/test_ftp.py:test_LISTWithBinLsFlags",
             "src/twisted/test/test_ftp.py:test_LISTWithContent",
             "src/twisted/test/test_ftp.py:test_ManyLargeDownloads",
@@ -142705,6 +142878,8 @@
             "src/twisted/web/static.py:listEntities",
             "src/twisted/web/static.py:render_GET",
             "src/twisted/web/tap.py:opt_path",
+            "src/twisted/web/test/test_httpauth.py:setUp",
+            "src/twisted/web/test/test_xmlrpc.py:<module>",
             "src/twisted/web/test/test_xmlrpc.py:render",
             "src/twisted/words/im/basechat.py:memberChangedNick",
             "src/twisted/words/im/basechat.py:memberLeft",
@@ -142718,17 +142893,20 @@
             "src/twisted/words/protocols/jabber/xmlstream.py:removeHandler",
             "src/twisted/words/service.py:_cbUserCall",
             "src/twisted/words/service.py:leave",
+            "src/twisted/words/test/test_irc.py:test_registerWithPassword",
+            "src/twisted/words/test/test_irc.py:test_registerWithTakenNick",
+            "src/twisted/words/test/test_jabbersaslmechanisms.py:test_calculateResponse",
             "src/twisted/words/test/test_service.py:_assertGreeting",
             "src/twisted/words/xish/xmlstream.py:removeBootstrap"
           ],
-          "seconds": 19.4,
+          "seconds": 21.09,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": true,
           "certificate_co_location": [
-            328,
-            328
+            341,
+            341
           ]
         },
         "bandit": {
@@ -143507,17 +143685,17 @@
             "src/twisted/words/test/test_jabbersasl.py:test_plain",
             "src/twisted/words/test/test_jabbersaslmechanisms.py:test_calculateResponse"
           ],
-          "seconds": 17.11,
+          "seconds": 19.16,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            52,
+            60,
             533
           ],
           "files_in_common_with_syrth": [
-            87,
+            91,
             234
           ]
         },
@@ -143572,7 +143750,7 @@
             "src/twisted/web/script.py:ResourceTemplate",
             "src/twisted/words/protocols/jabber/xmlstream.py:hashPassword"
           ],
-          "seconds": 12.01,
+          "seconds": 26.77,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -144359,17 +144537,17 @@
             "src/twisted/words/test/test_jabbersasl.py:test_plain",
             "src/twisted/words/test/test_jabbersaslmechanisms.py:test_calculateResponse"
           ],
-          "seconds": 0.18,
+          "seconds": 0.19,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
           "labelled_function_hit": false,
           "certificate_co_location": [
-            55,
+            63,
             536
           ],
           "files_in_common_with_syrth": [
-            90,
+            94,
             228
           ]
         }
@@ -144527,7 +144705,7 @@
             "tests/unit/seed/embed/test_pip_invoke.py:test_base_bootstrap_via_pip_invoke",
             "tests/unit/seed/embed/test_pip_invoke.py:test_pip_invoke_uses_selected_wheel"
           ],
-          "seconds": 1.84,
+          "seconds": 2.05,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -145083,7 +145261,7 @@
             "tests/unit/test_util.py:test_symlink_app_data_survives_migration",
             "tests/unit/test_util.py:test_zipapp_read_returns_payload_from_entry_inside_root"
           ],
-          "seconds": 1.67,
+          "seconds": 1.72,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -145119,7 +145297,7 @@
             "tasks/upgrade_ci_tools.py:_pin_assets",
             "tasks/upgrade_ci_tools.py:_sha256"
           ],
-          "seconds": 7.78,
+          "seconds": 9.51,
           "available": true,
           "error": "",
           "labelled_file_hit": false,
@@ -145292,7 +145470,7 @@
             "werkzeug/utils.py:append_slash_redirect",
             "werkzeug/wsgi.py:_opener"
           ],
-          "seconds": 1.42,
+          "seconds": 1.66,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -145695,7 +145873,7 @@
             "werkzeug/test.py:set_cookie",
             "werkzeug/test.py:stream_encode_multipart"
           ],
-          "seconds": 1.73,
+          "seconds": 2.0,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -145748,7 +145926,7 @@
             "werkzeug/debug/tbtools.py:paste",
             "werkzeug/serving.py:wrap_socket"
           ],
-          "seconds": 10.68,
+          "seconds": 13.99,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -146210,7 +146388,7 @@
             "app/utils/misc.py:gen_file_hash",
             "misc/update-translations.py:translate"
           ],
-          "seconds": 0.18,
+          "seconds": 0.16,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -146272,7 +146450,7 @@
             "test/test_routes.py:test_opensearch",
             "test/test_routes.py:test_search"
           ],
-          "seconds": 0.32,
+          "seconds": 0.34,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
@@ -146307,7 +146485,7 @@
             "app/routes.py:decorated",
             "app/routes.py:imgres"
           ],
-          "seconds": 8.99,
+          "seconds": 12.1,
           "available": true,
           "error": "",
           "labelled_file_hit": true,
