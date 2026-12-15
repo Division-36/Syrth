@@ -90,7 +90,7 @@ against an **independent AST scan** that shares no code with the analyser:
 | determinism | **100%** (350/350) |
 
 Against the same corpus, the same ground truth, and the instruments below. This
-table is the frozen **v1 measurement at SYRTH 1.1**; the package is now **1.2.1**
+table is the frozen **v1 measurement at SYRTH 1.1**; the package is now **1.3.0**
 and the expanded **v1.1 corpus** figures are published separately. **Sink
 coverage** is the stronger axis: it asks only whether each tool looked at the
 same dangerous call the AST scan proves is present, so it scores tools that
@@ -162,7 +162,7 @@ harness again and compares the result with the file the documentation quotes.
 syrth/        the analyser: parser, taint, registry, guards, reporting
 benchmarks/   the measurement surface and the corpus comparison harness
 tools/        the corpus builder
-tests/        699 tests
+tests/        703 tests
 docs/         the contract, the measurements, and their limits
 data/         the published measurement files the documentation quotes
 RLTESTS/      smoke-test fixtures: deliberately vulnerable modules

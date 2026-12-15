@@ -138,6 +138,39 @@ class TestScanSource:
         report = scanner.scan_source("def f(x):\n    return open(x).read()\n", "app.py")
         assert [trace.sink for trace in report.traces] == ["FILE_OPEN"]
 
+    def test_format_html_flags_only_the_format_string(self, scanner):
+        tainted = (
+            "from django.utils.html import format_html\ndef f(x):\n    return format_html(x)\n"
+        )
+        escaped = (
+            "from django.utils.html import format_html\n"
+            "def f(x):\n    return format_html('<b>{}</b>', x)\n"
+        )
+        assert any(f.cwe == "CWE-79" for f in scanner.scan_source(tainted, "a.py").findings)
+        flows = [
+            f for f in scanner.scan_source(escaped, "b.py").findings if f.detector != "pattern"
+        ]
+        assert not flows
+
+    def test_a_literal_credential_is_reported(self, scanner):
+        report = scanner.scan_source(
+            'API_KEY = "AKIAIOSFODNN7EXAMPLE1234"\ndef f():\n    return API_KEY\n',
+            "app.py",
+        )
+        assert [(f.cwe, f.detector) for f in report.findings] == [("CWE-798", "pattern")]
+
+    def test_a_placeholder_is_not_a_credential(self, scanner):
+        assert not scanner.scan_source('password = "password"\n', "app.py").findings
+
+    def test_withholding_is_opt_in(self):
+        source = "import os\ndef f(x):\n    os.system(x)\n"
+        marked = SyrthScanner(threshold=0.99).scan_source(source, "x.py")
+        withheld = SyrthScanner(threshold=0.99, withhold_below_threshold=True).scan_source(
+            source, "x.py"
+        )
+        assert len(marked.findings) == 1 and not marked.suppressed
+        assert not withheld.findings and len(withheld.suppressed) == 1
+
     def test_interprocedural_reaches_one_sink_through_two_parameters(self, scanner):
         """Two sinks in one helper must keep both parameter indices."""
         report = scanner.scan_source(

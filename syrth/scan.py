@@ -69,7 +69,7 @@ from .trace import SCHEMA_VERSION, Trace
 #: the same place rather than at some invented middle value.
 CONTAINMENT_GUARD_CONFIDENCE = 0.12
 
-__version__ = "1.2.1"
+__version__ = "1.3.0"
 
 #: Ceiling on a pattern-only risk. Reaching a sink is not evidence of a
 #: vulnerability, so no amount of sink contact may claim a high likelihood.
@@ -419,6 +419,7 @@ class SyrthScanner:
         model_path: str | None = None,
         threshold: float = DEFAULT_THRESHOLD,
         interprocedural: bool = True,
+        withhold_below_threshold: bool = False,
     ):
         """
         Args:
@@ -431,8 +432,13 @@ class SyrthScanner:
             interprocedural: Whether to build a call graph. For a single file
                 this resolves helpers called only with clean data; it costs one
                 extra parse pass over the same file.
+            withhold_below_threshold: Move marked findings to
+                ``report.suppressed`` instead of ``report.findings``. Off by
+                default, because the contract is that evidence is never deleted
+                silently; this is an explicit opt-in for consumers that want it.
         """
         self.threshold = float(threshold)
+        self.withhold_below_threshold = bool(withhold_below_threshold)
         self.interprocedural = bool(interprocedural)
         self.extractor = FeatureExtractor()
         self.classifier = None
@@ -612,7 +618,12 @@ class SyrthScanner:
                     # likelihood lowered and the reason stated.
                     finding.confidence = min(finding.confidence, CONTAINMENT_GUARD_CONFIDENCE)
                     finding.reasons = (reason,) + tuple(finding.reasons)
-                report.findings.append(finding)
+                if self.withhold_below_threshold and finding.below_threshold:
+                    # Explicit opt-in: the finding is kept, in the suppressed
+                    # list, so the denominator never changes silently.
+                    report.suppressed.append(finding)
+                else:
+                    report.findings.append(finding)
 
             report.findings.extend(self._weak_findings(file_trace))
 
@@ -980,6 +991,11 @@ def build_cli_parser() -> argparse.ArgumentParser:
         help="Confidence below which a finding is marked as below threshold (it is still reported)",
     )
     parser.add_argument(
+        "--withhold-below-threshold",
+        action="store_true",
+        help="Move findings below --threshold into the suppressed list instead of reporting them",
+    )
+    parser.add_argument(
         "--no-interprocedural", action="store_true", help="Disable cross-function resolution"
     )
     parser.add_argument("--suppress", default=None, help="Path to a suppression file")
@@ -1108,6 +1124,7 @@ def main(argv: list[str] | None = None) -> int:
         model_path=args.model,
         threshold=args.threshold,
         interprocedural=not args.no_interprocedural,
+        withhold_below_threshold=args.withhold_below_threshold,
     )
     if scanner.model_error:
         print(

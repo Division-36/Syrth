@@ -417,7 +417,7 @@ python -m benchmarks.ablation --dataset data/corpus.jsonl --json data/ablation.j
 | Variant | Coverage | Kill | Rename | Determinism |
 | --- | --- | --- | --- | --- |
 | full | 112/116 | 90/101 | 350/350 | 350/350 |
-| no argument schemas | 112/116 | 83/104 | 350/350 | 350/350 |
+| no argument schemas | 112/116 | 81/102 | 350/350 | 350/350 |
 | untyped sanitisers | 112/116 | 90/101 | 350/350 | 350/350 |
 | no inline guards | 112/116 | 90/101 | 350/350 | 350/350 |
 | no containment checks | 112/116 | 90/101 | 350/350 | 350/350 |

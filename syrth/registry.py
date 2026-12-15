@@ -179,6 +179,9 @@ class SinkSpec:
             kill (e.g. the ``parameters`` argument of a DB-API ``execute``).
         danger_kwargs: Keyword-argument names that carry attacker data.
         safe_kwargs: Keyword-argument names that are structurally safe.
+        unknown_kwargs_safe: True when every keyword argument other than the
+            ones in :attr:`danger_kwargs` is escaped by the call itself, as in
+            ``format_html``. The conservative default is False.
         high_risk: Membership in :data:`HIGH_RISK_CATEGORIES`.
         description: Human-readable description used in reports.
     """
@@ -190,6 +193,7 @@ class SinkSpec:
     safe_positions: tuple[int, ...] = ()
     danger_kwargs: frozenset[str] = frozenset()
     safe_kwargs: frozenset[str] = frozenset()
+    unknown_kwargs_safe: bool = False
     high_risk: bool = False
     description: str = ""
 
@@ -217,7 +221,9 @@ class SinkSpec:
             return True
         if name in self.safe_kwargs:
             return False
-        return True
+        if name in self.danger_kwargs:
+            return True
+        return not self.unknown_kwargs_safe
 
 
 def _sink(
@@ -228,6 +234,7 @@ def _sink(
     safe_positions: tuple[int, ...] = (),
     danger_kwargs: Iterable[str] = (),
     safe_kwargs: Iterable[str] = (),
+    unknown_kwargs_safe: bool = False,
     description: str = "",
 ) -> SinkSpec:
     return SinkSpec(
@@ -238,6 +245,7 @@ def _sink(
         safe_positions=safe_positions,
         danger_kwargs=frozenset(danger_kwargs),
         safe_kwargs=frozenset(safe_kwargs),
+        unknown_kwargs_safe=unknown_kwargs_safe,
         high_risk=category in HIGH_RISK_CATEGORIES,
         description=description,
     )
@@ -294,6 +302,18 @@ SINK_SPECS: dict[str, SinkSpec] = {
             danger_positions=(0,),
             danger_kwargs=("content", "text", "value", "body", "string"),
             description="Untrusted value written to an HTML response body",
+        ),
+        _sink(
+            "XSS_FORMAT_HTML",
+            Category.XSS,
+            # ``format_html(fmt, *args, **kwargs)`` escapes every substituted
+            # argument but not the format string, so only the format string
+            # carries injection. This is why unknown keyword arguments are safe
+            # here and dangerous on the shared template-body spec.
+            danger_positions=(0,),
+            danger_kwargs=("format_string",),
+            unknown_kwargs_safe=True,
+            description="Untrusted format string passed to format_html",
         ),
         _sink(
             "XSS_MAIL_BODY",
@@ -432,8 +452,6 @@ _SAFE_EXACT: frozenset[str] = frozenset(
         "markupsafe.escape",
         "markupsafe.escape_silent",
         "html.escape",
-        "django.utils.html.format_html",
-        "format_html",
         "conditional_escape",
         "strip_tags",
         "flask.escape",
@@ -579,14 +597,15 @@ def _register_all_sinks() -> None:
     _register_qualified(
         (
             "render_template_string",
-            "format_html",
             "Template",
             "django.template.Template",
             "django.template.base.Template",
         ),
         "XSS_TEMPLATE_BODY",
     )
-    _register_unambiguous(("render_template_string", "format_html"), "XSS_TEMPLATE_BODY")
+    _register_unambiguous(("render_template_string",), "XSS_TEMPLATE_BODY")
+    _register_qualified(("format_html", "django.utils.html.format_html"), "XSS_FORMAT_HTML")
+    _register_unambiguous(("format_html",), "XSS_FORMAT_HTML")
 
     # Template-selection sinks. ``render(request, template, context)`` is the
     # Django shortcut (the template is argument 1); ``render_to_string`` is the

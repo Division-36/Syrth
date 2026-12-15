@@ -1,3 +1,30 @@
+## v1.3.0 — 2026-12-15
+
+**Detection fixes and an opt-in threshold.** No precision, recall or accuracy
+claim is added.
+
+### Added
+
+- Hardcoded-credential detection: a long literal assigned to a credential-named
+  target is reported as CWE-798 (pattern, no external origin, never a patch
+  candidate). The corpus contains no such literal, so it has unit tests but no
+  measured evidence.
+- `--withhold-below-threshold` (and `SyrthScanner(withhold_below_threshold=True)`):
+  an explicit opt-in that moves below-threshold findings to the suppressed
+  list. The default still marks and never hides.
+
+### Fixed
+
+- `format_html` is a positional sink: only the format string is dangerous, and
+  the substituted arguments and keyword arguments (which it escapes) are not.
+- A sink used as the receiver of a method or attribute is checked
+  (`open(x).read()`).
+
+### Changed
+
+- Published measurements regenerated; the ablation without argument schemas is
+  81/102 on v1 and 219/255 on v1.1.
+
 ## v1.2.1 — 2026-12-10
 
 **Correctness, evidence and packaging.** Every published measurement was

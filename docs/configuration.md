@@ -21,7 +21,8 @@ Exactly one of `--path`, `--file` or `--stdin` is required.
 | `--sarif` | SARIF 2.1.0 with code flows |
 | `--traces` | include full evidence chains |
 | `--fail-on LEVEL` | exit 1 when a finding at or above LEVEL exists; levels: `any`, `critical`, `high`, `medium`, `low` |
-| `--min-likelihood N` | mark findings below N with `below_threshold`; never deletes them |
+| `--threshold N` | mark findings below N with `below_threshold`; never deletes them |
+| `--withhold-below-threshold` | opt-in: move marked findings into the suppressed list |
 
 `--fail-on` gates on **severity**, not likelihood, so CI does not fail on every
 pattern risk in the tree.

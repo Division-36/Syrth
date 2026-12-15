@@ -44,8 +44,11 @@ import tree_sitter_python
 from ..containment import containment_guards
 from ..registry import (
     CATEGORY_CWE,
+    CREDENTIAL_MIN_LENGTH,
+    CREDENTIAL_NAME_PATTERN,
     FRAMEWORK_MAP,
     SECURITY_DECORATORS,
+    SINK_SPECS,
     SQL_KEYWORDS,
     Bindings,
     Category,
@@ -63,6 +66,7 @@ from ..taint.engine import (
 )
 from ..trace import (
     DETECTOR_AMPLIFIER,
+    DETECTOR_PATTERN,
     DETECTOR_TAINT,
     EDGE_ARG,
     EDGE_ASSIGN,
@@ -808,11 +812,83 @@ class PythonParser(BaseParser):
             targets_in_pattern = [c for c in pattern_target.children if c.type != ","]
             for target, value in zip(targets_in_pattern, values, strict=False):
                 self._bind_target(target, self._expression(value, raw), EDGE_ASSIGN, raw)
+                self._check_hardcoded_credential(target, value, raw)
             return
 
         value = self._expression(value_node, raw)
         for target in targets:
             self._bind_target(target, value, EDGE_ASSIGN, raw)
+            self._check_hardcoded_credential(target, value_node, raw)
+
+    #: Literal values that are placeholders, not credentials. Matched
+    #: case-insensitively against the unquoted literal.
+    _PLACEHOLDER_CREDENTIALS = frozenset(
+        {
+            "password",
+            "changeme",
+            "change-me",
+            "secret",
+            "token",
+            "your-token-here",
+            "your_secret_key",
+            "placeholder",
+            "none",
+            "null",
+        }
+    )
+
+    def _check_hardcoded_credential(
+        self, target: tree_sitter.Node, value_node: tree_sitter.Node, raw: bytes
+    ) -> None:
+        """Report a literal credential assigned to a credential-named target.
+
+        There is no external origin to trace: the defect is the literal itself.
+        The trace is therefore a ``pattern`` finding with an empty origin set,
+        not a taint flow, and it is never a patch candidate.
+        """
+        if target.type not in ("identifier", "attribute"):
+            return
+        name = self._get_node_text(target, raw)
+        if not CREDENTIAL_NAME_PATTERN.search(name):
+            return
+        if value_node.type not in ("string", "concatenated_string"):
+            return
+        literal = self._get_node_text(value_node, raw).strip()
+        text = literal.strip("'\"")
+        if len(text) < CREDENTIAL_MIN_LENGTH:
+            return
+        if len(set(text)) <= 2 or text.lower() in self._PLACEHOLDER_CREDENTIALS:
+            return
+        spec = SINK_SPECS["CRED_HARDCODED"]
+        line = self._node_line(target)
+        steps = (
+            TraceStep(
+                line,
+                self._node_column(target),
+                STEP_KIND_SOURCE,
+                EDGE_ASSIGN,
+                f"{name} = <literal>",
+            ),
+            TraceStep(line, self._node_column(target), STEP_KIND_SINK, EDGE_ASSIGN, name),
+        )
+        self._record(
+            Trace(
+                function=self._current.name if self._current else "<module>",
+                lineno=self._current.lineno if self._current else 0,
+                cwe=spec.cwe,
+                category=spec.category,
+                sink=spec.name,
+                sink_call=name,
+                sink_line=line,
+                sink_arg="pos:0",
+                origins=(),
+                steps=steps,
+                confidence=0.5,
+                detector=DETECTOR_PATTERN,
+                file=self._file.path,
+                notes=("a credential-shaped literal is embedded in the source",),
+            )
+        )
 
     def _augmented_assignment(self, node: tree_sitter.Node, raw: bytes) -> None:
         """Handle ``target op= value``.

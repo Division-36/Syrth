@@ -28,7 +28,7 @@
         350,
         350
       ],
-      "seconds": 7.19
+      "seconds": 4.511
     },
     "no-schemas": {
       "records": 350,
@@ -50,14 +50,14 @@
         350
       ],
       "kill": [
-        83,
-        104
+        81,
+        102
       ],
       "determinism": [
         350,
         350
       ],
-      "seconds": 7.931
+      "seconds": 4.584
     },
     "untyped-kills": {
       "records": 350,
@@ -86,7 +86,7 @@
         350,
         350
       ],
-      "seconds": 7.908
+      "seconds": 4.519
     },
     "no-inline-guards": {
       "records": 350,
@@ -115,7 +115,7 @@
         350,
         350
       ],
-      "seconds": 6.965
+      "seconds": 4.471
     },
     "no-containment": {
       "records": 350,
@@ -144,7 +144,7 @@
         350,
         350
       ],
-      "seconds": 6.024
+      "seconds": 4.528
     },
     "no-guards": {
       "records": 350,
@@ -173,7 +173,7 @@
         350,
         350
       ],
-      "seconds": 5.271
+      "seconds": 4.609
     },
     "name-sources": {
       "records": 350,
@@ -202,7 +202,7 @@
         350,
         350
       ],
-      "seconds": 4.691
+      "seconds": 4.622
     },
     "no-interproc": {
       "records": 350,
@@ -231,7 +231,7 @@
         350,
         350
       ],
-      "seconds": 5.342
+      "seconds": 4.608
     },
     "interprocedural": {
       "cross_function_on": 117,

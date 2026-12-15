@@ -30,13 +30,13 @@
       "expected": 12,
       "covered": 10
     },
-    "CWE-601": {
-      "expected": 17,
-      "covered": 17
-    },
     "CWE-89": {
       "expected": 4,
       "covered": 4
+    },
+    "CWE-601": {
+      "expected": 17,
+      "covered": 17
     },
     "CWE-94": {
       "expected": 20,

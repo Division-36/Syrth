@@ -154,17 +154,11 @@ annotated, but `mypy` is not wired up.
 
 ## Known analysis gaps
 
-**`format_html` is treated as fully safe.** Django's `format_html(fmt, *args)`
-escapes the substituted arguments but not the format string itself, so
-`format_html(user_input)` is an XSS sink that this tool does not report.
-Fixing it needs a dedicated sink specification (position 0 dangerous, the
-remaining keyword arguments safe), because the shared template-body
-specification has the opposite semantics.
-
-**Hardcoded credentials are not detected.** The `CRED` category and its CWE-798
-mapping exist in the registry, but no pass emits a `CRED_HARDCODED` finding, so
-`API_KEY = "..."` is silently missed. Implementing it changes the finding set,
-so it needs its own measurement round.
+**Hardcoded credentials are detected by name.** A long literal assigned to a
+credential-shaped name (`API_KEY = "..."`) is reported as a CWE-798 pattern
+finding with no external origin. It is not a taint flow and is never a patch
+candidate. The corpus contains no such literal, so this detector has unit tests
+but no measured evidence on real records.
 
 **Two sanitisers protect more than they should.** `re.escape` used to count as a
 SQL/EXEC kill and numeric coercion as a FILE kill; both were removed, and the
