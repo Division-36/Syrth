@@ -1,0 +1,135 @@
+openapi: 3.1.0
+info:
+  title: SYRTH Scan API
+  version: 0.1.0-draft
+  description: >
+    Draft specification for a local HTTP wrapper around the syrth CLI.
+    The CLI (`syrth --file/--path [--json] [--fix] [--threshold]`) and its
+    JSON report are implemented; this HTTP service is planned. Field
+    semantics mirror the CLI flags and the finding fields emitted by
+    the scanner (cwe, confidence, severity, sink, origin, verdict).
+  contact:
+    name: Division-36
+    url: https://github.com/Division-36
+  license:
+    name: MIT
+servers:
+  - url: http://127.0.0.1:8080
+    description: Local wrapper service (draft)
+paths:
+  /v1/scans:
+    post:
+      summary: Scan Python sources and return risk findings
+      operationId: createScan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScanRequest'
+      responses:
+        '200':
+          description: Scan completed; findings carry the nearest vulnerability class and a likelihood
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScanReport'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /healthz:
+    get:
+      summary: Health check
+      operationId: healthz
+      responses:
+        '200':
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+components:
+  schemas:
+    ScanRequest:
+      type: object
+      properties:
+        files:
+          type: array
+          items:
+            type: string
+          description: Single files to scan (CLI --file)
+        paths:
+          type: array
+          items:
+            type: string
+          description: Files or directories to scan, repeatable (CLI --path)
+        fix:
+          type: boolean
+          default: false
+          description: Propose and verify patches (CLI --fix)
+        threshold:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Findings below this confidence are still reported but marked so consumers can filter (CLI --threshold)
+    ScanReport:
+      type: object
+      required: [findings]
+      properties:
+        summary:
+          $ref: '#/components/schemas/ScanSummary'
+        findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Finding'
+    ScanSummary:
+      type: object
+      properties:
+        files_scanned:
+          type: integer
+        functions_scanned:
+          type: integer
+        traces:
+          type: integer
+    Finding:
+      type: object
+      required: [cwe, confidence, file, line]
+      properties:
+        cwe:
+          type: string
+          description: Nearest vulnerability class, e.g. CWE-94
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        severity:
+          type: string
+        file:
+          type: string
+        line:
+          type: integer
+        function:
+          type: string
+        sink:
+          type: string
+          description: Dangerous operation the flow reaches
+        origin:
+          type: string
+          nullable: true
+          description: Untrusted origin of the flow, if confirmed
+        verdict:
+          type: string
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
