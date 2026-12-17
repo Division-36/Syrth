@@ -98,9 +98,9 @@ publish no CWE metadata.
 
 | Tool | Class coverage | Sink coverage | Fix noticed | Still flagged | Time |
 |---|---|---|---|---|---|
-| **SYRTH 1.1** | **112/116** (96.6%) | **200/217** (92.2%) | 8/75 | 67/75 | 0.9s |
-| Bandit 1.9.4 | 23/116 (19.8%) | 11/217 (5.1%) | 8/60 | 52/60 | 1.5s |
-| Semgrep 1.185.0 `p/security-audit` | 17/116 (14.7%) | 14/217 (6.5%) | 11/25 | 14/25 | 8.4s |
+| **SYRTH 1.1** | **112/116** (96.6%) | **200/217** (92.2%) | 8/74 | 66/74 | 0.9s |
+| Bandit 1.9.4 | 23/116 (19.8%) | 11/217 (5.1%) | 8/53 | 45/53 | 1.5s |
+| Semgrep 1.185.0 `p/security-audit` | 17/116 (14.7%) | 14/217 (6.5%) | 11/24 | 13/24 | 8.4s |
 | Semgrep `p/owasp-top-ten` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 12.9s |
 | Semgrep `p/python` | 0/116 (0.0%) | 0/217 (0.0%) | 1/3 | 2/3 | 14.0s |
 | Ruff 0.16.10 `--select S` | 0/116 (0.0%) | 73/217 (33.6%) | 0/0 | 0/0 | 0.1s |
@@ -115,8 +115,8 @@ Four caveats stated plainly, because the table is easy to misread:
   CWE, so the class axis cannot score it. It is in the table because dropping it
   would flatter everyone else — and on the axis it *can* be scored on, it reaches
   33.6%, second only to SYRTH.
-- **Read the mitigation columns with their denominators.** Semgrep's `11/25` is
-  over the 25 pairs it can detect; SYRTH's `8/74` is over 74. Bare percentages
+- **Read the mitigation columns with their denominators.** Semgrep's `11/24` is
+  over the 24 pairs it can detect; SYRTH's `8/74` is over 74. Bare percentages
   would credit the narrower field of view.
 - **Every tool misses most of the fixes it can see.** SYRTH still flags 66 of the
   74 patches it detects. This is the honest headline and it is not flattering.
