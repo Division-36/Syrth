@@ -1,4 +1,8 @@
-## Unreleased
+## v1.3.1 — 2026-12-17
+
+**Consistency release.** The identical-body rule, the threshold mark and the
+patch backend are corrected; the external-tool mitigation columns are now quoted
+with the denominators that the exclusion leaves.
 
 ### Changed
 
