@@ -62,7 +62,6 @@ SANITISER_IMPORT: dict[str, tuple[str, str]] = {
     "shlex.quote": ("import shlex\n", "shlex"),
     "os.path.basename": ("import os.path\n", "os"),
     "html.escape": ("import html\n", "html"),
-    "urllib.parse.quote": ("import urllib.parse\n", "urllib"),
 }
 
 #: Which sanitiser the deterministic backend uses per category, and whether that
@@ -72,7 +71,7 @@ CATEGORY_FIX: dict[str, str | None] = {
     Category.EXEC: "shlex.quote",
     Category.FILE: "os.path.basename",
     Category.XSS: "html.escape",
-    Category.REDIRECT: "urllib.parse.quote",
+    Category.REDIRECT: None,
     Category.NET: None,
     Category.SQL: None,
     Category.DESER: None,
@@ -103,6 +102,10 @@ REFUSAL_REASON: dict[str, str] = {
     Category.XXE: (
         "wrapping the parser in defusedxml changes the return type and no "
         "import is declared; the call itself must be converted"
+    ),
+    Category.REDIRECT: (
+        "requires an allow-list on the destination origin; percent-encoding "
+        "the URL changes the destination without making it safe"
     ),
 }
 
@@ -268,9 +271,35 @@ class SanitiserBackend:
                 refused=True,
             )
 
+        root = SANITISER_IMPORT[sanitiser][1]
+        if root in _bound_names(source):
+            return PatchProposal(
+                trace_id=trace.trace_id,
+                function=finding.function,
+                category=category,
+                backend=self.name,
+                rationale=(
+                    f"declined: {root} is bound in this file, so the inserted "
+                    f"import would not be the name {sanitiser} resolves to"
+                ),
+                refused=True,
+            )
+
         start, end = span
         patched = source[:start] + f"{sanitiser}({source[start:end]})" + source[end:]
         patched = _ensure_import(patched, sanitiser)
+        if patched is None:
+            return PatchProposal(
+                trace_id=trace.trace_id,
+                function=finding.function,
+                category=category,
+                backend=self.name,
+                rationale=(
+                    "declined: the rewritten source does not parse, so the "
+                    "sanitiser import cannot be placed safely"
+                ),
+                refused=True,
+            )
         delta = len(patched.splitlines()) - len(source.splitlines())
         return PatchProposal(
             trace_id=trace.trace_id,
@@ -428,39 +457,92 @@ def _end_of_expression(body: str, start: int) -> int | None:
     return len(body)
 
 
-def _ensure_import(source: str, sanitiser: str) -> str:
+def _ensure_import(source: str, sanitiser: str) -> str | None:
     """Add the import a sanitiser needs, unless it is already present.
 
-    Presence is decided by parsing the existing imports, not by substring:
-    ``from shlexfoo import x`` contains ``shlex`` and must not suppress
-    ``import shlex``.
+    Presence and placement are both decided by parsing. Only a module-level
+    ``import X`` without ``as`` binds the name ``X`` that the rewritten call
+    uses: ``from html import escape`` binds ``escape``, ``import os as ops``
+    binds ``ops``, and an import inside a function binds nothing at module
+    level. Scanning line prefixes put the import inside a parenthesised
+    ``from flask import (...)`` block.
+
+    Returns:
+        The source with the import, or ``None`` when the source does not parse
+        and no placement can be proven safe.
     """
-    module, _root = SANITISER_IMPORT.get(sanitiser, ("", ""))
+    module, root = SANITISER_IMPORT.get(sanitiser, ("", ""))
     if not module:
         return source
-    root = module.split()[1].split(".")[0]
     try:
         tree = ast.parse(source)
-    except SyntaxError:
-        tree = None
-    if tree is not None:
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import) and any(
-                alias.name.split(".")[0] == root for alias in node.names
-            ):
-                return source
-            if isinstance(node, ast.ImportFrom) and node.module:
-                if node.module.split(".")[0] == root:
-                    return source
+    except (SyntaxError, ValueError):
+        return None
+    for node in tree.body:
+        if isinstance(node, ast.Import) and any(
+            alias.asname is None and alias.name.split(".")[0] == root for alias in node.names
+        ):
+            return source
     lines = source.splitlines(keepends=True)
-    insert_at = 0
-    for index, line in enumerate(lines):
-        if line.lstrip().startswith(("import ", "from ")):
-            insert_at = index + 1
-        elif line.strip() and not line.lstrip().startswith("#"):
-            break
+    # A shebang and an encoding cookie are positional: keep them first.
+    insert_at = 1 if lines and lines[0].startswith("#!") else 0
+    if len(lines) > insert_at and "coding" in lines[insert_at]:
+        insert_at += 1
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            insert_at = max(insert_at, node.end_lineno or 0)
+        elif (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
+            insert_at = max(insert_at, node.end_lineno or 0)
     lines.insert(insert_at, module)
     return "".join(lines)
+
+
+def _bound_names(source: str) -> set[str]:
+    """Names bound to something other than a plain module import.
+
+    A sanitiser is credited by name, so ``html.escape(x)`` reads as a kill even
+    when ``html`` is a local. A module-level ``import html`` binds the module
+    and is safe; everything else that binds the name is not. The check is
+    deliberately file-wide: it refuses a few sound proposals but never accepts
+    an unsound one, and a refusal only costs a patch.
+    """
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return set()
+    module_imports = {id(node) for node in tree.body if isinstance(node, ast.Import)}
+    bound: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            bound.add(node.id)
+        elif isinstance(node, ast.arg):
+            bound.add(node.arg)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bound.add(node.name)
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                bound.add(alias.asname or alias.name)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.asname:
+                    bound.add(alias.asname)
+                elif id(node) not in module_imports:
+                    bound.add(alias.name.split(".")[0])
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            bound.add(node.name)
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            bound.update(node.names)
+        elif isinstance(node, ast.MatchAs) and node.name:
+            bound.add(node.name)
+        elif isinstance(node, ast.MatchStar) and node.name:
+            bound.add(node.name)
+        elif isinstance(node, ast.MatchMapping) and node.rest:
+            bound.add(node.rest)
+    return bound
 
 
 # ---------------------------------------------------------------------------

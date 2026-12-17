@@ -66,10 +66,12 @@ corpus loaders and renamer used by those harnesses.
 from __future__ import annotations
 
 import argparse
+import ast
 import builtins
 import json
 import random
 import sys
+import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -116,6 +118,8 @@ class Record:
             Needed whenever records are matched up: one advisory can fix several
             functions, so grouping by ``group`` and zipping positionally pairs
             unrelated functions together.
+        qualname: Dotted name of the analysed function, used to locate it for
+            the identical-body check. Empty when the dataset does not record it.
     """
 
     source: str
@@ -123,6 +127,7 @@ class Record:
     group: str
     tier: str = ""
     pair_id: str = ""
+    qualname: str = ""
 
 
 @dataclass
@@ -814,6 +819,63 @@ def label_ties(records: Sequence[Record]) -> int:
 # ---------------------------------------------------------------------------
 
 
+def function_body(source: str, qualname: str) -> str | None:
+    """Canonical AST of the analysed function's body, or ``None`` if unprovable.
+
+    The unit of the patch question is the function the advisory names, so the
+    function is located by ``qualname``, not by position in the text. A leading
+    docstring is dropped: it is not code, and a fix that only edits it leaves
+    the flow untouched. ``None`` means "cannot prove anything": a pair is never
+    excluded on a failure to parse or locate it.
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)
+        try:
+            tree = ast.parse(source)
+        except (SyntaxError, ValueError):
+            return None
+    node = _find_function(tree, qualname)
+    if node is None:
+        return None
+    body = node.body
+    if (
+        body
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+        and isinstance(body[0].value.value, str)
+    ):
+        body = body[1:]
+    return ast.dump(ast.Module(body=body, type_ignores=[]), include_attributes=False)
+
+
+def _find_function(tree: ast.AST, qualname: str) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
+    """The one function whose nesting path matches ``qualname``, else ``None``.
+
+    The corpus stores a function with its module preamble in front of it, so
+    the class that owns a method may or may not be present: a path matches
+    when either side is a suffix of the other. Two matches are ambiguous, and
+    ambiguity is returned as ``None`` rather than resolved by position.
+    """
+    wanted = qualname.split(".") if qualname else []
+    matches: list[ast.FunctionDef | ast.AsyncFunctionDef] = []
+
+    def walk(node: ast.AST, path: list[str]) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                here = path + [child.name]
+                size = min(len(here), len(wanted))
+                if not wanted or here[-size:] == wanted[-size:]:
+                    matches.append(child)
+                walk(child, here)
+            elif isinstance(child, ast.ClassDef):
+                walk(child, path + [child.name])
+            else:
+                walk(child, path)
+
+    walk(tree, [])
+    return matches[0] if len(matches) == 1 else None
+
+
 def load_records(path: str) -> list[Record]:
     """Load records from JSON Lines or a JSON array.
 
@@ -846,6 +908,7 @@ def load_records(path: str) -> list[Record]:
                 group=str(obj.get("group") or obj.get("advisory") or f"record-{index}"),
                 tier=str(obj.get("evidence") or obj.get("tier") or ""),
                 pair_id=str(obj.get("pair_id") or ""),
+                qualname=str(obj.get("qualname") or ""),
             )
         )
     return records

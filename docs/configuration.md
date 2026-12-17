@@ -33,6 +33,7 @@ pattern risk in the tree.
 |---|---|
 | `--fix` | propose and verify patches; does not write |
 | `--fix-apply` | print the verified patched source instead of the report |
+| `--patch-command CMD` | with `--fix`: run `CMD <path>` and read the rewrite from stdout; the child inherits the environment, so pass only a command you trust (see SECURITY.md) |
 
 `--fix-apply` does **not** write files. It prints the accepted patch to stdout,
 so you decide whether to apply it. The patch is accepted only when the targeted

@@ -152,6 +152,17 @@ only under a compiler the matrix does not have, can still land silently.
 **No type checking is enforced.** The package ships `py.typed` and is fully
 annotated, but `mypy` is not wired up.
 
+## The corpus is a power sample, not a prevalence sample
+
+Repositories were selected by advisory density (at least three advisories each,
+ranked by advisories over the square root of clone size) from the OSV PyPI
+advisories that carry a GitHub fix commit. The frame document records the
+selection rule and its four deviations
+([experiments/corpus-v1.1-frame.md](experiments/corpus-v1.1-frame.md)). The
+consequence is plain: this corpus over-represents projects that accumulate
+advisories, and no figure in this project is an estimate of how common a
+vulnerability class is in Python code. Every number describes this corpus.
+
 ## Known analysis gaps
 
 **Hardcoded credentials are detected by name.** A long literal assigned to a

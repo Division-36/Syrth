@@ -59,7 +59,7 @@ import pathlib
 from collections import Counter
 from typing import Any
 
-from benchmarks.run_benchmarks import load_records
+from benchmarks.run_benchmarks import function_body, load_records
 from syrth.diff import diff_reports
 from syrth.scan import SyrthScanner
 
@@ -90,6 +90,8 @@ def measure(dataset: str, threshold: float = 0.5) -> dict[str, Any]:
         "pairs": 0,
         "examined": 0,
         "unparseable": 0,
+        "excluded_identical_body": 0,
+        "comparable": 0,
         "flow_traced": 0,
         "flow_persists": 0,
         "flow_persists_partial": 0,
@@ -113,6 +115,14 @@ def measure(dataset: str, threshold: float = 0.5) -> dict[str, Any]:
             stats["unparseable"] += 1
             continue
         stats["examined"] += 1
+        vulnerable_body = function_body(vulnerable.source, vulnerable.qualname)
+        patched_body = function_body(patched.source, patched.qualname)
+        if vulnerable_body is not None and vulnerable_body == patched_body:
+            # The fix touched a decorator, a default, a comment or the module
+            # preamble, not the body: persistence here is arithmetic, not a result.
+            stats["excluded_identical_body"] += 1
+            continue
+        stats["comparable"] += 1
 
         diff = diff_reports(before, after, "vulnerable", "patched")
         target_ids = {t.trace_id for t in before.traces if t.cwe == vulnerable.label}
@@ -182,6 +192,8 @@ def measure(dataset: str, threshold: float = 0.5) -> dict[str, Any]:
                 "pairs",
                 "examined",
                 "unparseable",
+                "excluded_identical_body",
+                "comparable",
                 "flow_traced",
                 "flow_persists",
                 "flow_persists_partial",
@@ -204,19 +216,22 @@ def measure(dataset: str, threshold: float = 0.5) -> dict[str, Any]:
 
 def _render(result: dict[str, Any]) -> str:
     examined = result["examined"]
+    comparable = result["comparable"]
     traced = result["flow_traced"]
     lines = [
         f"pairs in the corpus                         : {result['pairs']}",
         f"both sides parse                            : {examined}/{result['pairs']}",
-        f"labelled flow traced on the vulnerable side : {traced}/{examined}",
+        f"pairs excluded (patched body identical)     : {result['excluded_identical_body']}",
+        f"comparable pairs                            : {comparable}",
+        f"labelled flow traced on the vulnerable side : {traced}/{comparable}",
         f"  labelled certificate persists             : {result['flow_persists']}/{traced}",
         f"    of which lost part of the flow          : {result['flow_persists_partial']}/{traced}",
         f"    of which gained a new labelled flow     : {result['flow_persists_new']}/{traced}",
         f"  labelled flow fully removed               : {result['flow_removed']}/{traced}",
         f"  labelled flow traded for a new one        : {result['flow_traded']}/{traced}",
         f"pairs where a labelled trace was killed     : {result['any_killed']}/{traced}",
-        f"pairs where any trace of any class was kld  : {result['killed_pairs_all']}/{examined}",
-        f"pairs where the fix introduced any flow     : {result['regression_any']}/{examined}",
+        f"pairs where any trace of any class was kld  : {result['killed_pairs_all']}/{comparable}",
+        f"pairs where the fix introduced any flow     : {result['regression_any']}/{comparable}",
         "",
         "introduced flows by class: "
         + ", ".join(f"{cwe}={count}" for cwe, count in sorted(result["introduced_by_cwe"].items())),

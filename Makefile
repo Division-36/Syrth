@@ -158,10 +158,8 @@ tool-capability:
 # measure those. Six snippet instruments, then four whole-worktree instruments
 # over 43 repositories, then the same matched capability profile.
 competitors-v11:
-	$(PYTHON) tools/filter_comparable.py --dataset data/corpus-v1.1.jsonl \
-		--out data/corpus-v1.1-compare.jsonl
 	PATH="$(HOME)/.local/bin:$$PATH" $(PYTHON) -m benchmarks.competitors \
-		--dataset data/corpus-v1.1-compare.jsonl \
+		--dataset data/corpus-v1.1.jsonl \
 		--json data/competitor_benchmark-v1.1.json
 
 tool-comparison-v11:

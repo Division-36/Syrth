@@ -146,7 +146,7 @@ omission.
 
 ## Status
 
-703 tests; how many pass depends on the environment: the export test skips
+709 tests; how many pass depends on the environment: the export test skips
 without a C compiler (`gcc` on Linux runs it instead), and the measurement-table
 and freeze tests skip without `data/corpus.jsonl`, which CI does not generate.
 `ruff check syrth tests benchmarks tools` and `ruff format --check syrth tests benchmarks tools`
@@ -165,7 +165,7 @@ population the external instruments were run on):
 | patch kill rate | 89.1% (90/101) |
 | determinism | 100% (350/350) |
 | certificate identity under renaming | parameters-only 296/312, functions-only 216/332 |
-| real-fix patch study (175 pairs) | 54 traced: 46 persist, 7 removed, 1 traded |
+| real-fix patch study (167 comparable pairs) | 54 traced: 46 persist, 7 removed, 1 traded |
 | whole-repository replay (88 fix commits, 24 repositories) | 57 traced: 50 persist, 6 removed, 1 traded |
 | cross-function certificates to the same sink | 23 pairs; 4,279 of 4,289 keep their identity |
 

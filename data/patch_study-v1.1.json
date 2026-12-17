@@ -4,8 +4,10 @@
   "pairs": 369,
   "examined": 369,
   "unparseable": 0,
-  "flow_traced": 142,
-  "flow_persists": 113,
+  "excluded_identical_body": 31,
+  "comparable": 338,
+  "flow_traced": 136,
+  "flow_persists": 107,
   "flow_persists_partial": 8,
   "flow_persists_new": 5,
   "flow_removed": 21,
@@ -27,7 +29,6 @@
       "removed": 18,
       "traded": 7
     },
-    "CWE-327": {},
     "CWE-502": {
       "traced": 11,
       "persists": 11
@@ -41,8 +42,8 @@
       "persists": 1
     },
     "CWE-79": {
-      "traced": 24,
-      "persists": 23,
+      "traced": 19,
+      "persists": 18,
       "removed": 1
     },
     "CWE-89": {
@@ -55,15 +56,15 @@
       "traded": 1
     },
     "CWE-94": {
-      "traced": 9,
-      "persists": 7,
+      "traced": 8,
+      "persists": 6,
       "removed": 2
     }
   },
   "by_tier": {
     "direct-sink": {
-      "traced": 141,
-      "persists": 112,
+      "traced": 135,
+      "persists": 106,
       "removed": 21,
       "traded": 8
     },
@@ -72,7 +73,7 @@
       "persists": 1
     }
   },
-  "unnoticed": 105,
+  "unnoticed": 99,
   "notes": [
     {
       "pair_id": "GHSA-5h86-8mv2-jq9f:1c335944d6a8b1298baf179b7c0b3069f10c514b:aiohttp/web_urldispatcher.py:StaticResource._handle:CWE-22",
@@ -187,25 +188,11 @@
       "target_alive": 5
     },
     {
-      "pair_id": "GHSA-mw8m-398g-h89w:a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5:changedetectionio/blueprint/tags/__init__.py:construct_blueprint.form_tag_edit:CWE-79",
-      "cwe": "CWE-79",
-      "tier": "direct-sink",
-      "target_traces": 4,
-      "target_alive": 4
-    },
-    {
       "pair_id": "GHSA-mw8m-398g-h89w:a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5:changedetectionio/blueprint/ui/diff.py:construct_blueprint:CWE-79",
       "cwe": "CWE-79",
       "tier": "direct-sink",
       "target_traces": 2,
       "target_alive": 2
-    },
-    {
-      "pair_id": "GHSA-mw8m-398g-h89w:a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5:changedetectionio/blueprint/ui/diff.py:construct_blueprint.processor_asset:CWE-79",
-      "cwe": "CWE-79",
-      "tier": "direct-sink",
-      "target_traces": 1,
-      "target_alive": 1
     },
     {
       "pair_id": "GHSA-mw8m-398g-h89w:a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5:changedetectionio/blueprint/ui/edit.py:construct_blueprint:CWE-79",
@@ -215,28 +202,7 @@
       "target_alive": 2
     },
     {
-      "pair_id": "GHSA-mw8m-398g-h89w:a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5:changedetectionio/blueprint/ui/edit.py:construct_blueprint.edit_page:CWE-79",
-      "cwe": "CWE-79",
-      "tier": "direct-sink",
-      "target_traces": 1,
-      "target_alive": 1
-    },
-    {
-      "pair_id": "GHSA-mw8m-398g-h89w:a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5:changedetectionio/blueprint/ui/edit.py:construct_blueprint.watch_get_preview_rendered:CWE-79",
-      "cwe": "CWE-79",
-      "tier": "direct-sink",
-      "target_traces": 1,
-      "target_alive": 1
-    },
-    {
       "pair_id": "GHSA-mw8m-398g-h89w:a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5:changedetectionio/blueprint/ui/preview.py:construct_blueprint:CWE-79",
-      "cwe": "CWE-79",
-      "tier": "direct-sink",
-      "target_traces": 1,
-      "target_alive": 1
-    },
-    {
-      "pair_id": "GHSA-mw8m-398g-h89w:a385c89abf44b52fcfa20c7c6a6dd3047c4c1eb5:changedetectionio/blueprint/ui/preview.py:construct_blueprint.processor_asset:CWE-79",
       "cwe": "CWE-79",
       "tier": "direct-sink",
       "target_traces": 1,
@@ -640,13 +606,6 @@
       "tier": "direct-sink",
       "target_traces": 2,
       "target_alive": 2
-    },
-    {
-      "pair_id": "GHSA-hxmv-c4g6-5fqc:2f9677abb2ea68eab864ee8b6a828fd0141612e1:src/praisonai-agents/praisonaiagents/tools/ast_grep_tool.py:ast_grep_rewrite:CWE-94",
-      "cwe": "CWE-94",
-      "tier": "direct-sink",
-      "target_traces": 1,
-      "target_alive": 1
     },
     {
       "pair_id": "GHSA-5r34-2g38-6569:2f9677abb2ea68eab864ee8b6a828fd0141612e1:src/praisonai-agents/praisonaiagents/tools/web_crawl_tools.py:_crawl_with_httpx:CWE-918",

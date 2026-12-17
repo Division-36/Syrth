@@ -57,6 +57,7 @@ from pathlib import Path
 from typing import Any
 
 from benchmarks.risk_metrics import expected_classes
+from benchmarks.run_benchmarks import function_body
 from syrth.registry import CATEGORY_CWE, CWE_TO_CATEGORY
 from syrth.scan import SyrthScanner
 
@@ -490,6 +491,7 @@ class Coverage:
 def compare(
     records: list[dict[str, Any]],
     results: dict[str, ToolResult],
+    skip_pairs: frozenset[str] = frozenset(),
 ) -> dict[str, Coverage]:
     """Class coverage per tool against the independent expectations."""
     expected: dict[str, set[str]] = {
@@ -523,7 +525,7 @@ def compare(
         coverage.per_class_covered = hit
         coverage.per_class_expected = per_class
         coverage.measurable_pairs, coverage.missed_mitigations, coverage.noticed_mitigation = (
-            mitigation_counts(records, result, expected)
+            mitigation_counts(records, result, expected, skip_pairs)
         )
         sink_expected = {record_id(r): expected_sinks(r["source"]) for r in records}
         total_sinks = sum(len(v) for v in sink_expected.values())
@@ -609,6 +611,7 @@ def mitigation_counts(
     records: list[dict[str, Any]],
     result: ToolResult,
     expected: dict[str, set[str]],
+    skip_pairs: frozenset[str] = frozenset(),
 ) -> tuple[int, int, int]:
     """``(measurable, missed, noticed)`` for one tool over the corpus pairs.
 
@@ -628,7 +631,7 @@ def mitigation_counts(
             continue
         pair = record.get("pair_id")
         before = vulnerable.get(pair)
-        if before is None:
+        if before is None or pair in skip_pairs:
             continue
         after_id = record_id(record)
         before_id = record_id(before)
@@ -644,45 +647,36 @@ def mitigation_counts(
 
 
 #: Corpus pairs used to compare tools. Checked at runtime rather than assumed: a
-#: pair whose patched side is byte-identical to its vulnerable side cannot show a
+#: pair whose analysed function body is unchanged between revisions cannot show a
 #: mitigation, and including it would dilute every tool's rate toward the average.
-def assert_pairs_are_distinct(records: list[dict[str, Any]]) -> int:
-    """Verify both sides of every pair really differ, and return the pair count.
+def assert_pairs_are_distinct(records: list[dict[str, Any]]) -> tuple[int, list[str]]:
+    """Verify every pair has two sides, and return ``(pair_count, identical)``.
+
+    ``identical`` lists the pairs whose analysed function body is unchanged
+    between revisions (located by ``qualname`` on the AST). They are real fix
+    commits, not corpus errors, but the mitigation column must not measure
+    them: there is nothing to notice. Callers exclude them and report the count.
 
     Raises:
-        SystemExit: if any patched side is identical to its vulnerable mate, or a
-            vulnerable record has no patched mate. Either means the corpus no
-            longer measures what the mitigation column claims to measure, and a
-            rate computed over it would be arithmetically fine and meaningless.
+        SystemExit: if a vulnerable record has no patched mate. Then no
+            mitigation rate can be computed at all.
     """
-
-    def body(source: str) -> str:
-        lines = source.split("\n")
-        for index, line in enumerate(lines):
-            if re.match(r"^\s*(async\s+)?def\s", line):
-                return "\n".join(lines[index:])
-        return source
-
     vulnerable = {r["pair_id"]: r for r in records if r.get("kind") == "vulnerable"}
     patched = {r["pair_id"]: r for r in records if r.get("kind") == "patched"}
-    identical = [
-        pid
-        for pid, after in patched.items()
-        if pid in vulnerable and body(vulnerable[pid]["source"]) == body(after["source"])
-    ]
+
+    def same_body(pid: str) -> bool:
+        before = function_body(vulnerable[pid]["source"], vulnerable[pid].get("qualname", ""))
+        after = function_body(patched[pid]["source"], patched[pid].get("qualname", ""))
+        return before is not None and before == after
+
+    identical = sorted(pid for pid in patched if pid in vulnerable and same_body(pid))
     orphans = [pid for pid in vulnerable if pid not in patched]
-    if identical:
-        raise SystemExit(
-            f"{len(identical)} patched sides are identical to their vulnerable "
-            f"mate, e.g. {identical[0]}; the mitigation column would be measuring "
-            f"nothing. Rebuild the corpus before quoting a fix rate."
-        )
     if orphans:
         raise SystemExit(
             f"{len(orphans)} vulnerable records have no patched mate, e.g. "
             f"{orphans[0]}; they cannot be measured either way."
         )
-    return len(vulnerable)
+    return len(vulnerable), identical
 
 
 def render(coverages: dict[str, Coverage], corpus: Path, records: int, pairs: int = 0) -> str:
@@ -778,7 +772,7 @@ def main(argv: list[str] | None = None) -> int:
 
     corpus = Path(args.dataset)
     records = _read_corpus(corpus)
-    pairs = assert_pairs_are_distinct(records)
+    pairs, identical = assert_pairs_are_distinct(records)
     results: dict[str, ToolResult] = {}
     if "syrth" not in args.skip:
         results["syrth"] = run_syrth(records)
@@ -796,14 +790,20 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         shutil.rmtree(directory, ignore_errors=True)
 
-    coverages = compare(records, results)
+    coverages = compare(records, results, frozenset(identical))
     print(render(coverages, corpus, len(records), pairs))
+    if identical:
+        print(
+            f"\n{len(identical)} pair(s) excluded from the mitigation columns: the "
+            "patched function body is identical to the vulnerable one"
+        )
 
     if args.json:
         payload = {
             "corpus": str(corpus),
             "records": len(records),
             "pairs": pairs,
+            "identical_body_excluded": len(identical),
             "ground_truth": "benchmarks.risk_metrics.expected_classes",
             "tools": {
                 name: {

@@ -21,8 +21,9 @@ measurements are the `data/*-v1.1.json` files. The results below remain the froz
 v1 figures, because the external instruments were run on v1 only.
 
 A later, **post-registration** comparison runs nine snippet instruments on
-700 records / 350 pairs and four whole-tree instruments over 43 repositories.
-It is reported separately in
+738 records / 369 pairs (31 pairs whose patched body is unchanged are excluded
+from the mitigation columns) and four whole-tree instruments over 43
+repositories. It is reported separately in
 [experiments/tool-comparison-v1.1.md](experiments/tool-comparison-v1.1.md)
 and is never pooled with the registered studies or the v1 table.
 
@@ -121,7 +122,9 @@ analyser property. See [corpus_failure_diagnosis.md](corpus_failure_diagnosis.md
 vulnerable when its own source demonstrably contains the class's sink, resolved
 through `syrth.registry` so the corpus and the analyser agree on what a class
 means. That is a deliberate trade -- see [limitations.md](limitations.md) for why
-it makes the corpus narrower than the raw advisory count.
+it makes the corpus narrower than the raw advisory count. The corpus is also a
+power sample, not a prevalence sample: repositories were picked by advisory
+density, so no figure here estimates how common a class is in Python code.
 
 ## Frozen v1 results (the external-tool population)
 

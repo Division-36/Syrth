@@ -226,7 +226,18 @@ class TestReportPolicy:
         report = scanner.scan_source('import os\ndef v():\n    os.system("ls")\n', "app.py")
         assert report.findings
         assert report.findings[0].detector == "pattern"
-        assert report.findings[0].below_threshold is False
+        # The mark is exactly confidence < threshold; the finding is still
+        # reported, which is the point of the test.
+        assert report.findings[0].below_threshold is True
+
+    def test_the_mark_is_exactly_confidence_below_threshold(self):
+        source = 'import os\ndef v(x):\n    os.system(x)\n    os.system("ls")\n'
+        for threshold in (0.3, 0.5, 0.99):
+            report = SyrthScanner(threshold=threshold).scan_source(source, "x.py")
+            assert all(
+                finding.below_threshold == (finding.confidence < threshold)
+                for finding in report.findings
+            )
 
     def test_module_scope_is_reported_against_the_module(self, scanner):
         report = scanner.scan_source("import os\nos.system(input())\n", "app.py")

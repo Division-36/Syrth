@@ -187,15 +187,12 @@ EXPANDED_CHECKS: tuple[Check, ...] = (
         ("--dataset", "{dataset}"),
         dataset=EXPANDED_DATASET,
     ),
-    # The 19 pairs whose patched body is unchanged are excluded by
-    # `tools/filter_comparable.py`; the published file records the resulting
-    # 700 records / 350 pairs in its own `corpus` field.
     Check(
         "expanded competitor comparison",
         "data/competitor_benchmark-v1.1.json",
         "benchmarks.competitors",
         ("--dataset", "{dataset}"),
-        dataset="data/corpus-v1.1-compare.jsonl",
+        dataset=EXPANDED_DATASET,
         compare="syrth-only",
     ),
 )

@@ -56,13 +56,15 @@ def _records(vulnerable: str, patched: str, pair: str = "p1") -> list[dict]:
 
 class TestPairValidation:
     def test_distinct_pair_is_accepted(self):
-        assert assert_pairs_are_distinct(_records(VULNERABLE, PATCHED)) == 1
+        pairs, identical = assert_pairs_are_distinct(_records(VULNERABLE, PATCHED))
+        assert pairs == 1 and identical == []
 
-    def test_identical_sides_refuse_to_measure(self):
+    def test_identical_sides_are_excluded_not_measured(self):
         # A "patch" that changes nothing would dilute every tool's rate toward the
-        # mean, and produce a number that looks like a result.
-        with pytest.raises(SystemExit, match="identical"):
-            assert_pairs_are_distinct(_records(VULNERABLE, UNCHANGED))
+        # mean, and produce a number that looks like a result. It is still a real
+        # fix commit, so it is excluded from the mitigation column and reported.
+        pairs, identical = assert_pairs_are_distinct(_records(VULNERABLE, UNCHANGED))
+        assert pairs == 1 and identical == ["p1"]
 
     def test_vulnerable_record_without_a_mate_refuses_to_measure(self):
         with pytest.raises(SystemExit, match="no patched mate"):

@@ -14,12 +14,13 @@ expanded corpus with more instruments and more repositories.
 
 ## Populations
 
-- **Snippet layer:** 700 records / 350 pairs. The v1.1 corpus has 738 records,
-  but 19 expansion pairs change only module-level code: the vulnerable and
-  patched *function bodies* are identical. The mitigation column would compare
-  a snippet with itself, so those pairs are removed by
-  `tools/filter_comparable.py`. The independent AST ground truth then yields
-  320 provable class instances and 648 sink contacts.
+- **Snippet layer:** 738 records / 369 pairs. Thirty-one pairs change only
+  module-level code (a decorator, a default, a comment): the vulnerable and
+  patched *function bodies* are identical, so the mitigation column would
+  compare a snippet with itself. Those pairs are excluded from that column by
+  the harness and the count is published; class and sink coverage still use
+  every record. The independent AST ground truth yields 366 provable class
+  instances and 710 sink contacts.
 - **Whole-tree layer:** 43 repositories, one fix commit each, at the vulnerable
   revision. All 43 clones were already present locally; no new cloning was
   done.
@@ -42,17 +43,17 @@ the class before the fix.
 
 | Instrument | Classes named | Sinks flagged | Fix noticed |
 |---|---|---|---|
-| SYRTH | 314/320 | 612/648 | 20/204 |
-| Bandit 1.9.4 | 38/320 | 17/648 | 13/121 |
-| Semgrep security-audit | 31/320 | 86/648 | 11/42 |
-| Semgrep owasp-top-ten | 4/320 | 4/648 | 3/11 |
-| Semgrep python | 4/320 | 4/648 | 3/11 |
-| Semgrep flask | 4/320 | 4/648 | 2/4 |
-| Semgrep django | 2/320 | 0/648 | 0/1 |
-| Semgrep fastapi | 0/320 | 0/648 | 0/0 |
-| Ruff `--select S` | 0/320 | 97/648 | 0/0 |
+| SYRTH | 360/366 | 670/710 | 20/203 |
+| Bandit 1.9.4 | 38/366 | 17/710 | 13/115 |
+| Semgrep security-audit | 33/366 | 98/710 | 11/41 |
+| Semgrep owasp-top-ten | 4/366 | 4/710 | 3/10 |
+| Semgrep python | 4/366 | 4/710 | 3/10 |
+| Semgrep flask | 4/366 | 4/710 | 2/4 |
+| Semgrep django | 2/366 | 0/710 | 0/1 |
+| Semgrep fastapi | 0/366 | 0/710 | 0/0 |
+| Ruff `--select S` | 0/366 | 97/710 | 0/0 |
 
-Ruff publishes no CWE metadata, so its 221 findings are recorded as unmapped
+Ruff publishes no CWE metadata, so its 229 findings are recorded as unmapped
 and it is scored only on the sink axis. A zero with a zero denominator is an
 absence of measurement, not a perfect score.
 
@@ -70,16 +71,14 @@ certificate. It is not precision or recall.
 
 The matched capability profile in `data/tool_capability-v1.1.json` reports the
 absolute margins over the next-best instrument on the same populations:
-sink coverage 612/648 vs 97/648 (+515), class coverage 314/320 vs 38/320
-(+276), and labelled function 21/43 vs 9/43 (+12). These are counts on a fixed
+sink coverage 670/710 vs 98/710 (+572), class coverage 360/366 vs 38/366
+(+322), and labelled function 21/43 vs 9/43 (+12). These are counts on a fixed
 population, not accuracy differences.
 
 ## Reproduction
 
 ```console
-python tools/filter_comparable.py --dataset data/corpus-v1.1.jsonl \
-    --out data/corpus-v1.1-compare.jsonl
-python -m benchmarks.competitors --dataset data/corpus-v1.1-compare.jsonl \
+python -m benchmarks.competitors --dataset data/corpus-v1.1.jsonl \
     --json data/competitor_benchmark-v1.1.json
 python -m benchmarks.tool_comparison --dataset data/corpus-v1.1.jsonl \
     --repos experiments/scratch/repos --json data/tool_comparison-v1.1.json
@@ -97,6 +96,6 @@ each repository.
 ## What this does not show
 
 The comparison is post-registration and exploratory. The rule sets are not
-independent samples of the same tool, the 19 excluded pairs are absent from
-every column, and co-location is not correctness. No precision, recall,
-accuracy or state-of-the-art claim is made.
+independent samples of the same tool, the 31 identical-body pairs are absent
+from the mitigation columns only, and co-location is not correctness. No
+precision, recall, accuracy or state-of-the-art claim is made.

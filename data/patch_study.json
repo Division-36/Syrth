@@ -4,6 +4,8 @@
   "pairs": 175,
   "examined": 175,
   "unparseable": 0,
+  "excluded_identical_body": 8,
+  "comparable": 167,
   "flow_traced": 54,
   "flow_persists": 46,
   "flow_persists_partial": 3,
@@ -25,7 +27,6 @@
       "removed": 4,
       "traded": 1
     },
-    "CWE-327": {},
     "CWE-502": {
       "traced": 6,
       "persists": 6

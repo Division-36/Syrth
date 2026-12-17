@@ -12,7 +12,7 @@ It exits non-zero when any check fails.
 
 Usage::
 
-    python tools/validate_corpus.py --dataset data/corpus-v1.1.jsonl
+    python -m tools.validate_corpus --dataset data/corpus-v1.1.jsonl
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ import re
 import warnings
 from collections import Counter
 from pathlib import Path
+
+from benchmarks.run_benchmarks import function_body
 
 REQUIRED = (
     "advisory_id",
@@ -120,6 +122,8 @@ def validate(dataset: Path) -> dict:
             fail("unparseable_source", {"line": index + 1, "pair_id": pair_id, "error": str(error)})
 
     pairs = 0
+    identical_body: list[str] = []
+    uncompared_body: list[str] = []
     for pair_id in order:
         pair = sides[pair_id]
         if set(pair) != {"vulnerable", "patched"}:
@@ -127,6 +131,13 @@ def validate(dataset: Path) -> dict:
             continue
         vuln, patched = pair["vulnerable"], pair["patched"]
         pairs += 1
+
+        before_body = function_body(vuln["source"], vuln.get("qualname", ""))
+        after_body = function_body(patched["source"], patched.get("qualname", ""))
+        if before_body is None or after_body is None:
+            uncompared_body.append(pair_id)
+        elif before_body == after_body:
+            identical_body.append(pair_id)
 
         joined = ":".join(
             (vuln["advisory_id"], vuln["commit"], vuln["file"], vuln["qualname"], vuln["cwe"])
@@ -169,6 +180,8 @@ def validate(dataset: Path) -> dict:
         "classes": dict(sorted(classes.items())),
         "evidence_tiers": dict(sorted(tiers.items())),
         "pairs_per_repo": dict(sorted(Counter(record["repo"] for record in vuln_rows).items())),
+        "identical_body_pairs": sorted(identical_body),
+        "identical_body_uncompared": sorted(uncompared_body),
         "checks": {
             "pair_completeness": "pass" if counts["incomplete_pair"] == 0 else "fail",
             "labels": "pass"

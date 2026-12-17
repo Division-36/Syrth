@@ -118,6 +118,38 @@ class TestDeterministicBackend:
         proposal = SanitiserBackend().propose(source, finding, report.traces[0])
         assert proposal.patched_source.count("import shlex") == 1
 
+    def test_import_is_not_placed_inside_a_parenthesised_import(self, scanner):
+        source = 'from os import (\n    path,\n)\ndef h(x):\n    os.system("ls " + x)\n'
+        report, finding = first_finding(source, scanner)
+        proposal = SanitiserBackend().propose(source, finding, report.traces[0])
+        assert _parses(proposal.patched_source)
+
+    def test_a_from_import_does_not_count_as_the_module(self, scanner):
+        source = 'from shlex import quote\ndef h(x):\n    os.system("ls " + x)\n'
+        report, finding = first_finding(source, scanner)
+        proposal = SanitiserBackend().propose(source, finding, report.traces[0])
+        assert "import shlex" in proposal.patched_source
+
+    def test_a_shadowed_sanitiser_name_is_refused(self, scanner):
+        source = 'def h(x):\n    html = "x"\n    return HttpResponse(html + x)\n'
+        report, finding = first_finding(source, scanner)
+        proposal = SanitiserBackend().propose(source, finding, report.traces[0])
+        assert proposal.refused
+        assert "html is bound" in proposal.rationale
+
+    def test_a_module_level_import_is_not_a_shadow(self, scanner):
+        source = "import html\ndef h(x):\n    return HttpResponse(x)\n"
+        report, finding = first_finding(source, scanner)
+        proposal = SanitiserBackend().propose(source, finding, report.traces[0])
+        assert not proposal.refused
+
+    def test_redirect_is_declined(self, scanner):
+        source = "from django.shortcuts import redirect\ndef h(x):\n    return redirect(x)\n"
+        report, finding = first_finding(source, scanner)
+        proposal = SanitiserBackend().propose(source, finding, report.traces[0])
+        assert proposal.refused
+        assert "allow-list" in proposal.rationale
+
     @pytest.mark.parametrize("category", [Category.SQL, Category.DESER, Category.NET])
     def test_unsound_mechanical_fixes_are_declined(self, category, scanner):
         assert CATEGORY_FIX[category] is None

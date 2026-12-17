@@ -1,3 +1,21 @@
+## Unreleased
+
+### Changed
+
+- The identical-body rule is now one AST helper (`benchmarks.run_benchmarks.function_body`,
+  located by `qualname`). The patch study excludes those pairs and reports
+  `excluded_identical_body`/`comparable`; the competitor harness excludes them from
+  the mitigation columns only and publishes the count; the validator records them.
+  On v1.1 that is 31 pairs (was 19 by the text rule), on v1 8 (was 0).
+- `below_threshold` is computed once from the final confidence, so it is exactly
+  `confidence < threshold` for every finding, and `--withhold-below-threshold`
+  moves exactly the marked set.
+- The sanitiser import is placed with the AST, a shadowed sanitiser name is
+  refused, and the redirect fix is withdrawn (percent-encoding is not an
+  origin allow-list).
+- `docs/limitations.md` states that the corpus is a power sample; the
+  `--patch-command` environment inheritance is documented.
+
 ## v1.3.0 — 2026-12-15
 
 **Detection fixes and an opt-in threshold.** No precision, recall or accuracy

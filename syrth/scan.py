@@ -618,12 +618,7 @@ class SyrthScanner:
                     # likelihood lowered and the reason stated.
                     finding.confidence = min(finding.confidence, CONTAINMENT_GUARD_CONFIDENCE)
                     finding.reasons = (reason,) + tuple(finding.reasons)
-                if self.withhold_below_threshold and finding.below_threshold:
-                    # Explicit opt-in: the finding is kept, in the suppressed
-                    # list, so the denominator never changes silently.
-                    report.suppressed.append(finding)
-                else:
-                    report.findings.append(finding)
+                report.findings.append(finding)
 
             report.findings.extend(self._weak_findings(file_trace))
 
@@ -632,6 +627,16 @@ class SyrthScanner:
             report.cross_function = graph.resolve_traces()
 
         report.findings = self._dedupe_and_rank(report.findings)
+        # The mark is a total function of the final likelihood: containment
+        # evidence, the ML blend and the pattern ceiling have all been applied
+        # by now, so below_threshold is exactly confidence < threshold, and the
+        # opt-in withholding moves exactly the marked set.
+        for finding in report.findings:
+            finding.below_threshold = finding.confidence < self.threshold
+        if self.withhold_below_threshold:
+            marked = [f for f in report.findings if f.below_threshold]
+            report.findings = [f for f in report.findings if not f.below_threshold]
+            report.suppressed.extend(marked)
         return report
 
     def _weak_findings(self, file_trace: FileTrace) -> list[Finding]:
@@ -683,7 +688,6 @@ class SyrthScanner:
                         reasons=(
                             f"reaches a {category} sink but no external origin was confirmed",
                         ),
-                        below_threshold=False,
                         ood=False,
                     )
                 )
@@ -726,8 +730,6 @@ class SyrthScanner:
             reasons=reasons,
             ood=ood,
         )
-        if confidence < self.threshold:
-            finding.below_threshold = True
         return finding
 
     def _apply_ml(
@@ -1013,7 +1015,8 @@ def build_cli_parser() -> argparse.ArgumentParser:
         "--patch-command",
         default=None,
         help="External command that produces patches; receives "
-        "the source path and writes the rewrite to stdout",
+        "the source path and writes the rewrite to stdout. It runs without a "
+        "shell but inherits the environment: pass only a command you trust",
     )
     parser.add_argument(
         "--fail-on",

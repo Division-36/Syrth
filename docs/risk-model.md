@@ -89,9 +89,12 @@ function differ in evidence strength, is the better-evidenced one first" — is
 
 ## The threshold does not delete
 
-`--threshold` marks a finding `below_threshold` so a consumer can filter. It
-never removes it from the report. The only things that suppress output are an
-explicit suppression file and an inline ignore comment — decisions you make, not
+`--threshold` marks a finding `below_threshold` so a consumer can filter. The
+mark is exactly `confidence < threshold` for every finding, pattern risks and
+containment-lowered flows included. It never removes a finding from the report;
+`--withhold-below-threshold` is the one explicit opt-in that moves the marked
+set to `suppressed`. The only other things that suppress output are an explicit
+suppression file and an inline ignore comment — decisions you make, not
 decisions the analyser makes on your behalf.
 
 ```bash
